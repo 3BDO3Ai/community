@@ -19,7 +19,7 @@
 ========================= */
 @layer base {
   :root {
-    font-family: var(--font-montserrat), sans-serif;
+   --font-sans: var(--font-montserrat);
 
     /* Radius */
     --radius: 0.625rem;
@@ -147,7 +147,6 @@
 
   body {
     @apply bg-background text-foreground;
-        font-family: var(--font-montserrat), sans-serif;
-
+     font-family: var(--font-sans), system-ui, sans-serif;
   }
 }

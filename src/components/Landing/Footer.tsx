@@ -9,7 +9,7 @@ export default function Footer() {
         <div className="flex flex-col items-center gap-3 md:gap-4">
           <div className="relative w-45 md:w-57.5 h-13.5 md:h-17">
             <Image
-            src="/logo.png"
+            src="/images/logo.png"
             alt="logo"
             fill
           />

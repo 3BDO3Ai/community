@@ -20,6 +20,7 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "framer-motion": "^11.2.10",
+    "js-cookie": "^3.0.5",
     "lucide-react": "^0.561.0",
     "next": "14.2.5",
     "next-intl": "^3.15.0",
@@ -32,6 +33,7 @@
     "tailwind-merge": "^3.4.0"
   },
   "devDependencies": {
+    "@types/js-cookie": "^3.0.6",
     "@types/node": "25.0.2",
     "@types/react": "19.2.7",
     "eslint": "^8.57.0",

@@ -1,8 +1,8 @@
 // File: C:\Users\SemSem\delveng-restructure\delveng\src\app\[locale]\page.tsx
-import * as entry from '../../../../src/app/[locale]/page.js'
+import * as entry from '../../../../src/app/[locale]/(landing)/page.jsx'
 import type { ResolvingMetadata, ResolvingViewport } from 'next/dist/lib/metadata/types/metadata-interface.js'
 
-type TEntry = typeof import('../../../../src/app/[locale]/page.js')
+type TEntry = typeof import('../../../../src/app/[locale]/(landing)/page.jsx')
 
 // Check that the entry is a valid entry
 checkFields<Diff<{

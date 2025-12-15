@@ -1,12 +1,23 @@
 {
-  "login": {
-    "title": "تسجيل الدخول",
-    "submit": "دخول",
-    "forgotPassword": "نسيت كلمة المرور؟"
+  "auth": {
+    "titleLogin": "تسجيل الدخول",
+    "submitLogin": "دخول",
+    "forgotPassword": "نسيت كلمة المرور؟",
+    "titleRegister": "إنشاء حساب",
+    "submitRegister": "إنشاء"
   },
-  "register": {
-    "title": "إنشاء حساب",
-    "submit": "إنشاء"
+  "home":{
+    "heroTitle": "مستقبلك الهندسي يبدأ هنا",
+    "heroSubtitle": "دع الخبرة تكون دليلك! تعلم من خلال الممارسة وازدهر من خلال المشاريع الواقعية.",
+    "getStartedCTA": "ابدأ التدريب",
+    "exploreCoursesCTA": "استكشف الكورسات"
+  },
+  "nav": {
+    "home": "الرئيسية",
+    "courses": "الكورسات",
+    "about": "من نحن",
+    "instructor": "المدربين",
+    "careers": "الوظائف"
   },
   "switch": "تغيير اللغة"
 }

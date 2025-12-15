@@ -1,23 +1,47 @@
-import { NextIntlClientProvider,useMessages } from 'next-intl'
-import AppProviders from '@/providers/AppProviders'
+// import { NextIntlClientProvider,useMessages } from 'next-intl'
+// import AppProviders from '@/providers/AppProviders'
+
+// export default function LocaleLayout({
+//   children,
+//   params,
+// }: {
+//   children: React.ReactNode
+//   params: { locale: string }
+// }) {
+//   const dir = params.locale === 'ar' ? 'rtl' : 'ltr'
+//  const messages = useMessages();
+//  console.log(messages.messages);
+//   return (
+//     <html lang={params.locale} dir={dir}>
+//       <body>
+//         <NextIntlClientProvider locale={params.locale} messages={messages}>
+//           <AppProviders>{children}</AppProviders>
+//         </NextIntlClientProvider>
+//       </body>
+//     </html>
+//   )
+// }
+import { NextIntlClientProvider, useMessages } from "next-intl";
+import AppProviders from "@/providers/AppProviders";
 
 export default function LocaleLayout({
   children,
   params,
 }: {
-  children: React.ReactNode
-  params: { locale: string }
+  children: React.ReactNode;
+  params: { locale: string };
 }) {
-  const dir = params.locale === 'ar' ? 'rtl' : 'ltr'
- const messages = useMessages();
- console.log(messages.messages);
+  const dir = params.locale === "ar" ? "rtl" : "ltr";
+  const messages = useMessages();
+
   return (
-    <html lang={params.locale} dir={dir}>
-      <body>
-        <NextIntlClientProvider locale={params.locale} messages={messages}>
-          <AppProviders>{children}</AppProviders>
-        </NextIntlClientProvider>
-      </body>
-    </html>
-  )
+    <div lang={params.locale} dir={dir}>
+      <NextIntlClientProvider
+        locale={params.locale}
+        messages={messages}
+      >
+        <AppProviders>{children}</AppProviders>
+      </NextIntlClientProvider>
+    </div>
+  );
 }

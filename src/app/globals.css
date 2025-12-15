@@ -34,10 +34,10 @@
 
     /* Brand */
     --primary: #FF7F24;
-    --primary-foreground: 0 0% 98%;
+    --primary-foreground: #ffffff;
 
     --secondary: #0B51FF;
-    --secondary-foreground: 0 0% 9%;
+    --secondary-foreground: #999999;
 
     /* UI */
     --muted: 0 0% 96.1%;

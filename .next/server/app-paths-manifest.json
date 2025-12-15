@@ -1,3 +1,5 @@
 {
-  "/[locale]/page": "app/[locale]/page.js"
+  "/_not-found/page": "app/_not-found/page.js",
+  "/[locale]/(landing)/about/page": "app/[locale]/(landing)/about/page.js",
+  "/[locale]/(landing)/page": "app/[locale]/(landing)/page.js"
 }

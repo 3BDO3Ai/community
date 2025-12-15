@@ -17,7 +17,7 @@ exports.modules = {
   \**************************/
 /***/ ((module) => {
 
-module.exports = /*#__PURE__*/JSON.parse('{"login":{"title":"Login","submit":"Submit","forgotPassword":"Forgot password?"},"register":{"title":"Create account","submit":"Create"},"switch":"Switch language"}');
+module.exports = /*#__PURE__*/JSON.parse('{"auth":{"titleLogin":"Login","submitLogin":"Submit","forgotPassword":"Forgot password?","titleRegister":"Register","submitRegister":"Create"},"home":{"heroTitle":"Your Engineering Future Starts Here","heroSubtitle":"Let experience be your guide! Learn by doing and grow through real-world Projects.","getStartedCTA":"Start Training","exploreCoursesCTA":"Explore Courses"},"nav":{"home":"Home","courses":"Courses","about":"About Us","instructor":"Instructors","careers":"Careers"},"switch":"Switch language"}');
 
 /***/ })
 

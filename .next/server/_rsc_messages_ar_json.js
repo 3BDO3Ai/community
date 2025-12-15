@@ -17,7 +17,7 @@ exports.modules = {
   \**************************/
 /***/ ((module) => {
 
-module.exports = /*#__PURE__*/JSON.parse('{"login":{"title":"تسجيل الدخول","submit":"دخول","forgotPassword":"نسيت كلمة المرور؟"},"register":{"title":"إنشاء حساب","submit":"إنشاء"},"switch":"تغيير اللغة"}');
+module.exports = /*#__PURE__*/JSON.parse('{"auth":{"titleLogin":"تسجيل الدخول","submitLogin":"دخول","forgotPassword":"نسيت كلمة المرور؟","titleRegister":"إنشاء حساب","submitRegister":"إنشاء"},"home":{"heroTitle":"مستقبلك الهندسي يبدأ هنا","heroSubtitle":"دع الخبرة تكون دليلك! تعلم من خلال الممارسة وازدهر من خلال المشاريع الواقعية.","getStartedCTA":"ابدأ التدريب","exploreCoursesCTA":"استكشف الكورسات"},"nav":{"home":"الرئيسية","courses":"الكورسات","about":"من نحن","instructor":"المدربين","careers":"الوظائف"},"switch":"تغيير اللغة"}');
 
 /***/ })
 

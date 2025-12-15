@@ -1,12 +1,25 @@
 {
-  "login": {
-    "title": "Login",
-    "submit": "Submit",
-    "forgotPassword": "Forgot password?"
+  "auth": {
+    "titleLogin": "Login",
+    "submitLogin": "Submit",
+    "forgotPassword": "Forgot password?",
+
+    "titleRegister": "Register",
+    "submitRegister": "Create"
   },
-  "register": {
-    "title": "Create account",
-    "submit": "Create"
+  "home":{
+    "heroTitle": "Your Engineering Future Starts Here",
+    "heroSubtitle": "Let experience be your guide! Learn by doing and grow through real-world Projects.",
+    "getStartedCTA": "Start Training",
+    "exploreCoursesCTA": "Explore Courses"
+
+  },
+  "nav": {
+    "home": "Home",
+    "courses": "Courses",
+    "about": "About Us",
+    "instructor": "Instructors",
+    "careers": "Careers"
   },
   "switch": "Switch language"
 }

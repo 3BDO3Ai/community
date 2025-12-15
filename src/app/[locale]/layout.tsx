@@ -1,0 +1,23 @@
+import { NextIntlClientProvider,useMessages } from 'next-intl'
+import AppProviders from '@/providers/AppProviders'
+
+export default function LocaleLayout({
+  children,
+  params,
+}: {
+  children: React.ReactNode
+  params: { locale: string }
+}) {
+  const dir = params.locale === 'ar' ? 'rtl' : 'ltr'
+ const messages = useMessages();
+ console.log(messages.messages);
+  return (
+    <html lang={params.locale} dir={dir}>
+      <body>
+        <NextIntlClientProvider locale={params.locale} messages={messages}>
+          <AppProviders>{children}</AppProviders>
+        </NextIntlClientProvider>
+      </body>
+    </html>
+  )
+}

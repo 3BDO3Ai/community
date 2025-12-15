@@ -1,0 +1,12 @@
+{
+  "login": {
+    "title": "Login",
+    "submit": "Submit",
+    "forgotPassword": "Forgot password?"
+  },
+  "register": {
+    "title": "Create account",
+    "submit": "Create"
+  },
+  "switch": "Switch language"
+}

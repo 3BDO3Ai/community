@@ -1,0 +1,12 @@
+{
+  "login": {
+    "title": "تسجيل الدخول",
+    "submit": "دخول",
+    "forgotPassword": "نسيت كلمة المرور؟"
+  },
+  "register": {
+    "title": "إنشاء حساب",
+    "submit": "إنشاء"
+  },
+  "switch": "تغيير اللغة"
+}

@@ -7,12 +7,11 @@
     "titleRegister": "Register",
     "submitRegister": "Create"
   },
-  "home":{
+  "home": {
     "heroTitle": "Your Engineering Future Starts Here",
     "heroSubtitle": "Let experience be your guide! Learn by doing and grow through real-world Projects.",
     "getStartedCTA": "Start Training",
     "exploreCoursesCTA": "Explore Courses"
-
   },
   "nav": {
     "home": "Home",
@@ -20,6 +19,52 @@
     "about": "About Us",
     "instructor": "Instructors",
     "careers": "Careers"
+  },
+  "faq": {
+    "title": "Frequently Asked Questions",
+    "subtitle": "Helpful information to guide you every step of the way",
+    "questions": {
+      "courses": {
+        "question": "What courses does Delveng offer?",
+        "answer": "Delveng offers a wide range of courses in various engineering fields, including Mechanical, Electrical, Civil, and Software Engineering."
+      },
+      "gamified": {
+        "question": "How does the gamified learning system work?",
+        "answer": "Our gamified system rewards you with points, badges, and other incentives as you complete lessons and projects, making learning fun and engaging."
+      },
+      "trial": {
+        "question": "Can I try a course before purchasing?",
+        "answer": "Yes, we offer free trial lessons for many of our courses so you can experience the Delveng approach before committing."
+      },
+      "support": {
+        "question": "How can I contact support?",
+        "answer": "You can reach out to our support team through the contact form on our website or email us at support@delveng.com."
+      }
+    }
+  },
+    "choosenSec": {
+    "title": "Why Choose",
+    "description": "Practical learning, expert guidance, and real-world skills to launch your engineering career.",
+    "imageAlt": "star character",
+    "cardImageAlt": "Book icon",
+    "cards": {
+      "expertLed": {
+        "title": "Expert-Led Courses",
+        "description": "Learn directly from seasoned professionals and industry experts who bring real-world experience into every lesson."
+      },
+      "handsOn": {
+        "title": "Hands-On Learning",
+        "description": "Gain practical, project-based experience to apply your knowledge confidently in real engineering scenarios."
+      },
+      "flexible": {
+        "title": "Flexible, Anytime Access",
+        "description": "Study at your own pace with courses available 24/7, designed to fit your schedule."
+      },
+      "careerReady": {
+        "title": "Career-Ready Skills",
+        "description": "Build competencies employers value most and stand out in the competitive engineering job market."
+      }
+    }
   },
   "switch": "Switch language"
 }

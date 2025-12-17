@@ -66,5 +66,12 @@
       }
     }
   },
+    "categories": {
+    "title": "Explore Our Top Categories",
+    "description": "Dive into our most sought-after topics and start learning today.",
+    "imageAlt": "category illustration",
+    "moreCategories": "We have more category & subcategory.",
+    "browseAll": "Browse All"
+  },
   "switch": "Switch language"
 }

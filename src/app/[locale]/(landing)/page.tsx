@@ -14,6 +14,7 @@ import StartJourney from "@/views/landing/Home/StartJourney"
 import { useTranslations } from "next-intl"
 import { IoMdAdd } from "react-icons/io"
 import ChooseSection from "@/views/landing/Home/ChooseSection"
+import CategorySection from "@/views/landing/Home/CategorySection"
 
 export default function HomePage() {
   const { data: categories, isLoading: categoriesLoading } = useCategories()
@@ -37,11 +38,13 @@ export default function HomePage() {
             <h2 className="text-2xl font-bold">Featured Courses</h2>
           </section>
 
-          <section className="py-16">
-            <h2 className="text-2xl font-bold">Testimonials</h2>
-          </section>
-
+ <div className="mt-8 md:mt-10 lg:mt-20">
+          <CategorySection categories={categories?.data?.categories || []} />
+          </div>
+        <div className="mt-8 md:mt-10 lg:mt-20">
           <StartJourney />
+          </div>
+          
           <div className="mt-8 md:mt-10 lg:mt-20">
             <CourseJourney />
           </div>

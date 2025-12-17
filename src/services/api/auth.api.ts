@@ -3,6 +3,11 @@ import Cookies from 'js-cookie'
 
 export const api = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_ENDPOIN,
+    headers: {
+    "Content-Type": "application/json",
+    Accept: "application/json",
+    "x-api-key": process.env.NEXT_PUBLIC_API_KEY || ""
+  }
 })
 
 api.interceptors.request.use((config) => {

@@ -42,7 +42,7 @@
       }
     }
   },
-    "choosenSec": {
+  "choosenSec": {
     "title": "Why Choose",
     "description": "Practical learning, expert guidance, and real-world skills to launch your engineering career.",
     "imageAlt": "star character",
@@ -66,12 +66,26 @@
       }
     }
   },
-    "categories": {
+  "categories": {
     "title": "Explore Our Top Categories",
     "description": "Dive into our most sought-after topics and start learning today.",
     "imageAlt": "category illustration",
     "moreCategories": "We have more category & subcategory.",
     "browseAll": "Browse All"
+  },
+  "bestsellingCourses": {
+    "title": "Best selling courses",
+    "startTraining": "Start Training",
+    "userGuide": "User Guide",
+    "userGuidance": "User Guidance",
+    "userGuidanceDescription": "Perfect for details-oriented individuals who enjoy problem solving and want to ensure buildings operate efficiently and safely.",
+    "professionalCertificate": "Professional Certificate",
+    "studentsEnrolled": "Students enrolled",
+    "weeks": "weeks",
+    "hours": "hours",
+    "noDescription": "No description",
+    "noCoursesAvailable": "No courses available at the moment.",
+    "loading": "Loading..."
   },
   "switch": "Switch language"
 }

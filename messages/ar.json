@@ -72,5 +72,19 @@
     "moreCategories": "لدينا المزيد من الفئات والفئات الفرعية.",
     "browseAll": "تصفح الكل"
   },
+  "bestsellingCourses": {
+    "title": "أفضل الدورات مبيعاً",
+    "startTraining": "ابدأ التدريب",
+    "userGuide": "دليل المستخدم",
+    "userGuidance": "إرشادات المستخدم",
+    "userGuidanceDescription": "مثالي للأشخاص الذين يركزون على التفاصيل ويستمتعون بحل المشكلات ويريدون ضمان تشغيل المباني بكفاءة وأمان.",
+    "professionalCertificate": "شهادة مهنية",
+    "studentsEnrolled": "طالب مسجل",
+    "weeks": "أسابيع",
+    "hours": "ساعات",
+    "noDescription": "لا يوجد وصف",
+    "noCoursesAvailable": "لا توجد دورات متاحة في الوقت الحالي.",
+    "loading": "جاري التحميل..."
+  },
   "switch": "تغيير اللغة"
 }

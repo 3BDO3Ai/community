@@ -3,12 +3,16 @@
 import { Menu } from "lucide-react"
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
-import { useTranslations } from 'next-intl'
+import { useTranslations } from "next-intl"
 
 import Image from "next/image"
 import MobileMenu from "./MobileMenu"
 import DesktopNav from "./DesktopNav"
 import Link from "next/link"
+import { LoginDialog } from "./dialogs/LoginDialog"
+import { useAuth } from "@/hooks/auth/useAuth"
+import UserMenu from "@/components/shared/UserMenu"
+
 export const navItems = [
   { key: "home", to: "/" },
   { key: "courses", to: "/courses" },
@@ -18,7 +22,10 @@ export const navItems = [
 ]
 export default function Header() {
   const [open, setOpen] = useState(false)
-  const t = useTranslations('auth')
+  const [openDialog, setOpenDialog] = useState(false)
+  const { isAuthenticated } = useAuth()
+
+  const t = useTranslations("auth")
 
   return (
     <header className="w-full bg-white/90 backdrop-blur-sm shadow-lg sticky top-0 z-50 h-22  flex items-center">
@@ -33,16 +40,17 @@ export default function Header() {
 
         <DesktopNav />
 
-        <div className="hidden lg:flex items-center gap-2">
-          <Button
-            variant="outline"
-          >
-            {t('titleLogin')}
-          </Button>
-
-          <Button >
-            {t('titleRegister')}
-          </Button>
+        <div className="hidden lg:flex items-center gap-3">
+          {isAuthenticated ? (
+            <UserMenu />
+          ) : (
+            <>
+              <Button variant="outline" onClick={() => setOpenDialog(true)}>
+                {t("titleLogin")}
+              </Button>
+              <Button>{t("titleRegister")}</Button>
+            </>
+          )}
         </div>
 
         <button className="lg:hidden p-2" onClick={() => setOpen(true)}>
@@ -50,7 +58,12 @@ export default function Header() {
         </button>
       </div>
 
-      <MobileMenu open={open} onOpenChange={setOpen} />
+      <MobileMenu
+        open={open}
+        onOpenChange={setOpen}
+        onLogin={() => setOpenDialog(true)}
+      />
+      <LoginDialog open={openDialog} onOpenChange={setOpenDialog} />
     </header>
   )
 }

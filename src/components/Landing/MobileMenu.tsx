@@ -12,10 +12,11 @@ import { navItems } from "./Header"
 
 interface MobileMenuProps {
   open: boolean
+  onLogin: () => void
   onOpenChange: (open: boolean) => void
 }
 
-export default function MobileMenu({ open, onOpenChange }: MobileMenuProps) {
+export default function MobileMenu({ open, onOpenChange,onLogin }: MobileMenuProps) {
   const locale = useLocale()
   const pathname = usePathname()
   const t = useTranslations("nav")
@@ -56,8 +57,8 @@ export default function MobileMenu({ open, onOpenChange }: MobileMenuProps) {
           <Button variant="outline" className="rounded-full h-11">
             Register
           </Button>
-          <Button className="rounded-full h-11 bg-brand text-white">
-            Join For Free
+          <Button  onClick={onLogin} className="rounded-full h-11 bg-brand text-white">
+            Login
           </Button>
         </div>
       </SheetContent>

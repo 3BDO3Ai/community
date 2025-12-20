@@ -1,5 +1,6 @@
 import "./globals.css";
 import { Montserrat } from "next/font/google";
+import { Toaster } from 'sonner';
 
 const montserrat = Montserrat({
   subsets: ["latin"],
@@ -14,7 +15,13 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={montserrat.variable}>
-      <body className="font-sans">{children}</body>
+      <body className="font-sans">{children}
+           <Toaster
+          position="top-center"
+          richColors
+          closeButton
+        />
+      </body>
     </html>
   );
 }

@@ -1,31 +1,27 @@
-import { Button } from '@/components/ui/button'
-import { Typography } from '@/components/ui/typography'
-import React from 'react'
-import { IoMdAdd } from 'react-icons/io'
+'use client'
 
-export default function page() {
+import Benefits from '@/components/Landing/about/Benefits'
+import AboutHero from '@/components/Landing/about/AboutHero'
+import PageState from '@/components/shared/layout/PageState'
+import { useAbout } from '@/hooks/landing/useAbout'
+
+export default function AboutPage({
+  params,
+}: {
+  params: { locale: string }
+}) {
+  const { data, isLoading, isError } = useAbout(params.locale)
+
   return (
-    <div>
-       <h1 className="text-3xl font-bold underline">Hello world!</h1>
-      <Button variant={"default"}>Click Me</Button>
-      <Button variant={"default"} size={"icon"}>
-        <IoMdAdd />
-      </Button>
-
-      <Button variant={"secondary"}>Click Me</Button>
-
-      <Button variant={"outline"}>
-        Click Me <IoMdAdd />
-      </Button>
-      <Button variant={"ghost"}>Click Me</Button>
-      <Button variant={"link"}>Click Me</Button>
-      <Button fullWidth className="md:w-56" disabled>
-        Continue
-      </Button>
-      <Typography variant="h1">This is a Heading 1</Typography>
-      <Typography variant="p">
-        This is a paragraph demonstrating the typography component.
-      </Typography>
-    </div>
+    <PageState
+      isLoading={isLoading}
+      isError={isError}
+      errorMessage="Failed to load about page"
+    >
+      <section className="max-w-[1600px] mx-auto">
+        <AboutHero about={data?.data?.aboutUs} />
+        <Benefits benefits={data?.data?.benefits} />
+      </section>
+    </PageState>
   )
 }

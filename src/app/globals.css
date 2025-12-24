@@ -35,10 +35,10 @@
     --popover-foreground: 0 0% 3.9%;
 
     /* Brand */
-    --primary: #ff7f24;
+    --primary: #0b51ff  ;
     --primary-foreground: #ffffff;
 
-    --secondary: #0b51ff;
+    --secondary: #ff7f24;
     --secondary-foreground: #999999;
 
     /* UI */

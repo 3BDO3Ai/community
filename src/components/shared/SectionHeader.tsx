@@ -18,7 +18,7 @@ const SectionHeader = ({
 }: Props) => {
   return (
     <div
-      className={`section-header  ${autoSize ? 'w-auto' : 'w-67.5'} flex flex-col gap-1 items-center justify-center`}
+      className={`section-header  ${autoSize ? 'w-auto' : 'w-[270px]'} flex flex-col gap-1 itz `}
     >
       {image && (
         <Image
@@ -30,10 +30,10 @@ const SectionHeader = ({
         />
       )}
       <div
-        className={`flex gap-1 md:gap-2 items-center text-[32px] md:text-6xl leading-7.5 md:leading-14.75 font-sans ${classStyle}`}
+        className={`flex gap-1 md:gap-2 items-center text-[32px] md:text-6xl leading-[30px] md:leading-[59px] font-sans ${classStyle}`}
       >
-        <p className="text-secondary">{word1?.toLocaleUpperCase()}</p>
-        <p className="text-primary">{word2?.toLocaleUpperCase()}</p>
+        <p className="text-secondary font-medium">{word1?.toLocaleUpperCase()}</p>
+        <p className="text-primary font-semibold">{word2?.toLocaleUpperCase()}</p>
       </div>
     </div>
   );

@@ -9,16 +9,32 @@ interface Props {
   benefits: BenefitType[]
 }
 
-export default function Benefits({ benefits }: Props) {
+export default function Benefits() {
   const t = useTranslations('common')
-
+  const benefits: BenefitType[] = [
+    {
+      id: 1,  
+      title: "Flexible Learning Schedule",
+      description: "Fit your coursework around your existing commitments and obligations.",
+    },
+    {
+      id: 2,
+      title: "Flexible Learning Schedule",
+      description: "Fit your coursework around your existing commitments and obligations.",
+    },
+    {
+      id: 3,
+      title: "Flexible Learning Schedule",
+      description: "Fit your coursework around your existing commitments and obligations.",
+    },
+  ]
   return (
     <section className="my-16">
       <motion.h2
         initial={{ opacity: 0, y: -20 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
-        className="text-center text-[40px] font-semibold text-[#0026B2]"
+        className="text-center text-[40px] font-semibold text-primary"
       >
         {t('Benefits')}
       </motion.h2>

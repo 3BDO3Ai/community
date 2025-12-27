@@ -1,22 +1,23 @@
-'use client'
+"use client"
 
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
-import { LogOut, User } from 'lucide-react'
-import Cookies from 'js-cookie'
-import { useRouter } from 'next/navigation'
+  DropdownMenuTrigger
+} from "@/components/ui/dropdown-menu"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { LogOut, User } from "lucide-react"
+import Cookies from "js-cookie"
+import { useRouter } from "@/i18n/routing"
+import { useLogout } from "@/hooks/auth/useLogout"
 
 export default function UserMenu() {
+  const { mutate: logout } = useLogout()
   const router = useRouter()
 
   const handleLogout = () => {
-    Cookies.remove('token')
-    router.refresh()
+    logout()
   }
 
   return (
@@ -30,7 +31,7 @@ export default function UserMenu() {
 
       <DropdownMenuContent align="end" className="w-40">
         <DropdownMenuItem
-          onClick={() => router.push('/profile')}
+          onClick={() => router.push("/profile")}
           className="cursor-pointer"
         >
           <User className="w-4 h-4 mr-2" />

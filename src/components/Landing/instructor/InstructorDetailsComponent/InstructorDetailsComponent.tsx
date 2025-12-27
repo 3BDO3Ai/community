@@ -109,7 +109,7 @@ const InstructorDetailsComponent: React.FC<InstructorDetailsComponentProps> = ({
               className="mt-8"
             />
           </div>
-          <h2 className="mt-10 text-2xl xl:text-4xl font-semibold text-gray-900 uppercase font-montserrat group-hover:text-blue-600 transition-colors leading-[45px]">
+          <h2 className="mt-10 text-2xl xl:text-4xl font-semibold text-gray-900 uppercase font-montserrat group-hover:text-blue-600 transition-colors leading-12">
             {t('Instructor')} <br /> {t('DETAILS')}
           </h2>
         </motion.div>
@@ -183,13 +183,13 @@ const InstructorDetailsComponent: React.FC<InstructorDetailsComponentProps> = ({
               <div className="flex-1 flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-6">
                 <div className="flex-1 text-center sm:text-left">
                   <div className="flex justify-between">
-                    <h3 className="text-xl sm:text-2xl font-bold text-orange-500 mb-1">{instructor.full_name}</h3>
+                    <h3 className="text-xl sm:text-2xl font-bold text-primary mb-1">{instructor.full_name}</h3>
                     <div className="flex items-center space-x-1">
                       <Image src="/images/star.jpg" alt="star" width={30} height={30} />
                       <span className="text-gray-900 font-bold text-sm sm:text-base">{instructor.rate}</span>
                     </div>
                   </div>
-                  <p className="mb-4 text-lg font-bold text-orange-500 line-clamp-1">{instructor.bio}</p>
+                  <p className="mb-4 text-lg font-bold text-primary line-clamp-1">{instructor.bio}</p>
                   <p className="text-gray-700 mb-4 sm:mb-6 leading-relaxed text-sm sm:text-base">
                     {instructor.description || t('No description available')}
                   </p>
@@ -230,16 +230,16 @@ const InstructorDetailsComponent: React.FC<InstructorDetailsComponentProps> = ({
 
             {/* Contact Card */}
             <motion.div
-              className="bg-white rounded-xl p-5 sm:p-7 lg:p-8 shadow-lg border-2 border-orange-500"
+              className="bg-white rounded-xl p-5 sm:p-7 lg:p-8 shadow-lg border-2 border-primary/10"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.2 }}
             >
-              <h3 className="text-lg sm:text-xl font-bold text-orange-500 mb-4">{t('Contact Details')}</h3>
+              <h3 className="text-lg sm:text-xl font-bold text-primary mb-4">{t('Contact Details')}</h3>
               <div className="space-y-4">
                 {/* Email */}
                 <div className="flex items-center space-x-4">
-                  <div className="w-12 h-12 bg-orange-500 rounded-full flex items-center justify-center flex-shrink-0">
+                  <div className="w-12 h-12 bg-primary rounded-full flex items-center justify-center shrink-0">
                     <Image src="/images/book-white.svg" alt="email" width={20} height={20} />
                   </div>
                   <div>
@@ -250,7 +250,7 @@ const InstructorDetailsComponent: React.FC<InstructorDetailsComponentProps> = ({
 
                 {/* Address */}
                 <div className="flex items-center space-x-4">
-                  <div className="w-12 h-12 bg-orange-500 rounded-full flex items-center justify-center flex-shrink-0">
+                  <div className="w-12 h-12 bg-primary rounded-full flex items-center justify-center shrink-0">
                     <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
                       <path
                         fillRule="evenodd"
@@ -267,7 +267,7 @@ const InstructorDetailsComponent: React.FC<InstructorDetailsComponentProps> = ({
 
                 {/* Phone */}
                 <div className="flex items-center space-x-4">
-                  <div className="w-12 h-12 bg-orange-500 rounded-full flex items-center justify-center flex-shrink-0">
+                  <div className="w-12 h-12 bg-primary rounded-full flex items-center justify-center shrink-0">
                     <Image src="/images/call.png" alt="phone" width={20} height={20} />
                   </div>
                   <div>
@@ -286,7 +286,7 @@ const InstructorDetailsComponent: React.FC<InstructorDetailsComponentProps> = ({
             <button
               onClick={() => setActiveTab('about')}
               className={`focus:outline-none px-20 py-3 text-sm font-medium rounded-md transition-all duration-200 ${
-                activeTab === 'about' ? 'bg-orange-500 text-white' : 'bg-transparent text-gray-600 hover:text-gray-900'
+                activeTab === 'about' ? 'bg-primary text-white' : 'bg-transparent text-gray-600 hover:text-gray-900'
               }`}
             >
               {t('About')}
@@ -294,7 +294,7 @@ const InstructorDetailsComponent: React.FC<InstructorDetailsComponentProps> = ({
             <button
               onClick={() => setActiveTab('courses')}
               className={`focus:outline-none px-20 py-3 text-sm font-medium rounded-md transition-all duration-200 ${
-                activeTab === 'courses' ? 'bg-orange-500 text-white' : 'bg-transparent text-gray-600 hover:text-gray-900'
+                activeTab === 'courses' ? 'bg-primary text-white' : 'bg-transparent text-gray-600 hover:text-gray-900'
               }`}
             >
               {t('Courses')}

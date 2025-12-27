@@ -29,7 +29,7 @@ export default function CourseCardFooter({
         </span>
       </div>
 
-      <button className="mt-3 w-full h-10 rounded-lg bg-orange-500 text-white font-semibold hover:bg-orange-600 transition">
+      <button className="mt-3 w-full h-10 rounded-lg bg-primary text-white font-semibold hover:bg-primar/80 transition">
         {t("startTraining")}
       </button>
     </div>

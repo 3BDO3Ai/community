@@ -23,10 +23,10 @@ export default function InstructorCard({
           />
 
           <div className="flex-1">
-            <h3 className="text-xl font-bold text-orange-500">
+            <h3 className="text-xl font-bold text-primary">
               {instructor.full_name}
             </h3>
-            <p className="text-orange-400 font-semibold line-clamp-1">
+            <p className="text-primary/50 font-semibold line-clamp-1">
               {instructor.bio}
             </p>
 

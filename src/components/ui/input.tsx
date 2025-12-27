@@ -1,16 +1,44 @@
-import { forwardRef } from 'react'
+import { forwardRef } from 'react';
+import clsx from 'clsx';
 
-const Input = forwardRef<HTMLInputElement, any>(
-  ({ label, ...props }, ref) => (
-    <div className="flex flex-col gap-1 mb-3">
-      <label className="text-sm text-gray-600">{label}</label>
-      <input
-        ref={ref}
-        {...props}
-        className="border-b border-gray-300 focus:border-orange-500 outline-none py-2"
-      />
-    </div>
-  )
-)
+interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
+  label?: string;
+  error?: string;
+}
 
-export default Input
+const Input = forwardRef<HTMLInputElement, InputProps>(
+  ({ label, error, className, ...props }, ref) => {
+    return (
+      <div className="flex flex-col gap-1">
+        {label && (
+          <label className="text-sm font-medium text-gray-700">
+            {label}
+          </label>
+        )}
+
+        <input
+          ref={ref}
+          {...props}
+          className={clsx(
+            'w-full border-b py-3 outline-none transition',
+            error
+              ? 'border-red-500 focus:border-red-500'
+              : 'border-gray-300 focus:border-primary',
+            className
+          )}
+        />
+
+        {/* ✅ ERROR MESSAGE */}
+        {error && (
+          <p className="text-xs text-red-500 mt-1">
+            {error}
+          </p>
+        )}
+      </div>
+    );
+  }
+);
+
+Input.displayName = 'Input';
+
+export default Input;

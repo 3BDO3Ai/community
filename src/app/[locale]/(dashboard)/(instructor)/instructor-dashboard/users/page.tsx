@@ -4,6 +4,8 @@ import React from "react"
 import { DataTable } from "@/components/ui/DataTable"
 import { mockUsersApi } from "./mock-server"
 import { userColumns } from "./columns"
+import { Plus } from "lucide-react"
+import { Button } from "@/components/ui/button"
 
 export default function UsersPage() {
   const [page, setPage] = React.useState(1)
@@ -62,6 +64,9 @@ export default function UsersPage() {
         meta={response.meta}
         isRefetching={isRefetching}
         onChange={handleChange}
+        AddBtn={
+          <Button><Plus/>Add New User</Button>
+        }
       />
     </div>
   )

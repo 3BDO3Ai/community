@@ -1,9 +1,19 @@
-import { useQuery } from '@tanstack/react-query'
-import { getInstructorCourses } from '@/services/instructor/courses.api'
+import { useQuery, keepPreviousData } from "@tanstack/react-query"
+import { getInstructorCourses } from "@/services/instructor/courses.api"
 
-export const useInstructorCourses = () => {
+type InstructorCoursesParams = {
+  page: number
+  pageSize: number
+}
+
+export const useInstructorCourses = ({
+  page,
+  pageSize
+}: InstructorCoursesParams) => {
   return useQuery({
-    queryKey: ['instructor-courses'],
-    queryFn: getInstructorCourses,
+    queryKey: ["instructor-courses", page, pageSize],
+    queryFn: () => getInstructorCourses({ page, pageSize }),
+    placeholderData: keepPreviousData,
+    staleTime: 30_000
   })
 }

@@ -1,9 +1,14 @@
-import React from 'react'
+import PageState from "@/components/shared/layout/PageState"
+import React from "react"
 
 export default function page() {
   return (
-    <div>
-      dashboard
-    </div>
+    <PageState
+      isLoading={false}
+      isError={false}
+      errorMessage="Unable to load home page data"
+    >
+      <div>dashboard</div>
+    </PageState>
   )
 }

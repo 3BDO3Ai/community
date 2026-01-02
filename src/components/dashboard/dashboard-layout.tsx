@@ -1,11 +1,8 @@
-'use client'
+"use client"
 
 import { AppSidebar } from "@/components/app-sidebar"
 import { DashboardHeader } from "@/components/dashboard/dashboard-header"
-import {
-  SidebarInset,
-  SidebarProvider,
-} from "@/components/ui/sidebar"
+import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
 import { SidebarData } from "@/types/sidebar"
 
 type DashboardLayoutProps = {
@@ -15,16 +12,14 @@ type DashboardLayoutProps = {
 
 export default function DashboardLayout({
   children,
-  sidebarData,
+  sidebarData
 }: DashboardLayoutProps) {
   return (
     <SidebarProvider>
       <AppSidebar data={sidebarData} />
       <SidebarInset>
         <DashboardHeader />
-        <main className="flex flex-1 flex-col gap-4 p-4 pt-0">
-          {children}
-        </main>
+        <main className="flex flex-1 flex-col gap-4 p-4 pt-0">{children}</main>
       </SidebarInset>
     </SidebarProvider>
   )

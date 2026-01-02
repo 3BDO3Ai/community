@@ -20,20 +20,20 @@ type AppSidebarProps = {
 
 export function AppSidebar({ data }: AppSidebarProps) {
   const user = useSelector((state: any) => state.auth.user)
-console.log(user)
+  console.log(user)
   return (
     <Sidebar collapsible="icon">
-      <SidebarHeader>
+      <SidebarHeader className="bg-white shadow-md rounded-t-md ">
         <div className="relative flex justify-center">
           <Image src="/images/logo.png" alt="Logo" width={150} height={150} />
         </div>
       </SidebarHeader>
 
-      <SidebarContent>
+      <SidebarContent className="bg-white shadow-md">
         <NavMain items={data.navMain} />
       </SidebarContent>
 
-      <SidebarFooter>
+      <SidebarFooter className="bg-white shadow-md rounded-b-md">
         <NavUser user={user} />
       </SidebarFooter>
 

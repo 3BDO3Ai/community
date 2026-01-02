@@ -1,4 +1,4 @@
-import React, { useRef,useState } from "react"
+import React, { useRef, useState } from "react"
 import { BookOpen, Clock, Users, ChevronLeft, ChevronRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/Card"

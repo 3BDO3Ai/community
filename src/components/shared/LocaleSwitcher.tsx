@@ -1,22 +1,41 @@
-// src/components/shared/LocaleSwitcher.tsx
 "use client"
 
-import { useRouter, usePathname } from "next/navigation"
+import {
+  usePathname,
+  useRouter,
+  useParams,
+  useSearchParams
+} from "next/navigation"
+import { useTranslations } from "next-intl"
+import { Button } from "@/components/ui/button"
 
-export default function LocaleSwitcher() {
+const LOCALES = ["en", "ar"] as const
+type Locale = (typeof LOCALES)[number]
+
+export default function LangToggle() {
   const router = useRouter()
   const pathname = usePathname()
+  const searchParams = useSearchParams()
+  const params = useParams<{ locale: Locale }>()
+  const locale = (params?.locale ?? "en") as Locale
 
-  const switchLocale = (locale: string) => {
-    const segments = pathname.split("/")
-    segments[1] = locale
-    router.push(segments.join("/"))
+  const nextLocale: Locale = locale === "en" ? "ar" : "en"
+
+  const onToggle = () => {
+    const parts = pathname.split("/")
+    if (parts.length > 1 && LOCALES.includes(parts[1] as Locale)) {
+      parts[1] = nextLocale
+    } else {
+      parts.splice(1, 0, nextLocale)
+    }
+
+    const qs = searchParams?.toString()
+    router.push(qs ? `${parts.join("/")}?${qs}` : parts.join("/"))
   }
 
   return (
-    <div className="flex gap-2">
-      <button onClick={() => switchLocale("en")}>EN</button>
-      <button onClick={() => switchLocale("ar")}>AR</button>
-    </div>
+    <Button variant="outline" onClick={onToggle}>
+      {locale === "en" ? "ع" : "EN"}
+    </Button>
   )
 }

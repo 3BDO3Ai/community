@@ -87,9 +87,11 @@
     "noCoursesAvailable": "No courses available at the moment.",
     "loading": "Loading..."
   },
-   "common": {
+  "common": {
+    "en": "EN",
+    "ar": "AR",
     "Update": "Update",
-    "Choose the right mentor":"Choose the right mentor",
+    "Choose the right mentor": "Choose the right mentor",
     "welcome": "Welcome",
     "description": "This is an example description",
     "hello": "Hello World!",

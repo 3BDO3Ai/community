@@ -87,6 +87,8 @@
     "loading": "جاري التحميل..."
   },
   "common": {
+    "en": "EN",
+    "ar": "AR",
     "welcome": "اهلا",
     "Choose the right mentor": "اختر المدرب المناسب",
     "Update": "تحديث",

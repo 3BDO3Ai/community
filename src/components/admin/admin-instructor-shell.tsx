@@ -150,7 +150,7 @@ export default function AdminInstructorShell({
         }}
       />
 
-      <SidebarInset>
+      <SidebarInset className="min-h-svh flex flex-col">
         <header className="flex shrink-0 items-center gap-2 bg-transparent">
           <div className="flex mt-2 w-full items-center gap-2 px-4 bg-white mx-2 rounded-lg py-1">
             <SidebarTrigger className="-ml-1" />
@@ -206,7 +206,12 @@ export default function AdminInstructorShell({
           </div>
         </header>
 
-        <main className="p-2">{children}</main>
+        <main className="flex-1 overflow-auto p-2">{children}</main>
+        <footer className="mt-auto sticky bottom-0 z-50 bg-transparent p-2">
+          <div className="text-xs text-muted-foreground bg-white shadow-md rounded-lg p-2 text-center">
+            © {new Date().getFullYear()} - Delveng. All rights reserved
+          </div>
+        </footer>
       </SidebarInset>
     </SidebarProvider>
   )

@@ -788,7 +788,7 @@ export function ResponsiveDataTable<T>({
                       size="sm"
                       disabled={loading}
                       onClick={() => pagination.onPageChange(p)}
-                      className="min-w-9"
+                      className="min-w-9 bg-secondary"
                     >
                       {p}
                     </Button>

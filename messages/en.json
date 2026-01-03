@@ -376,6 +376,32 @@
       "course-value-placeholder": "Value (1-10)",
       "save-map": "Save Map",
       "select-articulation-maps": "Select Articulation Maps"
+    },
+    "add-topic": {
+      "add-new-topic": "Add New Topic",
+      "topic-name": "Topic Name",
+      "topic-name-placeholder": "e.g : Basics of vacuum",
+      "topic-value-placeholder": "Value (1-10)",
+      "task-value-placeholder": "Value (1-10)",
+      "topic-level": "Topic Level",
+      "topic-value": "Value",
+      "topic-description": "Topic Description",
+      "save-topic": "Save Topic",
+      "add-new": "Add New",
+      "required-field": "This field is required",
+      "value-must-be-integer": "Value must be an integer from 1 to 10",
+      "tasks": "Tasks",
+      "add-new-task": "Add New Task",
+      "task-name": "Task Name",
+      "task-name-placeholder": "e.g Design Tokens Strategy",
+      "select-level": "Select Level",
+      "levels": "Levels",
+      "beginner": "Beginner",
+      "intermediate": "Intermediate",
+      "advanced": "Advanced",
+      "value": "Value",
+      "add-task": "Add Task",
+      "level": "Level"
     }
   }
 }

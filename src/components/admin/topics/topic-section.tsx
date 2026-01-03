@@ -38,18 +38,17 @@ import {
 
 import type { FormValues, TopicLevel } from "./topics-tasks-form"
 import { clampInt1to10, blockNonIntKeys } from "./topics-tasks-form"
+import { useTranslations } from "next-intl"
 
 const LEVELS: { value: TopicLevel; label: string }[] = [
-  { value: "beginner", label: "Beginner" },
-  { value: "intermediate", label: "Intermediate" },
-  { value: "advanced", label: "Advanced" }
+  { value: "beginner", label: "beginner" },
+  { value: "intermediate", label: "intermediate" },
+  { value: "advanced", label: "advanced" }
 ]
 
 const selectTriggerClass =
   "text-md placeholder:text-secondary-foreground" +
-  // default
   "border-secondary-foreground" +
-  // focus/active
   "focus:border-black" +
   "focus-visible:border-black "
 
@@ -64,11 +63,11 @@ const selectItemClass =
 function levelBorder(level: TopicLevel) {
   switch (level) {
     case "beginner":
-      return "border-green-400/50"
+      return "border-[#F92339]/50"
     case "intermediate":
-      return "border-blue-400/50"
+      return "border-[#FED815]/50"
     case "advanced":
-      return "border-orange-400/60"
+      return "border-[#39E054]/60"
     default:
       return "border-border"
   }
@@ -86,6 +85,7 @@ export default function TopicSection({
   removeTopic: UseFieldArrayRemove
 }) {
   const [open, setOpen] = React.useState(true)
+  const tAddTopic = useTranslations("adminInstructorShell.add-topic")
 
   const tasksFA = useFieldArray({
     control,
@@ -95,14 +95,12 @@ export default function TopicSection({
   const topic = useWatch({ control, name: `topics.${topicIndex}` })
   const tasksCount = topic?.tasks?.length ?? 0
 
-  // Draft for adding task
   const [taskDraft, setTaskDraft] = React.useState<{
     name: string
     level: TopicLevel
     value: string
   }>({ name: "", level: "advanced", value: "" })
 
-  // ✅ validation errors for draft
   const [taskErrors, setTaskErrors] = React.useState<{
     name?: string
     level?: string
@@ -133,7 +131,6 @@ export default function TopicSection({
 
     tasksFA.append({ name, level, value: Number(valueStr) })
 
-    // reset draft + errors
     setTaskDraft((p) => ({ ...p, name: "", value: "" }))
     setTaskErrors({})
   }
@@ -142,7 +139,6 @@ export default function TopicSection({
     <Card className="shadow-none border border-base-gray">
       <CardContent className="p-4">
         <Collapsible open={open} onOpenChange={setOpen}>
-          {/* Topic header */}
           <div className="flex items-center justify-between gap-3">
             <CollapsibleTrigger asChild>
               <button
@@ -159,7 +155,7 @@ export default function TopicSection({
                   <div className="truncate font-semibold text-sm">
                     {topic?.name ?? "Topic"}
                     <span className="ml-2 font-normal text-sm text-secondary-foreground">
-                      ({tasksCount} Tasksss)
+                      ({tasksCount} {tAddTopic("tasks")})
                     </span>
                   </div>
                 </div>
@@ -178,22 +174,23 @@ export default function TopicSection({
           </div>
 
           <CollapsibleContent className="mt-4 space-y-4">
-            {/* Add New Task */}
             <Card className="rounded-2xl border border-orange-400/60">
               <CardContent className="p-4 space-y-3">
                 <div className="flex gap-2">
                   <ClipboardList className="text-secondary" />
-                  <div className="font-semibold">Add New Task</div>
+                  <div className="font-semibold">
+                    {tAddTopic("add-new-task")}
+                  </div>
                 </div>
 
                 <div className="space-y-2">
-                  <div className="text-sm font-medium">Task Name</div>
+                  <div className="text-sm font-medium">
+                    {tAddTopic("task-name")}
+                  </div>
                   <Input
                     className={cn(
                       "text-md placeholder:text-secondary-foreground",
-                      // default
                       "border-secondary-foreground",
-                      // focus/active
                       "focus:border-black focus:ring-2 focus:ring-black focus:ring-offset-0",
                       "focus-visible:border-black focus-visible:ring-1 focus-visible:ring-black focus-visible:ring-offset-0"
                     )}
@@ -204,7 +201,7 @@ export default function TopicSection({
                         setTaskErrors((p) => ({ ...p, name: undefined }))
                       }
                     }}
-                    placeholder="e.g Design Tokens Strategy"
+                    placeholder={tAddTopic("task-name-placeholder")}
                   />
                   {taskErrors.name ? (
                     <p className="text-xs text-destructive">
@@ -216,7 +213,9 @@ export default function TopicSection({
                 <div className="w-full">
                   <div className="flex flex-col md:flex-row gap-2 ">
                     <div className="w-full">
-                      <div className="text-sm font-medium">Select Level</div>
+                      <div className="text-sm font-medium">
+                        {tAddTopic("select-level")}
+                      </div>
 
                       <Select
                         value={taskDraft.level}
@@ -230,7 +229,7 @@ export default function TopicSection({
                         }}
                       >
                         <SelectTrigger className={selectTriggerClass}>
-                          <SelectValue placeholder="Select Topic level..." />
+                          <SelectValue />
                         </SelectTrigger>
 
                         <SelectContent
@@ -238,7 +237,7 @@ export default function TopicSection({
                           sideOffset={6}
                         >
                           <SelectGroup>
-                            <SelectLabel>Levels</SelectLabel>
+                            <SelectLabel>{tAddTopic("levels")}</SelectLabel>
 
                             {LEVELS.map((l) => (
                               <SelectItem
@@ -246,7 +245,7 @@ export default function TopicSection({
                                 value={l.value}
                                 className={selectItemClass}
                               >
-                                {l.label}
+                                {tAddTopic(l.label)}
                               </SelectItem>
                             ))}
                           </SelectGroup>
@@ -260,7 +259,9 @@ export default function TopicSection({
                     </div>
 
                     <div className="w-full">
-                      <div className="text-sm font-medium">Value</div>
+                      <div className="text-sm font-medium">
+                        {tAddTopic("value")}
+                      </div>
                       <Input
                         type="number"
                         min={1}
@@ -279,7 +280,7 @@ export default function TopicSection({
                             setTaskErrors((p) => ({ ...p, value: undefined }))
                           }
                         }}
-                        placeholder="value (1–10)"
+                        placeholder={tAddTopic("task-value-placeholder")}
                       />
                       {taskErrors.value ? (
                         <p className="text-xs text-destructive">
@@ -295,14 +296,13 @@ export default function TopicSection({
                       className="w-full gap-2 bg-secondary text-white hover:bg-secondary/90"
                       onClick={addTask}
                     >
-                      <Plus className="h-4 w-4" /> Add Task
+                      <Plus className="h-4 w-4" /> {tAddTopic("add-task")}
                     </Button>
                   </div>
                 </div>
               </CardContent>
             </Card>
 
-            {/* Existing Tasks (editable) */}
             <div className="space-y-3">
               {tasksFA.fields.map((task, taskIndex) => {
                 const taskPath =
@@ -339,9 +339,10 @@ export default function TopicSection({
                       </div>
 
                       <div className="grid gap-3 sm:grid-cols-12 sm:items-center">
-                        {/* Level */}
                         <div className="sm:col-span-8 space-y-2 min-w-0">
-                          <div className="text-sm font-medium">Level</div>
+                          <div className="text-sm font-medium">
+                            {tAddTopic("level")}
+                          </div>
 
                           <Controller
                             control={control}
@@ -350,7 +351,7 @@ export default function TopicSection({
                             render={({ field, fieldState }) => (
                               <div className="w-full">
                                 <div className="text-sm font-medium">
-                                  Select Level
+                                  {tAddTopic("select-level")}
                                 </div>
 
                                 <Select
@@ -366,7 +367,9 @@ export default function TopicSection({
                                     sideOffset={6}
                                   >
                                     <SelectGroup>
-                                      <SelectLabel>Levels</SelectLabel>
+                                      <SelectLabel>
+                                        {tAddTopic("levels")}
+                                      </SelectLabel>
 
                                       {LEVELS.map((l) => (
                                         <SelectItem
@@ -374,14 +377,13 @@ export default function TopicSection({
                                           value={l.value}
                                           className={selectItemClass}
                                         >
-                                          {l.label}
+                                          {tAddTopic(l.label)}
                                         </SelectItem>
                                       ))}
                                     </SelectGroup>
                                   </SelectContent>
                                 </Select>
 
-                                {/* preserve space always */}
                                 <p
                                   className={cn(
                                     "min-h-4 text-xs",
@@ -397,9 +399,10 @@ export default function TopicSection({
                           />
                         </div>
 
-                        {/* Value */}
                         <div className="sm:col-span-4 space-y-2 min-w-0">
-                          <div className="text-sm font-medium">Value</div>
+                          <div className="text-sm font-medium">
+                            {tAddTopic("value")}
+                          </div>
 
                           <Controller
                             control={control}
@@ -426,7 +429,6 @@ export default function TopicSection({
                                   onChange={(e) => {
                                     const v = clampInt1to10(e.target.value)
                                     if (v === "") {
-                                      // allow temporary empty while editing
                                       field.onChange(undefined)
                                       return
                                     }

@@ -1,32 +1,21 @@
 "use client"
 
 import * as React from "react"
-import { useForm, useFieldArray } from "react-hook-form"
+import { useFieldArray, type UseFormReturn } from "react-hook-form"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Plus } from "lucide-react"
+import { cn } from "@/lib/utils"
+import { useTranslations } from "next-intl"
 
 import TopicSection from "./topic-section"
-import { cn } from "@/lib/utils"
 
 export type TopicLevel = "beginner" | "intermediate" | "advanced"
 
-export type Task = {
-  name: string
-  level: TopicLevel
-  value: number // 1..10
-}
-
-export type Topic = {
-  name: string
-  value: number // 1..10 (topic value)
-  tasks: Task[]
-}
-
-export type FormValues = {
-  topics: Topic[]
-}
+export type Task = { name: string; level: TopicLevel; value: number }
+export type Topic = { name: string; value: number; tasks: Task[] }
+export type FormValues = { topics: Topic[] }
 
 export function clampInt1to10(v: string) {
   if (v === "") return ""
@@ -40,39 +29,39 @@ export function blockNonIntKeys(e: React.KeyboardEvent<HTMLInputElement>) {
   const blocked = ["e", "E", "+", "-", ".", ","]
   if (blocked.includes(e.key)) e.preventDefault()
 }
-export default function TopicsTasksForm() {
-  const form = useForm<FormValues>({
-    defaultValues: { topics: [] },
-    mode: "onChange"
-  })
 
+type TopicErrorKey = "required-field" | "value-must-be-integer"
+
+export default function TopicsTasksForm({
+  form
+}: {
+  form: UseFormReturn<FormValues>
+}) {
   const { control, handleSubmit } = form
+  const tAddTopic = useTranslations("adminInstructorShell.add-topic")
 
-  const topicsFA = useFieldArray({
-    control,
-    name: "topics"
-  })
+  const topicsFA = useFieldArray({ control, name: "topics" })
 
   const [topicDraft, setTopicDraft] = React.useState({ name: "", value: "" })
   const [topicErrors, setTopicErrors] = React.useState<{
-    name?: string
-    value?: string
+    name?: TopicErrorKey
+    value?: TopicErrorKey
   }>({})
 
   const addTopic = () => {
-    const errors: { name?: string; value?: string } = {}
+    const errors: { name?: TopicErrorKey; value?: TopicErrorKey } = {}
 
     const name = topicDraft.name.trim()
     const valueStr = clampInt1to10(topicDraft.value)
 
-    if (!name) errors.name = "This field is required"
+    if (!name) errors.name = "required-field"
 
     if (!valueStr) {
-      errors.value = "This field is required"
+      errors.value = "required-field"
     } else {
       const n = Number(valueStr)
       if (!Number.isFinite(n) || n < 1 || n > 10) {
-        errors.value = "Value must be an integer from 1 to 10"
+        errors.value = "value-must-be-integer"
       }
     }
 
@@ -94,7 +83,9 @@ export default function TopicsTasksForm() {
         <CardContent className="p-4">
           <div className="grid gap-3 sm:grid-cols-12 sm:items-end">
             <div className="sm:col-span-8 space-y-2 min-w-0">
-              <div className="text-sm font-semibold">Add New Topic</div>
+              <div className="text-sm font-semibold">
+                {tAddTopic("add-new-topic")}
+              </div>
 
               <Input
                 value={topicDraft.name}
@@ -103,22 +94,23 @@ export default function TopicsTasksForm() {
                   if (topicErrors.name)
                     setTopicErrors((p) => ({ ...p, name: undefined }))
                 }}
-                placeholder="e.g Figma Variables"
+                placeholder={tAddTopic("topic-name-placeholder")}
               />
 
-              {/* ✅ reserve space always */}
               <p
                 className={cn(
                   "min-h-4 text-xs",
                   topicErrors.name ? "text-destructive" : "text-transparent"
                 )}
               >
-                {topicErrors.name ?? "\u00A0"}
+                {topicErrors.name ? tAddTopic(topicErrors.name) : "\u00A0"}
               </p>
             </div>
 
             <div className="sm:col-span-4 space-y-2 min-w-0">
-              <div className="text-sm font-semibold">Value</div>
+              <div className="text-sm font-semibold">
+                {tAddTopic("topic-value")}
+              </div>
 
               <Input
                 type="number"
@@ -136,17 +128,16 @@ export default function TopicsTasksForm() {
                   if (topicErrors.value)
                     setTopicErrors((p) => ({ ...p, value: undefined }))
                 }}
-                placeholder="value (1–10)"
+                placeholder={tAddTopic("topic-value-placeholder")}
               />
 
-              {/* ✅ reserve space always */}
               <p
                 className={cn(
                   "min-h-4 text-xs",
                   topicErrors.value ? "text-destructive" : "text-transparent"
                 )}
               >
-                {topicErrors.value ?? "\u00A0"}
+                {topicErrors.value ? tAddTopic(topicErrors.value) : "\u00A0"}
               </p>
             </div>
 
@@ -156,7 +147,7 @@ export default function TopicsTasksForm() {
                 className="w-full gap-2 bg-black"
                 onClick={addTopic}
               >
-                <Plus className="h-4 w-4" /> Add new
+                <Plus className="h-4 w-4" /> {tAddTopic("add-new")}
               </Button>
             </div>
           </div>

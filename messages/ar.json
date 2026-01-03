@@ -377,6 +377,32 @@
       "course-value-placeholder": "القيمة (1-10)",
       "save-map": "حفظ الخريطة",
       "select-articulation-maps": "حدد خرائط التشكيل"
+    },
+    "add-topic": {
+      "add-new-topic": "إضافة موضوع جديد",
+      "topic-name": "اسم الموضوع",
+      "topic-name-placeholder": "على سبيل المثال: أساسيات الفراغ",
+      "topic-value-placeholder": "القيمة (1-10)",
+      "task-value-placeholder": "القيمة (1-10)",
+      "topic-level": "مستوى الموضوع",
+      "topic-value": "القيمة",
+      "topic-description": "وصف الموضوع",
+      "save-topic": "حفظ الموضوع",
+      "add-new": "إضافة جديد",
+      "reqired-field": "هذا الحقل مطلوب",
+      "value-must-be-number": "يجب أن تكون القيمة رقمًا بين 1 و 10",
+      "tasks": "المهام",
+      "add-new-task": "إضافة مهمة جديدة",
+      "task-name": "اسم المهمة",
+      "task-name-placeholder": "على سبيل المثال: استراتيجية رموز التصميم",
+      "select-level": "اختر المستوى",
+      "levels": "المستويات",
+      "beginner": "مبتدئ",
+      "intermediate": "متوسط",
+      "advanced": "متقدم",
+      "value": "القيمة",
+      "add-task": "إضافة مهمة",
+      "level": "المستوى"
     }
   }
 }

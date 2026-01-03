@@ -368,7 +368,12 @@
       "create-new-course": "إنشاء دورة جديدة",
       "export-course-report": "تصدير تقرير الدورة",
       "export-pdf": "تصدير PDF",
-      "export-csv": "تصدير CSV"
+      "export-csv": "تصدير CSV",
+      "course-name": "اسم الدورة",
+      "course-value": "القيمة",
+      "open-pre-articulation-map": "فتح خريطة ما قبل التشكيل",
+      "course-name-placeholder": "على سبيل المثال: مقدمة في تكنولوجيا الفراغ",
+      "course-value-placeholder": "القيمة (1-10)"
     }
   }
 }

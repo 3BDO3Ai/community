@@ -367,7 +367,12 @@
       "create-new-course": "Create New Course",
       "export-course-report": "Export Course Report",
       "export-pdf": "Export PDF",
-      "export-csv": "Export CSV"
+      "export-csv": "Export CSV",
+      "course-name": "Course Name",
+      "course-value": "Value",
+      "open-pre-articulation-map": "Open Pre-Articulation Map",
+      "course-name-placeholder": "e.g : Introduction to vacuum technology",
+      "course-value-placeholder": "Value (1-10)"
     }
   }
 }

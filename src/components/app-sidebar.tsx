@@ -57,12 +57,7 @@ export function AppSidebar({
   )
 
   return (
-    <Sidebar
-      className="border-none shadow-md"
-      side={side}
-      collapsible="icon"
-      {...props}
-    >
+    <Sidebar className="border-none" side={side} collapsible="icon" {...props}>
       <SidebarHeader>
         {/* keep or remove depending on your admin needs */}
         {/* <TeamSwitcher teams={teams} /> */}
@@ -75,7 +70,6 @@ export function AppSidebar({
       <SidebarFooter>
         <NavUser user={user} />
       </SidebarFooter>
-
       <SidebarRail />
     </Sidebar>
   )

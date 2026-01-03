@@ -363,412 +363,166 @@ export function ResponsiveDataTable<T>({
   const canNext = pagination ? page < totalPages : false
 
   return (
-    <div className="p-4 bg-white rounded-lg shadow-md shadow-gray-200">
+    <div className="p-4 bg-white rounded-lg shadow-md shadow-gray-200 overflow-x-hidden">
       <div className={cn("w-full space-y-3", className)} dir={direction}>
         {/* Desktop / Tablet Table */}
-        <div className="hidden md:block">
-          <div className="w-full overflow-x-auto rounded-xl">
-            <Table className={cn("min-w-180 bg-white", tableClassName)}>
-              <TableHeader className="bg-white">
-                <TableRow>
-                  {finalColumns.map((col) => (
-                    <TableHead
-                      key={col.id}
-                      className={cn(
-                        col.hideOnMobile ? "hidden sm:table-cell" : "",
-                        col.headerClassName,
-                        cellAlignClass
-                      )}
-                    >
-                      {col.header}
-                    </TableHead>
-                  ))}
-                  {hasActions && (
-                    <TableHead className={actionsAlignClass}>
-                      {actionsHeader}
-                    </TableHead>
-                  )}
-                </TableRow>
-              </TableHeader>
+        <div className="w-full max-w-full overflow-x-auto rounded-xl">
+          <Table className={cn("w-full min-w-max bg-white", tableClassName)}>
+            <TableHeader className="bg-white">
+              <TableRow>
+                {finalColumns.map((col) => (
+                  <TableHead
+                    key={col.id}
+                    className={cn(
+                      col.hideOnMobile ? "hidden sm:table-cell" : "",
+                      col.headerClassName,
+                      cellAlignClass
+                    )}
+                  >
+                    {col.header}
+                  </TableHead>
+                ))}
+                {hasActions && (
+                  <TableHead className={actionsAlignClass}>
+                    {actionsHeader}
+                  </TableHead>
+                )}
+              </TableRow>
+            </TableHeader>
 
-              <TableBody className="bg-white border-none">
-                {loading ? (
-                  Array.from({ length: skeletonRows }).map((_, i) => (
-                    <TableRow key={`sk-${i}`}>
+            <TableBody className="bg-white border-none">
+              {loading ? (
+                Array.from({ length: skeletonRows }).map((_, i) => (
+                  <TableRow key={`sk-${i}`}>
+                    {finalColumns.map((col) => (
+                      <TableCell
+                        key={`${col.id}-${i}`}
+                        className={cn(
+                          col.hideOnMobile ? "hidden sm:table-cell" : "",
+                          col.cellClassName,
+                          cellAlignClass
+                        )}
+                      >
+                        <Skeleton className="h-4 w-[70%]" />
+                      </TableCell>
+                    ))}
+                    {hasActions && (
+                      <TableCell className={actionsAlignClass}>
+                        <Skeleton
+                          className={cn(
+                            "h-8 w-10",
+                            !isRtl ? "ml-auto" : "mr-auto"
+                          )}
+                        />
+                      </TableCell>
+                    )}
+                  </TableRow>
+                ))
+              ) : isEmpty ? (
+                <TableRow>
+                  <TableCell
+                    colSpan={finalColumns.length + (hasActions ? 1 : 0)}
+                  >
+                    <div className="py-10 text-center">
+                      <div className="text-sm font-medium">{emptyTitle}</div>
+                      <div className="mt-1 text-sm text-muted-foreground">
+                        {emptyDescription}
+                      </div>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ) : (
+                pagedRows.map((row, index) => {
+                  const key = getRowId ? getRowId(row, index) : index
+                  const actionsForRow = hasActions ? getActionsForRow(row) : []
+
+                  return (
+                    <TableRow key={key}>
                       {finalColumns.map((col) => (
                         <TableCell
-                          key={`${col.id}-${i}`}
+                          key={`${col.id}-${String(key)}`}
                           className={cn(
                             col.hideOnMobile ? "hidden sm:table-cell" : "",
                             col.cellClassName,
                             cellAlignClass
                           )}
                         >
-                          <Skeleton className="h-4 w-[70%]" />
+                          {/* ✅ pass index */}
+                          {renderCell(col, row, index)}
                         </TableCell>
                       ))}
+
                       {hasActions && (
                         <TableCell className={actionsAlignClass}>
-                          <Skeleton
+                          <div
                             className={cn(
-                              "h-8 w-10",
-                              !isRtl ? "ml-auto" : "mr-auto"
+                              "inline-flex w-full",
+                              !isRtl ? "justify-end" : "justify-start"
                             )}
-                          />
+                          >
+                            <ActionsDropdown
+                              row={row}
+                              actions={actionsForRow}
+                              align={menuAlign}
+                              menuLabel={actionsMenuLabel}
+                              ariaLabel={actionsTriggerAriaLabel}
+                            />
+                          </div>
                         </TableCell>
                       )}
                     </TableRow>
-                  ))
-                ) : isEmpty ? (
-                  <TableRow>
-                    <TableCell
-                      colSpan={finalColumns.length + (hasActions ? 1 : 0)}
-                    >
-                      <div className="py-10 text-center">
-                        <div className="text-sm font-medium">{emptyTitle}</div>
-                        <div className="mt-1 text-sm text-muted-foreground">
-                          {emptyDescription}
-                        </div>
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                ) : (
-                  pagedRows.map((row, index) => {
-                    const key = getRowId ? getRowId(row, index) : index
-                    const actionsForRow = hasActions
-                      ? getActionsForRow(row)
-                      : []
+                  )
+                })
+              )}
+            </TableBody>
+          </Table>
+        </div>
+      </div>
 
-                    return (
-                      <TableRow key={key}>
-                        {finalColumns.map((col) => (
-                          <TableCell
-                            key={`${col.id}-${String(key)}`}
-                            className={cn(
-                              col.hideOnMobile ? "hidden sm:table-cell" : "",
-                              col.cellClassName,
-                              cellAlignClass
-                            )}
-                          >
-                            {/* ✅ pass index */}
-                            {renderCell(col, row, index)}
-                          </TableCell>
-                        ))}
-
-                        {hasActions && (
-                          <TableCell className={actionsAlignClass}>
-                            <div
-                              className={cn(
-                                "inline-flex w-full",
-                                !isRtl ? "justify-end" : "justify-start"
-                              )}
-                            >
-                              <ActionsDropdown
-                                row={row}
-                                actions={actionsForRow}
-                                align={menuAlign}
-                                menuLabel={actionsMenuLabel}
-                                ariaLabel={actionsTriggerAriaLabel}
-                              />
-                            </div>
-                          </TableCell>
-                        )}
-                      </TableRow>
-                    )
-                  })
-                )}
-              </TableBody>
-            </Table>
+      {/* Pagination controls */}
+      {pagination && (
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mt-2">
+          {/* Left: info */}
+          <div className="text-sm text-muted-foreground">
+            Showing{" "}
+            <span className="font-medium text-foreground">{startIndex}</span>–
+            <span className="font-medium text-foreground">{endIndex}</span> of{" "}
+            <span className="font-medium text-foreground">{total}</span>
           </div>
-        </div>
 
-        {/* Mobile Cards */}
-        <div className={cn("grid gap-3 md:hidden", cardsClassName)}>
-          {loading ? (
-            Array.from({ length: skeletonRows }).map((_, i) => (
-              <Card
-                key={`m-sk-${i}`}
-                className="rounded-2xl border-border bg-card"
+          {/* Right: controls */}
+          <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center sm:gap-3">
+            {/* Page size */}
+            {/* <div className="flex items-center gap-2">
+              <div className="text-sm text-muted-foreground">Rows</div>
+              <Select
+                value={String(pageSize)}
+                onValueChange={(v) => pagination.onPageSizeChange?.(Number(v))}
+                disabled={!pagination.onPageSizeChange || loading}
               >
-                <CardContent className="p-4">
-                  <div className="grid gap-3">
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="grid gap-2 min-w-0 flex-1">
-                        <Skeleton className="h-4 w-[65%]" />
-                        <Skeleton className="h-3 w-[45%]" />
-                      </div>
-                      {hasActions && <Skeleton className="h-9 w-10" />}
-                    </div>
+                <SelectTrigger className="h-9 w-[92px]">
+                  <SelectValue />
+                </SelectTrigger>
 
-                    <div className="grid grid-cols-2 gap-x-4 gap-y-3">
-                      <Skeleton className="h-3 w-[80%]" />
-                      <Skeleton className="h-3 w-[70%]" />
-                      <Skeleton className="h-3 w-[75%]" />
-                      <Skeleton className="h-3 w-[60%]" />
-                    </div>
+                <SelectContent>
+                  {pageSizeOptions.map((n) => (
+                    <SelectItem key={n} value={String(n)}>
+                      {n}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div> */}
 
-                    <Skeleton className="h-9 w-full" />
-                  </div>
-                </CardContent>
-              </Card>
-            ))
-          ) : isEmpty ? (
-            <Card className="rounded-2xl border-border bg-card">
-              <CardContent className="p-6 text-center">
-                <div className="text-sm font-semibold text-foreground">
-                  {emptyTitle}
-                </div>
-                <div className="mt-1 text-sm text-muted-foreground">
-                  {emptyDescription}
-                </div>
-              </CardContent>
-            </Card>
-          ) : (
-            pagedRows.map((row, index) => {
-              const key = getRowId ? getRowId(row, index) : index
-              const actionsForRow = hasActions ? getActionsForRow(row) : []
-
-              const mobileCols = finalColumns.filter((c) => !c.hideOnMobile)
-
-              const titleCol = mobileCols[0]
-              const summaryCols = mobileCols.slice(1, 3)
-
-              // ✅ show only first N detail fields, rest go under "Show more"
-              const DETAILS_VISIBLE = 6
-              const detailCols = mobileCols.slice(3)
-              const visibleDetailCols = detailCols.slice(0, DETAILS_VISIBLE)
-              const hiddenDetailCols = detailCols.slice(DETAILS_VISIBLE)
-
-              const isOpen = !!openRows?.[key]
-
-              const titleLabel =
-                titleCol?.mobileLabel ||
-                (typeof titleCol?.header === "string"
-                  ? titleCol?.header
-                  : titleCol?.id)
-
-              return (
-                <Card
-                  key={key}
-                  className={cn(
-                    "rounded-2xl border-border bg-card",
-                    "transition-shadow hover:shadow-sm"
-                  )}
-                >
-                  <CardContent className="p-4">
-                    <Collapsible
-                      open={isOpen}
-                      onOpenChange={(open) =>
-                        setOpenRows((prev) => ({
-                          ...(prev || {}),
-                          [key]: open
-                        }))
-                      }
-                    >
-                      {/* Header */}
-                      <div className="flex items-start gap-3">
-                        {/* Accent bar using your primary */}
-                        <div className="mt-1 h-10 w-1 rounded-full bg-primary/90" />
-
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-start justify-between gap-3">
-                            <div className="min-w-0">
-                              <div className="text-[11px] font-medium text-muted-foreground">
-                                {titleLabel}
-                              </div>
-
-                              <div className="mt-0.5 min-w-0 truncate text-base font-semibold text-foreground">
-                                {titleCol
-                                  ? renderCell(titleCol, row, index)
-                                  : null}
-                              </div>
-
-                              {summaryCols.length > 0 && (
-                                <div className="mt-2 flex flex-wrap gap-2">
-                                  {summaryCols.map((col) => {
-                                    const label =
-                                      col.mobileLabel ||
-                                      (typeof col.header === "string"
-                                        ? col.header
-                                        : col.id)
-
-                                    return (
-                                      <div
-                                        key={col.id}
-                                        className={cn(
-                                          "inline-flex items-center gap-1 rounded-full border border-border",
-                                          "bg-muted px-2.5 py-1 text-[12px]"
-                                        )}
-                                      >
-                                        <span className="text-muted-foreground">
-                                          {label}:
-                                        </span>
-                                        <span className="max-w-[180px] truncate font-medium text-foreground">
-                                          {renderCell(col, row, index)}
-                                        </span>
-                                      </div>
-                                    )
-                                  })}
-                                </div>
-                              )}
-                            </div>
-
-                            {hasActions && (
-                              <div className="shrink-0">
-                                <div className="rounded-xl border border-border bg-background">
-                                  <ActionsDropdown
-                                    row={row}
-                                    actions={actionsForRow}
-                                    align={menuAlign}
-                                    menuLabel={actionsMenuLabel}
-                                    ariaLabel={actionsTriggerAriaLabel}
-                                  />
-                                </div>
-                              </div>
-                            )}
-                          </div>
-
-                          {/* Divider */}
-                          <div className="my-4 h-px w-full bg-border" />
-
-                          {/* Visible details */}
-                          <div className="grid grid-cols-2 gap-x-4 gap-y-3">
-                            {visibleDetailCols.map((col) => {
-                              const label =
-                                col.mobileLabel ||
-                                (typeof col.header === "string"
-                                  ? col.header
-                                  : col.id)
-
-                              return (
-                                <div key={col.id} className="min-w-0">
-                                  <div className="text-[11px] font-medium text-muted-foreground">
-                                    {label}
-                                  </div>
-                                  <div
-                                    className={cn(
-                                      "mt-1 text-sm text-foreground",
-                                      "min-w-0 break-words",
-                                      col.cellClassName,
-                                      cellAlignClass
-                                    )}
-                                  >
-                                    {renderCell(col, row, index)}
-                                  </div>
-                                </div>
-                              )
-                            })}
-                          </div>
-
-                          {/* Hidden details (Show more) */}
-                          {hiddenDetailCols.length > 0 && (
-                            <>
-                              <CollapsibleContent>
-                                <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3">
-                                  {hiddenDetailCols.map((col) => {
-                                    const label =
-                                      col.mobileLabel ||
-                                      (typeof col.header === "string"
-                                        ? col.header
-                                        : col.id)
-
-                                    return (
-                                      <div key={col.id} className="min-w-0">
-                                        <div className="text-[11px] font-medium text-muted-foreground">
-                                          {label}
-                                        </div>
-                                        <div
-                                          className={cn(
-                                            "mt-1 text-sm text-foreground",
-                                            "min-w-0 break-words",
-                                            col.cellClassName,
-                                            cellAlignClass
-                                          )}
-                                        >
-                                          {renderCell(col, row, index)}
-                                        </div>
-                                      </div>
-                                    )
-                                  })}
-                                </div>
-                              </CollapsibleContent>
-
-                              <CollapsibleTrigger asChild>
-                                <button
-                                  type="button"
-                                  className={cn(
-                                    "mt-4 w-full rounded-xl border border-border",
-                                    "bg-background px-3 py-2",
-                                    "text-sm font-semibold",
-                                    "inline-flex items-center justify-center gap-2",
-                                    "hover:bg-muted transition-colors",
-                                    // uses your primary blue
-                                    "text-primary"
-                                  )}
-                                >
-                                  {isOpen ? "Show less" : "Show more"}
-                                  {isOpen ? (
-                                    <ChevronUp className="h-4 w-4 opacity-80" />
-                                  ) : (
-                                    <ChevronDown className="h-4 w-4 opacity-80" />
-                                  )}
-                                </button>
-                              </CollapsibleTrigger>
-                            </>
-                          )}
-                        </div>
-                      </div>
-                    </Collapsible>
-                  </CardContent>
-                </Card>
-              )
-            })
-          )}
-        </div>
-
-        {/* Pagination controls */}
-        {pagination && (
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="text-sm text-muted-foreground">
-              Showing{" "}
-              <span className="font-medium text-foreground">{startIndex}</span>–
-              <span className="font-medium text-foreground">{endIndex}</span> of{" "}
-              <span className="font-medium text-foreground">{total}</span>
-            </div>
-
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
-              {/* Page size */}
-              <div className="flex items-center gap-2">
-                <div className="text-sm text-muted-foreground">Rows</div>
-                <Select
-                  value={String(pageSize)}
-                  onValueChange={(v) =>
-                    pagination.onPageSizeChange?.(Number(v))
-                  }
-                  disabled={!pagination.onPageSizeChange || loading}
-                >
-                  <SelectTrigger className="h-9 w-[92px]">
-                    <SelectValue />
-                  </SelectTrigger>
-
-                  {/* ✅ keep this, otherwise the select won’t open */}
-                  <SelectContent>
-                    {pageSizeOptions.map((n) => (
-                      <SelectItem key={n} value={String(n)}>
-                        {n}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-
-              {/* Pager */}
-              <div className="flex items-center justify-end gap-1">
+            {/* Pager (scrolls on tiny screens) */}
+            <div className="w-full sm:w-auto overflow-x-auto">
+              <div className="flex w-max sm:w-auto items-center justify-end gap-1">
                 <Button
                   variant="outline"
                   size="sm"
                   disabled={!canPrev || loading}
                   onClick={() => pagination.onPageChange(page - 1)}
+                  className="shrink-0"
                 >
                   Prev
                 </Button>
@@ -777,7 +531,7 @@ export function ResponsiveDataTable<T>({
                   p === "..." ? (
                     <div
                       key={`dots-${idx}`}
-                      className="px-2 text-sm text-muted-foreground"
+                      className="shrink-0 px-2 text-sm text-muted-foreground"
                     >
                       …
                     </div>
@@ -788,7 +542,10 @@ export function ResponsiveDataTable<T>({
                       size="sm"
                       disabled={loading}
                       onClick={() => pagination.onPageChange(p)}
-                      className="min-w-9 bg-secondary"
+                      className={cn(
+                        "shrink-0 min-w-9",
+                        p === page && "bg-secondary"
+                      )}
                     >
                       {p}
                     </Button>
@@ -800,14 +557,15 @@ export function ResponsiveDataTable<T>({
                   size="sm"
                   disabled={!canNext || loading}
                   onClick={() => pagination.onPageChange(page + 1)}
+                  className="shrink-0"
                 >
                   Next
                 </Button>
               </div>
             </div>
           </div>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   )
 }

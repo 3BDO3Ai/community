@@ -151,56 +151,71 @@ export default function AdminInstructorShell({
       />
 
       <SidebarInset className="min-h-svh flex flex-col">
-        <header className="flex shrink-0 items-center gap-2 bg-transparent">
-          <div className="flex mt-2 w-full items-center gap-2 px-4 bg-white mx-2 rounded-lg py-1">
-            <SidebarTrigger className="-ml-1" />
-
-            <div className="ms-auto flex items-center gap-2">
-              <LocaleSwitcher />
-            </div>
-
-            <Separator orientation="vertical" className="mx-2 h-4" />
-
-            {/* Styled breadcrumb pill (like your React snippet) */}
+        <header className="w-full bg-transparent">
+          {/* padding instead of mx on the full-width box */}
+          <div className="px-2">
             <div
-              dir={dir}
               className={cn(
-                "flex lg:flex-1 lg:items-center gap-3 w-full",
-                dir === "rtl" && "justify-end"
+                "mt-2 w-full min-w-0 rounded-lg bg-white px-3 py-2",
+                "flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3",
+                "overflow-hidden" // important: prevents any child from forcing overflow
               )}
             >
-              <div className="flex w-full items-center gap-2 bg-muted text-xs text-muted-foreground">
-                <Breadcrumb className="flex-1">
-                  <BreadcrumbList className="flex flex-nowrap items-center gap-1 overflow-hidden text-ellipsis whitespace-nowrap">
-                    {breadcrumbs.length ? (
-                      breadcrumbs.map((c, idx) => (
-                        <React.Fragment key={c.href}>
-                          <BreadcrumbItem>
-                            {c.isLast ? (
-                              <BreadcrumbPage className="text-foreground truncate">
-                                {c.label}
-                              </BreadcrumbPage>
-                            ) : (
-                              <BreadcrumbLink asChild>
-                                <Link href={c.href} className="truncate">
-                                  {c.label}
-                                </Link>
-                              </BreadcrumbLink>
-                            )}
-                          </BreadcrumbItem>
+              {/* Row 1 (mobile) / Left area (sm+) */}
+              <div className="flex w-full min-w-0 items-center gap-2 sm:w-auto">
+                <SidebarTrigger className="-ml-1 shrink-0" />
 
-                          {!c.isLast ? <BreadcrumbSeparator /> : null}
-                        </React.Fragment>
-                      ))
-                    ) : (
-                      <BreadcrumbItem>
-                        <BreadcrumbPage className="text-foreground">
-                          {getCrumbLabel("dashboard", locale)}
-                        </BreadcrumbPage>
-                      </BreadcrumbItem>
-                    )}
-                  </BreadcrumbList>
-                </Breadcrumb>
+                <div className="ms-auto flex shrink-0 items-center gap-2 sm:ms-0">
+                  <LocaleSwitcher />
+                </div>
+
+                <Separator
+                  orientation="vertical"
+                  className="hidden sm:block mx-2 h-4"
+                />
+              </div>
+
+              {/* Breadcrumb */}
+              <div
+                dir={dir}
+                className={cn(
+                  "w-full min-w-0 sm:flex-1",
+                  dir === "rtl" && "sm:justify-end"
+                )}
+              >
+                <div className="w-full min-w-0 rounded-md bg-muted px-2 py-1 text-xs text-muted-foreground">
+                  <Breadcrumb className="min-w-0">
+                    {/* scroll INSIDE, never overflow outside */}
+                    <BreadcrumbList className="flex min-w-0 items-center gap-1 whitespace-nowrap overflow-x-auto">
+                      {breadcrumbs.length ? (
+                        breadcrumbs.map((c) => (
+                          <React.Fragment key={c.href}>
+                            <BreadcrumbItem className="min-w-0">
+                              {c.isLast ? (
+                                <BreadcrumbPage className="truncate text-foreground">
+                                  {c.label}
+                                </BreadcrumbPage>
+                              ) : (
+                                <BreadcrumbLink asChild>
+                                  <Link href={c.href} className="truncate">
+                                    {c.label}
+                                  </Link>
+                                </BreadcrumbLink>
+                              )}
+                            </BreadcrumbItem>
+                            {!c.isLast ? <BreadcrumbSeparator /> : null}
+                          </React.Fragment>
+                        ))
+                      ) : (
+                        <BreadcrumbItem className="min-w-0">
+                          <BreadcrumbPage className="truncate text-foreground">
+                            {getCrumbLabel("dashboard", locale)}
+                          </BreadcrumbPage>
+                        </BreadcrumbItem>
+                      )}
+                    </BreadcrumbList>
+                  </Breadcrumb>
+                </div>
               </div>
             </div>
           </div>

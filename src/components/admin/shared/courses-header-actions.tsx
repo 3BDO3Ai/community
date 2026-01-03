@@ -11,36 +11,35 @@ import {
 } from "@/components/ui/dropdown-menu"
 
 export default function CoursesHeaderActions() {
-  const exportPdf = () => {
-    console.log("Export PDF")
-  }
-
-  const exportCsv = () => {
-    console.log("Export CSV")
-  }
-
-  const createCourse = () => {
-    console.log("Create Course")
-  }
+  const exportPdf = () => console.log("Export PDF")
+  const exportCsv = () => console.log("Export CSV")
+  const createCourse = () => console.log("Create Course")
 
   return (
-    <>
+    <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
       <DropdownMenu>
-        <DropdownMenuTrigger className="border-base-gray bg-white" asChild>
-          <Button variant="outline" className="gap-2">
-            Export Course Report <ChevronDown className="h-4 w-4" />
+        <DropdownMenuTrigger asChild>
+          <Button
+            variant="outline"
+            className="w-full justify-between gap-2 sm:w-auto sm:justify-center border-base-gray bg-white"
+          >
+            <span className="truncate">Export Course Report</span>
+            <ChevronDown className="h-4 w-4 shrink-0" />
           </Button>
         </DropdownMenuTrigger>
 
-        <DropdownMenuContent align="end">
+        <DropdownMenuContent align="end" className="min-w-[12rem]">
           <DropdownMenuItem onClick={exportPdf}>Export PDF</DropdownMenuItem>
           <DropdownMenuItem onClick={exportCsv}>Export CSV</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
 
-      <Button className="gap-2 bg-secondary" onClick={createCourse}>
+      <Button
+        className="w-full gap-2 bg-secondary sm:w-auto"
+        onClick={createCourse}
+      >
         <Plus className="h-4 w-4" /> Create New Course
       </Button>
-    </>
+    </div>
   )
 }

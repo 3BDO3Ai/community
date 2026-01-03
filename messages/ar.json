@@ -346,5 +346,11 @@
     "instructors": "المدربون",
     "categories": "الفئات",
     "settings": "الإعدادات"
+  },
+  "adminInstructorShell": {
+    "dashboard": "لوحة التحكم",
+    "courses": "الدورات",
+    "students": "الطلاب",
+    "finance": "المالية"
   }
 }

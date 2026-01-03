@@ -345,5 +345,11 @@
     "instructors": "Instructors",
     "categories": "Categories",
     "settings": "Settings"
+  },
+  "adminInstructorShell": {
+    "dashboard": "Dashboard",
+    "courses": "Courses",
+    "students": "Students",
+    "finance": "Finance"
   }
 }

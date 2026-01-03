@@ -363,7 +363,7 @@ export function ResponsiveDataTable<T>({
   const canNext = pagination ? page < totalPages : false
 
   return (
-    <div className="p-4 bg-white mt-5 rounded-lg shadow-md shadow-gray-200">
+    <div className="p-4 bg-white rounded-lg shadow-md shadow-gray-200">
       <div className={cn("w-full space-y-3", className)} dir={direction}>
         {/* Desktop / Tablet Table */}
         <div className="hidden md:block">

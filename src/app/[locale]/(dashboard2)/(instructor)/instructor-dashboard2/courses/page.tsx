@@ -5,7 +5,7 @@ import {
   ResponsiveDataTable,
   type DataTableColumn,
   type RowAction
-} from "@/components/shared/responsive-data-table"
+} from "@/components/admin/shared/responsive-data-table"
 import { useInstructorCourses } from "@/hooks/instructor/useInstructorCourses"
 import { Pencil, Trash2, ExternalLink } from "lucide-react"
 

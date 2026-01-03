@@ -32,6 +32,7 @@ import {
   Wallet
 } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { create } from "node:domain"
 
 const navItems: AppNavItem[] = [
   {
@@ -87,7 +88,8 @@ const CRUMB_LABELS: Record<string, { en: string; ar: string }> = {
   students: { en: "Students", ar: "الطلاب" },
   reviews: { en: "Reviews", ar: "المراجعات" },
   certification: { en: "Certification", ar: "الشهادات" },
-  finance: { en: "Finance", ar: "المالية" }
+  finance: { en: "Finance", ar: "المالية" },
+  create: { en: "Create new course", ar: "إنشاء دورة جديدة" }
 }
 
 function getCrumbLabel(seg: string, locale: string) {

@@ -33,8 +33,8 @@ export default function Page() {
   const [pageSize, setPageSize] = React.useState(10)
   const columns: DataTableColumn<CourseRow>[] = [
     {
-      id: "no",
-      header: "No.",
+      id: "number",
+      header: "Number",
       headerClassName: "w-16",
       cellClassName: "w-16 text-muted-foreground",
       cell: (_row, index) => {

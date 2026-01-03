@@ -336,7 +336,18 @@
     "Unknown": "غير معروف",
     "No instructors found": "لم يتم العثور على مدربين",
     "Try adjusting your filters to see more results": "حاول تعديل المرشحات لرؤية المزيد من النتائج",
-    "There are no instructors available at the moment": "لا يوجد مدربون متاحون في الوقت الحالي."
+    "There are no instructors available at the moment": "لا يوجد مدربون متاحون في الوقت الحالي.",
+    "no-results": "لا توجد نتائج",
+    "there-is-no-data-to-display": "لا توجد بيانات للعرض",
+    "next": "التالي",
+    "prev": "السابق",
+    "showing": "عرض",
+    "of": "من",
+    "Status": "الحالة",
+    "Active": "نشط",
+    "Inactive": "غير نشط",
+    "Number": "رقم",
+    "Actions": "الإجراءات"
   },
   "switch": "تغيير اللغة",
   "sidebar": {
@@ -351,6 +362,13 @@
     "dashboard": "لوحة التحكم",
     "courses": "الدورات",
     "students": "الطلاب",
-    "finance": "المالية"
+    "finance": "المالية",
+    "courses-page": {
+      "courses": "الدورات",
+      "create-new-course": "إنشاء دورة جديدة",
+      "export-course-report": "تصدير تقرير الدورة",
+      "export-pdf": "تصدير PDF",
+      "export-csv": "تصدير CSV"
+    }
   }
 }

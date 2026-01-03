@@ -36,6 +36,7 @@ import {
   CollapsibleContent,
   CollapsibleTrigger
 } from "@/components/ui/collapsible"
+import { useTranslations } from "next-intl"
 
 export type DataTableColumn<T> = {
   id: string
@@ -260,8 +261,8 @@ export function ResponsiveDataTable<T>({
   getRowId,
   loading = false,
   skeletonRows = 6,
-  emptyTitle = "No results",
-  emptyDescription = "There is no data to display.",
+  emptyTitle = "no-results",
+  emptyDescription = "there-is-no-data-to-display",
   className,
   tableClassName,
   cardsClassName,
@@ -269,7 +270,7 @@ export function ResponsiveDataTable<T>({
   direction = "ltr"
 }: ResponsiveDataTableProps<T>) {
   const isRtl = direction === "rtl"
-
+  const tCommon = useTranslations("common")
   const cellAlignClass = isRtl ? "text-right" : "text-left"
   const actionsAlignClass = isRtl ? "text-left" : "text-right"
   const mobileActionsJustify = isRtl ? "justify-start" : "justify-end"
@@ -379,12 +380,12 @@ export function ResponsiveDataTable<T>({
                       cellAlignClass
                     )}
                   >
-                    {col.header}
+                    {tCommon(col.header)}
                   </TableHead>
                 ))}
                 {hasActions && (
                   <TableHead className={actionsAlignClass}>
-                    {actionsHeader}
+                    {tCommon(actionsHeader)}
                   </TableHead>
                 )}
               </TableRow>
@@ -424,9 +425,11 @@ export function ResponsiveDataTable<T>({
                     colSpan={finalColumns.length + (hasActions ? 1 : 0)}
                   >
                     <div className="py-10 text-center">
-                      <div className="text-sm font-medium">{emptyTitle}</div>
+                      <div className="text-sm font-medium">
+                        {tCommon(emptyTitle)}
+                      </div>
                       <div className="mt-1 text-sm text-muted-foreground">
-                        {emptyDescription}
+                        {tCommon(emptyDescription)}
                       </div>
                     </div>
                   </TableCell>
@@ -484,9 +487,10 @@ export function ResponsiveDataTable<T>({
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mt-2">
           {/* Left: info */}
           <div className="text-sm text-muted-foreground">
-            Showing{" "}
+            {tCommon("showing")}
             <span className="font-medium text-foreground">{startIndex}</span>–
-            <span className="font-medium text-foreground">{endIndex}</span> of{" "}
+            <span className="font-medium text-foreground">{endIndex}</span>{" "}
+            {tCommon("of")}{" "}
             <span className="font-medium text-foreground">{total}</span>
           </div>
 
@@ -524,7 +528,7 @@ export function ResponsiveDataTable<T>({
                   onClick={() => pagination.onPageChange(page - 1)}
                   className="shrink-0"
                 >
-                  Prev
+                  {tCommon("prev")}
                 </Button>
 
                 {getPaginationRange(page, totalPages).map((p, idx) =>
@@ -559,7 +563,7 @@ export function ResponsiveDataTable<T>({
                   onClick={() => pagination.onPageChange(page + 1)}
                   className="shrink-0"
                 >
-                  Next
+                  {tCommon("next")}
                 </Button>
               </div>
             </div>

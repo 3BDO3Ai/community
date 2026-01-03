@@ -335,7 +335,18 @@
     "Unknown": "Unknown",
     "No instructors found": "No instructors found",
     "Try adjusting your filters to see more results": "Try adjusting your filters to see more results",
-    "There are no instructors available at the moment": "There are no instructors available at the moment."
+    "There are no instructors available at the moment": "There are no instructors available at the moment.",
+    "no-results": "No results",
+    "there-is-no-data-to-display": "There is no data to display",
+    "next": "Next",
+    "prev": "Prev",
+    "showing": "Showing",
+    "of": "of",
+    "Status": "Status",
+    "Active": "Active",
+    "Inactive": "Inactive",
+    "Number": "Number",
+    "Actions": "Actions"
   },
   "switch": "Switch language",
   "sidebar": {
@@ -350,6 +361,13 @@
     "dashboard": "Dashboard",
     "courses": "Courses",
     "students": "Students",
-    "finance": "Finance"
+    "finance": "Finance",
+    "courses-page": {
+      "courses": "Courses",
+      "create-new-course": "Create New Course",
+      "export-course-report": "Export Course Report",
+      "export-pdf": "Export PDF",
+      "export-csv": "Export CSV"
+    }
   }
 }

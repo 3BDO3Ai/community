@@ -49,7 +49,7 @@ export default function CreateCoursesHeaderActions() {
       </DropdownMenu>
 
       <Button
-        className="w-full gap-2 bg-secondary sm:w-auto"
+        className="w-full gap-2 bg-secondary hover:bg-secondary-alt sm:w-auto"
         onClick={() => {}}
         type="submit"
       >

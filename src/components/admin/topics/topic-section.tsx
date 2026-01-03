@@ -1,0 +1,467 @@
+"use client"
+
+import * as React from "react"
+import {
+  Controller,
+  useFieldArray,
+  useWatch,
+  type Control,
+  type UseFieldArrayRemove
+} from "react-hook-form"
+import {
+  ChevronDown,
+  ChevronUp,
+  ClipboardList,
+  List,
+  Plus,
+  Trash2
+} from "lucide-react"
+import { cn } from "@/lib/utils"
+
+import { Card, CardContent } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import {
+  Select,
+  SelectTrigger,
+  SelectValue,
+  SelectContent,
+  SelectItem,
+  SelectGroup,
+  SelectLabel
+} from "@/components/ui/select"
+import {
+  Collapsible,
+  CollapsibleTrigger,
+  CollapsibleContent
+} from "@/components/ui/collapsible"
+
+import type { FormValues, TopicLevel } from "./topics-tasks-form"
+import { clampInt1to10, blockNonIntKeys } from "./topics-tasks-form"
+
+const LEVELS: { value: TopicLevel; label: string }[] = [
+  { value: "beginner", label: "Beginner" },
+  { value: "intermediate", label: "Intermediate" },
+  { value: "advanced", label: "Advanced" }
+]
+
+const selectTriggerClass =
+  "text-md placeholder:text-secondary-foreground" +
+  // default
+  "border-secondary-foreground" +
+  // focus/active
+  "focus:border-black" +
+  "focus-visible:border-black "
+
+const selectContentClass =
+  "w-[--radix-select-trigger-width] rounded-sm border-border bg-white p-1 shadow-lg"
+
+const selectItemClass =
+  "relative flex w-full cursor-pointer select-none items-center rounded-lg px-3 py-2 text-sm outline-none " +
+  "data-[highlighted]:bg-muted data-[highlighted]:text-foreground " +
+  "data-[state=checked]:bg-muted data-[disabled]:pointer-events-none data-[disabled]:opacity-50"
+
+function levelBorder(level: TopicLevel) {
+  switch (level) {
+    case "beginner":
+      return "border-green-400/50"
+    case "intermediate":
+      return "border-blue-400/50"
+    case "advanced":
+      return "border-orange-400/60"
+    default:
+      return "border-border"
+  }
+}
+
+export default function TopicSection({
+  topicId,
+  topicIndex,
+  control,
+  removeTopic
+}: {
+  topicId: string
+  topicIndex: number
+  control: Control<FormValues>
+  removeTopic: UseFieldArrayRemove
+}) {
+  const [open, setOpen] = React.useState(true)
+
+  const tasksFA = useFieldArray({
+    control,
+    name: `topics.${topicIndex}.tasks`
+  })
+
+  const topic = useWatch({ control, name: `topics.${topicIndex}` })
+  const tasksCount = topic?.tasks?.length ?? 0
+
+  // Draft for adding task
+  const [taskDraft, setTaskDraft] = React.useState<{
+    name: string
+    level: TopicLevel
+    value: string
+  }>({ name: "", level: "advanced", value: "" })
+
+  // ✅ validation errors for draft
+  const [taskErrors, setTaskErrors] = React.useState<{
+    name?: string
+    level?: string
+    value?: string
+  }>({})
+
+  const addTask = () => {
+    const errors: { name?: string; level?: string; value?: string } = {}
+
+    const name = taskDraft.name.trim()
+    const level = taskDraft.level
+    const valueStr = clampInt1to10(taskDraft.value)
+
+    if (!name) errors.name = "This field is required"
+    if (!level) errors.level = "This field is required"
+
+    if (!valueStr) {
+      errors.value = "This field is required"
+    } else {
+      const n = Number(valueStr)
+      if (!Number.isFinite(n) || n < 1 || n > 10) {
+        errors.value = "Value must be an integer from 1 to 10"
+      }
+    }
+
+    setTaskErrors(errors)
+    if (Object.keys(errors).length > 0) return
+
+    tasksFA.append({ name, level, value: Number(valueStr) })
+
+    // reset draft + errors
+    setTaskDraft((p) => ({ ...p, name: "", value: "" }))
+    setTaskErrors({})
+  }
+
+  return (
+    <Card className="shadow-none border border-base-gray">
+      <CardContent className="p-4">
+        <Collapsible open={open} onOpenChange={setOpen}>
+          {/* Topic header */}
+          <div className="flex items-center justify-between gap-3">
+            <CollapsibleTrigger asChild>
+              <button
+                type="button"
+                className="flex min-w-0 items-center gap-2 text-left"
+              >
+                {open ? (
+                  <ChevronUp className="h-4 w-4 shrink-0" />
+                ) : (
+                  <ChevronDown className="h-4 w-4 shrink-0" />
+                )}
+
+                <div className="min-w-0">
+                  <div className="truncate font-semibold text-sm">
+                    {topic?.name ?? "Topic"}
+                    <span className="ml-2 font-normal text-sm text-secondary-foreground">
+                      ({tasksCount} Tasksss)
+                    </span>
+                  </div>
+                </div>
+              </button>
+            </CollapsibleTrigger>
+
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              onClick={() => removeTopic(topicIndex)}
+              className="shrink-0 text-secondary-foreground"
+            >
+              <Trash2 className="h-5 w-5" />
+            </Button>
+          </div>
+
+          <CollapsibleContent className="mt-4 space-y-4">
+            {/* Add New Task */}
+            <Card className="rounded-2xl border border-orange-400/60">
+              <CardContent className="p-4 space-y-3">
+                <div className="flex gap-2">
+                  <ClipboardList className="text-secondary" />
+                  <div className="font-semibold">Add New Task</div>
+                </div>
+
+                <div className="space-y-2">
+                  <div className="text-sm font-medium">Task Name</div>
+                  <Input
+                    className={cn(
+                      "text-md placeholder:text-secondary-foreground",
+                      // default
+                      "border-secondary-foreground",
+                      // focus/active
+                      "focus:border-black focus:ring-2 focus:ring-black focus:ring-offset-0",
+                      "focus-visible:border-black focus-visible:ring-1 focus-visible:ring-black focus-visible:ring-offset-0"
+                    )}
+                    value={taskDraft.name}
+                    onChange={(e) => {
+                      setTaskDraft((p) => ({ ...p, name: e.target.value }))
+                      if (taskErrors.name) {
+                        setTaskErrors((p) => ({ ...p, name: undefined }))
+                      }
+                    }}
+                    placeholder="e.g Design Tokens Strategy"
+                  />
+                  {taskErrors.name ? (
+                    <p className="text-xs text-destructive">
+                      {taskErrors.name}
+                    </p>
+                  ) : null}
+                </div>
+
+                <div className="w-full">
+                  <div className="flex flex-col md:flex-row gap-2 ">
+                    <div className="w-full">
+                      <div className="text-sm font-medium">Select Level</div>
+
+                      <Select
+                        value={taskDraft.level}
+                        onValueChange={(v) => {
+                          setTaskDraft((p) => ({
+                            ...p,
+                            level: v as TopicLevel
+                          }))
+                          if (taskErrors.level)
+                            setTaskErrors((p) => ({ ...p, level: undefined }))
+                        }}
+                      >
+                        <SelectTrigger className={selectTriggerClass}>
+                          <SelectValue placeholder="Select Topic level..." />
+                        </SelectTrigger>
+
+                        <SelectContent
+                          className={selectContentClass}
+                          sideOffset={6}
+                        >
+                          <SelectGroup>
+                            <SelectLabel>Levels</SelectLabel>
+
+                            {LEVELS.map((l) => (
+                              <SelectItem
+                                key={l.value}
+                                value={l.value}
+                                className={selectItemClass}
+                              >
+                                {l.label}
+                              </SelectItem>
+                            ))}
+                          </SelectGroup>
+                        </SelectContent>
+                      </Select>
+
+                      {/* preserve space always */}
+                      <p className="min-h-4 text-xs text-destructive">
+                        {taskErrors.level ?? "\u00A0"}
+                      </p>
+                    </div>
+
+                    <div className="w-full">
+                      <div className="text-sm font-medium">Value</div>
+                      <Input
+                        type="number"
+                        min={1}
+                        max={10}
+                        step={1}
+                        className="h-9 w-full rounded-md border border-border bg-white px-4 text-base shadow-none focus:outline-none focus:ring-2 focus:ring-secondary focus:ring-offset-0"
+                        inputMode="numeric"
+                        value={taskDraft.value}
+                        onKeyDown={blockNonIntKeys}
+                        onChange={(e) => {
+                          setTaskDraft((p) => ({
+                            ...p,
+                            value: clampInt1to10(e.target.value)
+                          }))
+                          if (taskErrors.value) {
+                            setTaskErrors((p) => ({ ...p, value: undefined }))
+                          }
+                        }}
+                        placeholder="value (1–10)"
+                      />
+                      {taskErrors.value ? (
+                        <p className="text-xs text-destructive">
+                          {taskErrors.value}
+                        </p>
+                      ) : null}
+                    </div>
+                  </div>
+
+                  <div className="w-full">
+                    <Button
+                      type="button"
+                      className="w-full gap-2 bg-secondary text-white hover:bg-secondary/90"
+                      onClick={addTask}
+                    >
+                      <Plus className="h-4 w-4" /> Add Task
+                    </Button>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Existing Tasks (editable) */}
+            <div className="space-y-3">
+              {tasksFA.fields.map((task, taskIndex) => {
+                const taskPath =
+                  `topics.${topicIndex}.tasks.${taskIndex}` as const
+
+                const currentLevel =
+                  (topic?.tasks?.[taskIndex]?.level as TopicLevel) ?? "advanced"
+
+                return (
+                  <Card
+                    key={task.id}
+                    className={cn(
+                      "rounded-2xl border",
+                      levelBorder(currentLevel)
+                    )}
+                  >
+                    <CardContent className="p-4 space-y-3">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <div className="font-semibold truncate">
+                            {topic?.tasks?.[taskIndex]?.name ?? "Task"}
+                          </div>
+                        </div>
+
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          className="shrink-0 text-secondary-foreground"
+                          onClick={() => tasksFA.remove(taskIndex)}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </div>
+
+                      <div className="grid gap-3 sm:grid-cols-12 sm:items-center">
+                        {/* Level */}
+                        <div className="sm:col-span-8 space-y-2 min-w-0">
+                          <div className="text-sm font-medium">Level</div>
+
+                          <Controller
+                            control={control}
+                            name={`${taskPath}.level`}
+                            rules={{ required: "This field is required" }}
+                            render={({ field, fieldState }) => (
+                              <div className="w-full">
+                                <div className="text-sm font-medium">
+                                  Select Level
+                                </div>
+
+                                <Select
+                                  value={field.value}
+                                  onValueChange={field.onChange}
+                                >
+                                  <SelectTrigger className={selectTriggerClass}>
+                                    <SelectValue placeholder="Select Topic level..." />
+                                  </SelectTrigger>
+
+                                  <SelectContent
+                                    className={selectContentClass}
+                                    sideOffset={6}
+                                  >
+                                    <SelectGroup>
+                                      <SelectLabel>Levels</SelectLabel>
+
+                                      {LEVELS.map((l) => (
+                                        <SelectItem
+                                          key={l.value}
+                                          value={l.value}
+                                          className={selectItemClass}
+                                        >
+                                          {l.label}
+                                        </SelectItem>
+                                      ))}
+                                    </SelectGroup>
+                                  </SelectContent>
+                                </Select>
+
+                                {/* preserve space always */}
+                                <p
+                                  className={cn(
+                                    "min-h-4 text-xs",
+                                    fieldState.error?.message
+                                      ? "text-destructive"
+                                      : "text-transparent"
+                                  )}
+                                >
+                                  {fieldState.error?.message ?? "\u00A0"}
+                                </p>
+                              </div>
+                            )}
+                          />
+                        </div>
+
+                        {/* Value */}
+                        <div className="sm:col-span-4 space-y-2 min-w-0">
+                          <div className="text-sm font-medium">Value</div>
+
+                          <Controller
+                            control={control}
+                            name={`${taskPath}.value`}
+                            rules={{
+                              required: "This field is required",
+                              min: { value: 1, message: "Min is 1" },
+                              max: { value: 10, message: "Max is 10" }
+                            }}
+                            render={({ field, fieldState }) => (
+                              <>
+                                <Input
+                                  type="number"
+                                  min={1}
+                                  max={10}
+                                  step={1}
+                                  inputMode="numeric"
+                                  value={
+                                    field.value === undefined
+                                      ? ""
+                                      : String(field.value)
+                                  }
+                                  onKeyDown={blockNonIntKeys}
+                                  onChange={(e) => {
+                                    const v = clampInt1to10(e.target.value)
+                                    if (v === "") {
+                                      // allow temporary empty while editing
+                                      field.onChange(undefined)
+                                      return
+                                    }
+                                    field.onChange(Number(v))
+                                  }}
+                                  onBlur={() => {
+                                    const n = Number(field.value)
+                                    if (!Number.isFinite(n)) return
+                                    const clamped = Math.min(
+                                      10,
+                                      Math.max(1, Math.trunc(n))
+                                    )
+                                    field.onChange(clamped)
+                                  }}
+                                  placeholder="1–10"
+                                />
+
+                                {fieldState.error?.message ? (
+                                  <p className="text-xs text-destructive">
+                                    {fieldState.error.message}
+                                  </p>
+                                ) : null}
+                              </>
+                            )}
+                          />
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                )
+              })}
+            </div>
+          </CollapsibleContent>
+        </Collapsible>
+      </CardContent>
+    </Card>
+  )
+}

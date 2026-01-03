@@ -38,7 +38,8 @@
     --primary: #0b51ff;
     --primary-foreground: #ffffff;
 
-    --secondary: #ff7f24;
+    --secondary: #ffaf24;
+    --secondary-alt: #e69e20;
     --secondary-foreground: #6c757d;
 
     /* UI */
@@ -120,6 +121,7 @@
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
+  --color-secondary-alt: var(--secondary-alt);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);

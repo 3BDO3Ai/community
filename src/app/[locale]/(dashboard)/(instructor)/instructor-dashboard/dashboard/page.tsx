@@ -1,3 +1,4 @@
+"use client"
 import PageState from "@/components/shared/layout/PageState"
 import React from "react"
 

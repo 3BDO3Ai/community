@@ -1,5 +1,23 @@
 "use client"
 
+import * as React from "react"
+import {
+  AudioWaveform,
+  BookOpen,
+  Bot,
+  Command,
+  Frame,
+  GalleryVerticalEnd,
+  Map,
+  PieChart,
+  Settings2,
+  SquareTerminal
+} from "lucide-react"
+
+import { NavMain } from "@/components/nav-main"
+import { NavProjects } from "@/components/nav-projects"
+import { NavUser } from "@/components/nav-user"
+import { TeamSwitcher } from "@/components/team-switcher"
 import {
   Sidebar,
   SidebarContent,
@@ -7,36 +25,152 @@ import {
   SidebarHeader,
   SidebarRail
 } from "@/components/ui/sidebar"
-import Image from "next/image"
-import { NavMain } from "@/components/nav-main"
-import { NavUser } from "@/components/nav-user"
 
-import { SidebarData } from "@/types/sidebar"
-import { useSelector } from "react-redux"
-
-type AppSidebarProps = {
-  data: SidebarData
+const data = {
+  user: {
+    name: "shadcn",
+    email: "m@example.com",
+    avatar: "/avatars/shadcn.jpg"
+  },
+  teams: [
+    {
+      name: "Acme Inc",
+      logo: GalleryVerticalEnd,
+      plan: "Enterprise"
+    },
+    {
+      name: "Acme Corp.",
+      logo: AudioWaveform,
+      plan: "Startup"
+    },
+    {
+      name: "Evil Corp.",
+      logo: Command,
+      plan: "Free"
+    }
+  ],
+  navMain: [
+    {
+      title: "Playground",
+      url: "#",
+      icon: SquareTerminal,
+      isActive: true,
+      items: [
+        {
+          title: "History",
+          url: "#"
+        },
+        {
+          title: "Starred",
+          url: "#"
+        },
+        {
+          title: "Settings",
+          url: "#"
+        }
+      ]
+    },
+    {
+      title: "Models",
+      url: "#",
+      icon: Bot,
+      items: [
+        {
+          title: "Genesis",
+          url: "#"
+        },
+        {
+          title: "Explorer",
+          url: "#"
+        },
+        {
+          title: "Quantum",
+          url: "#"
+        }
+      ]
+    },
+    {
+      title: "Documentation",
+      url: "#",
+      icon: BookOpen,
+      items: [
+        {
+          title: "Introduction",
+          url: "#"
+        },
+        {
+          title: "Get Started",
+          url: "#"
+        },
+        {
+          title: "Tutorials",
+          url: "#"
+        },
+        {
+          title: "Changelog",
+          url: "#"
+        }
+      ]
+    },
+    {
+      title: "Settings",
+      url: "#",
+      icon: Settings2,
+      items: [
+        {
+          title: "General",
+          url: "#"
+        },
+        {
+          title: "Team",
+          url: "#"
+        },
+        {
+          title: "Billing",
+          url: "#"
+        },
+        {
+          title: "Limits",
+          url: "#"
+        }
+      ]
+    }
+  ],
+  projects: [
+    {
+      name: "Design Engineering",
+      url: "#",
+      icon: Frame
+    },
+    {
+      name: "Sales & Marketing",
+      url: "#",
+      icon: PieChart
+    },
+    {
+      name: "Travel",
+      url: "#",
+      icon: Map
+    }
+  ]
 }
 
-export function AppSidebar({ data }: AppSidebarProps) {
-  const user = useSelector((state: any) => state.auth.user)
-  console.log(user)
+export function AppSidebar({
+  side,
+  ...props
+}: React.ComponentProps<typeof Sidebar>) {
   return (
-    <Sidebar collapsible="icon">
-      <SidebarHeader className="bg-white shadow-md rounded-t-md ">
-        <div className="relative flex justify-center">
-          <Image src="/images/logo.png" alt="Logo" width={150} height={150} />
-        </div>
+    <Sidebar side={side} collapsible="icon" {...props}>
+      <SidebarHeader>
+        <TeamSwitcher teams={data.teams} />
       </SidebarHeader>
-
-      <SidebarContent className="bg-white shadow-md">
+      <SidebarContent>
         <NavMain items={data.navMain} />
+        <NavProjects projects={data.projects} />
       </SidebarContent>
-
-      <SidebarFooter className="bg-white shadow-md rounded-b-md">
-        <NavUser user={user} />
+      <SidebarFooter>
+        <NavUser user={data.user} />
       </SidebarFooter>
-
       <SidebarRail />
     </Sidebar>
   )

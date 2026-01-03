@@ -19,6 +19,7 @@ import {
   SidebarMenuSubButton,
   SidebarMenuSubItem
 } from "@/components/ui/sidebar"
+import { useTranslations } from "next-intl"
 
 type NavItem = {
   title: string
@@ -29,6 +30,7 @@ type NavItem = {
 }
 
 export function NavMain({ items }: { items: NavItem[] }) {
+  const t = useTranslations("sidebar")
   return (
     <SidebarGroup>
       <SidebarGroupLabel>Platform</SidebarGroupLabel>
@@ -37,7 +39,6 @@ export function NavMain({ items }: { items: NavItem[] }) {
         {items.map((item) => {
           const hasChildren = !!item.items?.length
 
-          // ✅ Direct link (no children)
           if (!hasChildren) {
             return (
               <SidebarMenuItem key={item.title}>
@@ -48,7 +49,7 @@ export function NavMain({ items }: { items: NavItem[] }) {
                 >
                   <Link href={item.url}>
                     {item.icon && <item.icon className="h-4 w-4" />}
-                    <span>{item.title}</span>
+                    <span>{t(item.title)}</span>
                   </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>

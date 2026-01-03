@@ -88,6 +88,9 @@
     "loading": "Loading..."
   },
   "common": {
+    "language": "Language",
+    "english": "English",
+    "arabic": "Arabic",
     "en": "EN",
     "ar": "AR",
     "Update": "Update",
@@ -334,5 +337,13 @@
     "Try adjusting your filters to see more results": "Try adjusting your filters to see more results",
     "There are no instructors available at the moment": "There are no instructors available at the moment."
   },
-  "switch": "Switch language"
+  "switch": "Switch language",
+  "sidebar": {
+    "dashboard": "Dashboard",
+    "courses": "Courses",
+    "students": "Students",
+    "instructors": "Instructors",
+    "categories": "Categories",
+    "settings": "Settings"
+  }
 }

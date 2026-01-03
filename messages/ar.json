@@ -87,6 +87,9 @@
     "loading": "جاري التحميل..."
   },
   "common": {
+    "language": "اللغة",
+    "english": "الإنجليزية",
+    "arabic": "العربية",
     "en": "EN",
     "ar": "AR",
     "welcome": "اهلا",
@@ -335,5 +338,13 @@
     "Try adjusting your filters to see more results": "حاول تعديل المرشحات لرؤية المزيد من النتائج",
     "There are no instructors available at the moment": "لا يوجد مدربون متاحون في الوقت الحالي."
   },
-  "switch": "تغيير اللغة"
+  "switch": "تغيير اللغة",
+  "sidebar": {
+    "dashboard": "لوحة التحكم",
+    "courses": "الدورات",
+    "students": "الطلاب",
+    "instructors": "المدربون",
+    "categories": "الفئات",
+    "settings": "الإعدادات"
+  }
 }

@@ -12,6 +12,7 @@ import {
   ChevronDown,
   ChevronUp,
   ClipboardList,
+  FileText,
   List,
   Plus,
   Trash2
@@ -136,7 +137,7 @@ export default function TopicSection({
   }
 
   return (
-    <Card className="shadow-none border border-base-gray">
+    <Card className="shadow-none border border-base-gray ">
       <CardContent className="p-4">
         <Collapsible open={open} onOpenChange={setOpen}>
           <div className="flex items-center justify-between gap-3">
@@ -252,7 +253,6 @@ export default function TopicSection({
                         </SelectContent>
                       </Select>
 
-                      {/* preserve space always */}
                       <p className="min-h-4 text-xs text-destructive">
                         {taskErrors.level ?? "\u00A0"}
                       </p>
@@ -315,15 +315,20 @@ export default function TopicSection({
                   <Card
                     key={task.id}
                     className={cn(
-                      "rounded-2xl border",
+                      "rounded-2xl border bg-white shadow-none transition-colors hover:bg-muted/10",
                       levelBorder(currentLevel)
                     )}
                   >
-                    <CardContent className="p-4 space-y-3">
+                    <CardContent className="p-4 space-y-4">
+                      {/* Header */}
                       <div className="flex items-start justify-between gap-3">
-                        <div className="min-w-0">
-                          <div className="font-semibold truncate">
-                            {topic?.tasks?.[taskIndex]?.name ?? "Task"}
+                        <div className="flex min-w-0 items-center gap-2">
+                          <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-primary/15 bg-primary/5">
+                            <FileText className="h-5 w-5 text-primary" />
+                          </div>
+
+                          <div className="min-w-0 truncate font-semibold text-primary">
+                            {task.name}
                           </div>
                         </div>
 
@@ -331,27 +336,24 @@ export default function TopicSection({
                           type="button"
                           variant="ghost"
                           size="icon"
-                          className="shrink-0 text-secondary-foreground"
+                          className="shrink-0 text-secondary-foreground hover:text-destructive"
                           onClick={() => tasksFA.remove(taskIndex)}
                         >
                           <Trash2 className="h-4 w-4" />
                         </Button>
                       </div>
 
-                      <div className="grid gap-3 sm:grid-cols-12 sm:items-center">
-                        <div className="sm:col-span-8 space-y-2 min-w-0">
-                          <div className="text-sm font-medium">
-                            {tAddTopic("level")}
-                          </div>
-
+                      {/* Fields */}
+                      <div className="grid grid-cols-1 gap-3 sm:grid-cols-12 sm:items-start">
+                        <div className="sm:col-span-8">
                           <Controller
                             control={control}
                             name={`${taskPath}.level`}
                             rules={{ required: "This field is required" }}
                             render={({ field, fieldState }) => (
-                              <div className="w-full">
+                              <div className="flex flex-col gap-2">
                                 <div className="text-sm font-medium">
-                                  {tAddTopic("select-level")}
+                                  {tAddTopic("level")}
                                 </div>
 
                                 <Select
@@ -370,7 +372,6 @@ export default function TopicSection({
                                       <SelectLabel>
                                         {tAddTopic("levels")}
                                       </SelectLabel>
-
                                       {LEVELS.map((l) => (
                                         <SelectItem
                                           key={l.value}
@@ -399,11 +400,8 @@ export default function TopicSection({
                           />
                         </div>
 
-                        <div className="sm:col-span-4 space-y-2 min-w-0">
-                          <div className="text-sm font-medium">
-                            {tAddTopic("value")}
-                          </div>
-
+                        {/* Value */}
+                        <div className="sm:col-span-4">
                           <Controller
                             control={control}
                             name={`${taskPath}.value`}
@@ -413,8 +411,13 @@ export default function TopicSection({
                               max: { value: 10, message: "Max is 10" }
                             }}
                             render={({ field, fieldState }) => (
-                              <>
+                              <div className="flex flex-col gap-2">
+                                <div className="text-sm font-medium">
+                                  {tAddTopic("value")}
+                                </div>
+
                                 <Input
+                                  className="h-9"
                                   type="number"
                                   min={1}
                                   max={10}
@@ -428,30 +431,31 @@ export default function TopicSection({
                                   onKeyDown={blockNonIntKeys}
                                   onChange={(e) => {
                                     const v = clampInt1to10(e.target.value)
-                                    if (v === "") {
-                                      field.onChange(undefined)
-                                      return
-                                    }
+                                    if (v === "")
+                                      return field.onChange(undefined)
                                     field.onChange(Number(v))
                                   }}
                                   onBlur={() => {
                                     const n = Number(field.value)
                                     if (!Number.isFinite(n)) return
-                                    const clamped = Math.min(
-                                      10,
-                                      Math.max(1, Math.trunc(n))
+                                    field.onChange(
+                                      Math.min(10, Math.max(1, Math.trunc(n)))
                                     )
-                                    field.onChange(clamped)
                                   }}
                                   placeholder="1–10"
                                 />
 
-                                {fieldState.error?.message ? (
-                                  <p className="text-xs text-destructive">
-                                    {fieldState.error.message}
-                                  </p>
-                                ) : null}
-                              </>
+                                <p
+                                  className={cn(
+                                    "min-h-4 text-xs",
+                                    fieldState.error?.message
+                                      ? "text-destructive"
+                                      : "text-transparent"
+                                  )}
+                                >
+                                  {fieldState.error?.message ?? "\u00A0"}
+                                </p>
+                              </div>
                             )}
                           />
                         </div>

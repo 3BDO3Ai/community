@@ -8,7 +8,6 @@ import {
 } from "@/components/admin/shared/responsive-data-table"
 import { useInstructorCourses } from "@/hooks/instructor/useInstructorCourses"
 import { Pencil, Trash2, ExternalLink, ChevronDown, Plus } from "lucide-react"
-
 import CoursesHeaderActions from "@/components/admin/shared/courses-header-actions"
 import { AdminPageHeader } from "@/components/admin/shared/admin-page-header"
 import Spinner from "@/components/ui/Spinner"

@@ -401,7 +401,11 @@
       "advanced": "Advanced",
       "value": "Value",
       "add-task": "Add Task",
-      "level": "Level"
+      "level": "Level",
+      "untitled-course": "Untitled Course",
+      "course-structure": "Course Structure",
+      "no-topics-added": "No topics added yet.",
+      "add-to-see-map": "Add topics to see the course structure map"
     }
   }
 }

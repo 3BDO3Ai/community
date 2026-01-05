@@ -402,7 +402,11 @@
       "advanced": "متقدم",
       "value": "القيمة",
       "add-task": "إضافة مهمة",
-      "level": "المستوى"
+      "level": "المستوى",
+      "untitled-course": "دورة بدون عنوان",
+      "course-structure": "هيكل الدورة",
+      "no-topics-added": "لم تتم إضافة مواضيع بعد.",
+      "add-to-see-map": "أضف مواضيع لرؤية خريطة هيكل الدورة"
     }
   }
 }

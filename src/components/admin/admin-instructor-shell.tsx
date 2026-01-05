@@ -32,7 +32,6 @@ import {
   Wallet
 } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { create } from "node:domain"
 
 const navItems: AppNavItem[] = [
   {
@@ -114,7 +113,6 @@ export default function AdminInstructorShell({
     const parts = pathname.split("/").filter(Boolean)
     const withoutLocale = parts[0] === locale ? parts.slice(1) : parts
 
-    // Special case: /{locale}/admin/instructor -> show Admin / Dashboard
     if (withoutLocale.join("/") === "admin/instructor") {
       return [
         {
@@ -154,16 +152,14 @@ export default function AdminInstructorShell({
 
       <SidebarInset className="min-h-svh flex flex-col">
         <header className="w-full bg-transparent">
-          {/* padding instead of mx on the full-width box */}
           <div className="px-2">
             <div
               className={cn(
                 "mt-2 w-full min-w-0 rounded-lg bg-white px-3 py-2",
                 "flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3",
-                "overflow-hidden" // important: prevents any child from forcing overflow
+                "overflow-hidden"
               )}
             >
-              {/* Row 1 (mobile) / Left area (sm+) */}
               <div className="flex w-full min-w-0 items-center gap-2 sm:w-auto">
                 <SidebarTrigger className="-ml-1 shrink-0" />
 
@@ -181,13 +177,12 @@ export default function AdminInstructorShell({
               <div
                 dir={dir}
                 className={cn(
-                  "w-full min-w-0 sm:flex-1",
+                  "w-full min-w-0 sm:flex-1 hidden md:flex",
                   dir === "rtl" && "sm:justify-end"
                 )}
               >
                 <div className="w-full min-w-0 rounded-md bg-muted px-2 py-1 text-xs text-muted-foreground">
                   <Breadcrumb className="min-w-0">
-                    {/* scroll INSIDE, never overflow outside */}
                     <BreadcrumbList className="flex min-w-0 items-center gap-1 whitespace-nowrap overflow-x-auto">
                       {breadcrumbs.length ? (
                         breadcrumbs.map((c) => (

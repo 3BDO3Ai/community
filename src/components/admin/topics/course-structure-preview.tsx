@@ -1,0 +1,257 @@
+"use client"
+
+import * as React from "react"
+import { cn } from "@/lib/utils"
+import { Card, CardContent } from "@/components/ui/card"
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger
+} from "@/components/ui/collapsible"
+import { BookOpen, ChevronDown, FileText, Folder, Info } from "lucide-react"
+import { useTranslations } from "next-intl"
+
+export type TopicLevel = "beginner" | "intermediate" | "advanced"
+
+export type Task = {
+  name: string
+  level: TopicLevel
+  value: number
+}
+
+export type Topic = {
+  name: string
+  value: number
+  tasks: Task[]
+}
+
+function Pill({
+  children,
+  className
+}: {
+  children: React.ReactNode
+  className?: string
+}) {
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold",
+        className
+      )}
+    >
+      {children}
+    </span>
+  )
+}
+
+function levelPillClass(level: TopicLevel) {
+  switch (level) {
+    case "advanced":
+      return "bg-[#39E054]/12 text-[#1F7A33] border-[#39E054]/35"
+    case "intermediate":
+      return "bg-[#FED815]/18 text-[#7A5B00] border-[#FED815]/45"
+    case "beginner":
+    default:
+      return "bg-[#F92339]/12 text-[#A61726] border-[#F92339]/35"
+  }
+}
+
+function levelMarkerClass(level: TopicLevel) {
+  switch (level) {
+    case "advanced":
+      return "bg-[#39E054]"
+    case "intermediate":
+      return "bg-[#FED815]"
+    case "beginner":
+    default:
+      return "bg-[#F92339]"
+  }
+}
+
+export function CourseStructurePreview({
+  courseName,
+  courseValue,
+  topics,
+  defaultOpen = true,
+  className
+}: {
+  courseName: string
+  courseValue: number
+  topics: Topic[]
+  defaultOpen?: boolean
+  className?: string
+}) {
+  const tAddTopic = useTranslations("adminInstructorShell.add-topic")
+
+  return (
+    <Card className={cn("rounded-2xl bg-white shadow-none", className)}>
+      <CardContent className="p-4">
+        <div className="mb-3 text-base font-semibold text-[#0B3C91]">
+          {tAddTopic("course-structure")}
+        </div>
+
+        {/* Course headder */}
+        <div className="mb-4 flex flex-col gap-3 rounded-xl bg-[#FFF7E9] px-3 py-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-secondary text-white">
+              <BookOpen className="h-5 w-5" />
+            </div>
+
+            <div className="min-w-0">
+              <div className="truncate text-base font-semibold text-foreground">
+                {courseName}
+              </div>
+            </div>
+          </div>
+
+          <Pill className="w-fit border-transparent bg-secondary/90 text-white">
+            {tAddTopic("value")}: {courseValue}
+          </Pill>
+        </div>
+
+        <div className="space-y-3">
+          {topics.length ? (
+            topics.map((topic, idx) => (
+              <TopicNode
+                key={`${topic.name}-${idx}`}
+                topic={topic}
+                defaultOpen={defaultOpen}
+              />
+            ))
+          ) : (
+            <div className="flex flex-col items-center justify-center gap-3 rounded-xl bg-muted/20 p-6 text-center">
+              <div className="grid h-12 w-12 place-items-center rounded-2xl bg-secondary/15 text-secondary">
+                <Info className="h-6 w-6" />
+              </div>
+
+              <div className="space-y-1">
+                <div className="text-sm font-semibold text-foreground">
+                  {tAddTopic("no-topics-added")}
+                </div>
+
+                <div className="text-sm text-muted-foreground">
+                  {tAddTopic("add-to-see-map")}
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      </CardContent>
+    </Card>
+  )
+}
+
+function TopicNode({
+  topic,
+  defaultOpen
+}: {
+  topic: Topic
+  defaultOpen: boolean
+}) {
+  const tAddTopic = useTranslations("adminInstructorShell.add-topic")
+
+  const computedLevel: TopicLevel = React.useMemo(() => {
+    const levels = new Set(topic.tasks?.map((t) => t.level) ?? [])
+    if (levels.has("advanced")) return "advanced"
+    if (levels.has("intermediate")) return "intermediate"
+    return "beginner"
+  }, [topic.tasks])
+
+  const tasksCount = topic.tasks?.length ?? 0
+
+  return (
+    <Collapsible defaultOpen={defaultOpen}>
+      <div className="relative rounded-2xl bg-muted/30 px-3 py-3">
+        <div className="absolute start-0 top-3 bottom-3 w-[3px] rounded-full bg-secondary/70" />
+
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+          <CollapsibleTrigger asChild>
+            <button
+              type="button"
+              className="group flex min-w-0 items-start gap-3 text-left"
+            >
+              <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white">
+                <Folder className="h-5 w-5 text-foreground" />
+              </div>
+
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className="min-w-0 truncate font-semibold text-foreground">
+                    {topic.name}
+                  </div>
+
+                  <Pill
+                    className={cn("shrink-0", levelPillClass(computedLevel))}
+                  >
+                    {tAddTopic(computedLevel)}
+                  </Pill>
+                </div>
+              </div>
+
+              <ChevronDown className="mt-1 h-4 w-4 shrink-0 opacity-70 transition-transform group-data-[state=open]:rotate-180" />
+            </button>
+          </CollapsibleTrigger>
+
+          {/* Right side chips -> wrap + stack on mobile */}
+          <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+            <Pill className="border-border bg-white text-muted-foreground">
+              {tAddTopic("value")}: {topic.value}
+            </Pill>
+
+            <Pill className="border-border bg-white text-muted-foreground">
+              {tAddTopic("tasks")}: {tasksCount}
+            </Pill>
+          </div>
+        </div>
+
+        {/* Tasks list */}
+        <CollapsibleContent className="mt-3">
+          <div className="relative ms-3 space-y-2 ps-4">
+            {topic.tasks?.map((task, i) => (
+              <div
+                key={`${task.name}-${i}`}
+                className={cn(
+                  "relative rounded-xl bg-white px-3 py-2 transition-colors hover:bg-base-gray"
+                )}
+              >
+                <span
+                  className={cn(
+                    "absolute -start-[15px] top-2 bottom-2 w-[3px] rounded-full",
+                    levelMarkerClass(task.level)
+                  )}
+                />
+
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex min-w-0 items-center gap-2">
+                    <div className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#E7F1FF]">
+                      <FileText className="h-4 w-4 text-[#0B3C91]" />
+                    </div>
+
+                    <div className="min-w-0 truncate font-semibold text-[#0B3C91]">
+                      {task.name}
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+                    <Pill className="border-transparent bg-[#E7F1FF] text-[#0B3C91]">
+                      {tAddTopic("value")}: {task.value}
+                    </Pill>
+
+                    <Pill
+                      className={cn(
+                        "justify-center sm:min-w-[92px]",
+                        levelPillClass(task.level)
+                      )}
+                    >
+                      {tAddTopic(task.level)}
+                    </Pill>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </CollapsibleContent>
+      </div>
+    </Collapsible>
+  )
+}

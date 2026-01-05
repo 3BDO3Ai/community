@@ -4,7 +4,7 @@ import * as React from "react"
 import { cn } from "@/lib/utils"
 import { useLocale, useTranslations } from "next-intl"
 import { usePathname, useRouter } from "next/navigation"
-import { MoveLeft } from "lucide-react"
+import { MoveLeft, MoveRight } from "lucide-react"
 
 export function AdminPageHeader({
   title,
@@ -40,7 +40,7 @@ export function AdminPageHeader({
       }
     })
   }, [router, fallback, pathname])
-
+  const dir = locale === "ar" ? "rtl" : "ltr"
   return (
     <div
       className={cn(
@@ -57,7 +57,11 @@ export function AdminPageHeader({
               aria-label="Go back"
               className="group cursor-pointer inline-flex items-center justify-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary focus-visible:ring-offset-2"
             >
-              <MoveLeft className="group-hover:text-secondary h-6 w-6 text-secondary-foreground" />
+              {dir === "rtl" ? (
+                <MoveRight className="group-hover:text-secondary h-6 w-6 text-secondary-foreground" />
+              ) : (
+                <MoveLeft className="group-hover:text-secondary h-6 w-6 text-secondary-foreground" />
+              )}
             </button>
           )}
 

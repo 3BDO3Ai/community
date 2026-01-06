@@ -14,8 +14,15 @@ import {
   DropdownMenuContent,
   DropdownMenuItem
 } from "@/components/ui/dropdown-menu"
+import Spinner from "@/components/ui/Spinner"
 
-export default function CreateCoursesHeaderActions() {
+export default function CreateCoursesHeaderActions({
+  onSave,
+  isSaving
+}: {
+  onSave: () => void
+  isSaving?: boolean
+}) {
   const router = useRouter()
   const locale = useLocale()
   const t = useTranslations("adminInstructorShell.courses-page")
@@ -49,10 +56,12 @@ export default function CreateCoursesHeaderActions() {
       </DropdownMenu>
 
       <Button
-        className="w-full gap-2 bg-secondary hover:bg-secondary-alt sm:w-auto"
-        onClick={() => {}}
+        className="w-full flex justify-center items-center gap-2 bg-secondary hover:bg-secondary-alt sm:w-auto"
+        onClick={onSave}
+        disabled={isSaving}
         type="submit"
       >
+        {isSaving && <Spinner />}
         <Save className="h-4 w-4" /> {t("save-map")}
       </Button>
     </div>

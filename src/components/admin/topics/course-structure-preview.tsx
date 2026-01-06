@@ -2,7 +2,6 @@
 
 import * as React from "react"
 import { cn } from "@/lib/utils"
-import { Card, CardContent } from "@/components/ui/card"
 import {
   Collapsible,
   CollapsibleContent,
@@ -10,6 +9,7 @@ import {
 } from "@/components/ui/collapsible"
 import { BookOpen, ChevronDown, FileText, Folder, Info } from "lucide-react"
 import { useTranslations } from "next-intl"
+import { Card, CardContent } from "@/components/ui/Card"
 
 export type TopicLevel = "beginner" | "intermediate" | "advanced"
 

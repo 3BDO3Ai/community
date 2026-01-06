@@ -2,7 +2,8 @@
 
 import * as React from "react"
 import { cn } from "@/lib/utils"
-import { ChevronDown, ChevronUp, MoreHorizontal } from "lucide-react"
+import { MoreHorizontal, X } from "lucide-react"
+import { useTranslations } from "next-intl"
 
 import {
   Table,
@@ -12,9 +13,10 @@ import {
   TableHeader,
   TableRow
 } from "@/components/ui/table"
-import { Card, CardContent } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Checkbox } from "@/components/ui/checkbox"
 import {
   Select,
   SelectContent,
@@ -30,13 +32,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger
 } from "@/components/ui/dropdown-menu"
-
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger
-} from "@/components/ui/collapsible"
-import { useTranslations } from "next-intl"
 
 export type DataTableColumn<T> = {
   id: string
@@ -76,11 +71,60 @@ export type RowAction<T> = {
   hidden?: boolean
 }
 
+/** ✅ Filters */
+export type DataTableFilterKind =
+  | "text"
+  | "number"
+  | "select"
+  | "date"
+  | "dateRange"
+  | "toggle"
+  | "custom"
+
+export type DataTableFilterValues = Record<string, any>
+
+export type DataTableFilterOption = {
+  label: React.ReactNode
+  value: string
+}
+
+export type DataTableFilter = {
+  id: string
+  type: DataTableFilterKind
+
+  label?: React.ReactNode
+  placeholder?: React.ReactNode
+
+  // select
+  options?: DataTableFilterOption[]
+
+  // number
+  min?: number
+  max?: number
+  step?: number
+
+  // dateRange
+  fromPlaceholder?: React.ReactNode
+  toPlaceholder?: React.ReactNode
+
+  // visibility/layout
+  hideOnMobile?: boolean
+  className?: string
+
+  // custom render
+  render?: (ctx: {
+    value: any
+    values: DataTableFilterValues
+    setValue: (next: any) => void
+    clear: () => void
+  }) => React.ReactNode
+}
+
 export type ResponsiveDataTableProps<T> = {
   data: T[]
   columns: DataTableColumn<T>[]
 
-  /** ✅ NEW: auto "No." column */
+  /** ✅ Auto "No." column */
   showRowNumbers?: boolean
   rowNumberHeader?: React.ReactNode
   rowNumberId?: string
@@ -105,10 +149,17 @@ export type ResponsiveDataTableProps<T> = {
 
   className?: string
   tableClassName?: string
-  cardsClassName?: string
 
   pagination?: DataTablePagination
   direction?: "ltr" | "rtl"
+
+  // Filters
+  filters?: DataTableFilter[]
+  filterValues?: DataTableFilterValues
+  onFilterValuesChange?: (values: DataTableFilterValues) => void
+  showClearFilters?: boolean
+  clearFiltersLabel?: React.ReactNode
+  resetPageOnFilterChange?: boolean
 }
 
 function defaultFormat(value: unknown): React.ReactNode {
@@ -178,7 +229,7 @@ function ActionsDropdown<T>({
         </button>
       </DropdownMenuTrigger>
 
-      <DropdownMenuContent align={align} sideOffset={6} className="z-9999">
+      <DropdownMenuContent align={align} sideOffset={6} className="z-50">
         {menuLabel ? (
           <>
             <DropdownMenuLabel>{menuLabel}</DropdownMenuLabel>
@@ -265,16 +316,31 @@ export function ResponsiveDataTable<T>({
   emptyDescription = "there-is-no-data-to-display",
   className,
   tableClassName,
-  cardsClassName,
   pagination,
-  direction = "ltr"
+  direction = "ltr",
+
+  filters: filtersConfig,
+  filterValues,
+  onFilterValuesChange,
+  showClearFilters = true,
+  clearFiltersLabel = "clear-filters",
+  resetPageOnFilterChange = true
 }: ResponsiveDataTableProps<T>) {
   const isRtl = direction === "rtl"
   const tCommon = useTranslations("common")
+
   const cellAlignClass = isRtl ? "text-right" : "text-left"
   const actionsAlignClass = isRtl ? "text-left" : "text-right"
-  const mobileActionsJustify = isRtl ? "justify-start" : "justify-end"
   const menuAlign: "start" | "end" = isRtl ? "start" : "end"
+
+  const trNode = React.useCallback(
+    (v: React.ReactNode) => (typeof v === "string" ? tCommon(v) : v),
+    [tCommon]
+  )
+  const trText = React.useCallback(
+    (v?: React.ReactNode) => (typeof v === "string" ? tCommon(v) : undefined),
+    [tCommon]
+  )
 
   const rows = data ?? []
   const hasActions = !!rowActions
@@ -294,10 +360,8 @@ export function ResponsiveDataTable<T>({
     []
   )
 
-  // Pagination calculations
-  const pageSizeOptions = pagination?.pageSizeOptions ?? [10, 20, 50, 100]
+  /** Pagination calculations */
   const manual = pagination?.manual ?? false
-
   const total = pagination ? pagination.total : rows.length
   const pageSize = pagination ? pagination.pageSize : rows.length || 10
   const totalPages = pagination ? getPageCount(total, pageSize) : 1
@@ -339,10 +403,217 @@ export function ResponsiveDataTable<T>({
     rowNumberBase
   ])
 
+  /** Filters (controlled/uncontrolled) */
+  const filters = React.useMemo(() => filtersConfig ?? [], [filtersConfig])
+
+  const [internalFilterValues, setInternalFilterValues] =
+    React.useState<DataTableFilterValues>({})
+
+  const effectiveFilterValues = filterValues ?? internalFilterValues
+
+  const setFiltersValue = React.useCallback(
+    (next: DataTableFilterValues) => {
+      if (!filterValues) setInternalFilterValues(next)
+      onFilterValuesChange?.(next)
+    },
+    [filterValues, onFilterValuesChange]
+  )
+
+  const setFilterValue = React.useCallback(
+    (id: string, value: any) => {
+      const next = { ...effectiveFilterValues, [id]: value }
+      // remove undefined keys to keep payload clean
+      if (value === undefined) delete next[id]
+
+      setFiltersValue(next)
+
+      if (pagination && resetPageOnFilterChange && pagination.page !== 1) {
+        pagination.onPageChange(1)
+      }
+    },
+    [
+      effectiveFilterValues,
+      setFiltersValue,
+      pagination,
+      resetPageOnFilterChange
+    ]
+  )
+
+  const clearFilters = React.useCallback(() => {
+    setFiltersValue({})
+    if (pagination && resetPageOnFilterChange && pagination.page !== 1) {
+      pagination.onPageChange(1)
+    }
+  }, [setFiltersValue, pagination, resetPageOnFilterChange])
+
+  const hasAnyFilterValue = React.useMemo(() => {
+    const vals = effectiveFilterValues ?? {}
+    return Object.keys(vals).some((k) => {
+      const v = vals[k]
+      if (v === undefined || v === null) return false
+      if (typeof v === "string") return v.trim().length > 0
+      if (typeof v === "object") return Object.keys(v).length > 0
+      return true
+    })
+  }, [effectiveFilterValues])
+
+  const renderFilterControl = React.useCallback(
+    (f: DataTableFilter) => {
+      const value = effectiveFilterValues[f.id]
+      const clearOne = () => setFilterValue(f.id, undefined)
+
+      if (f.type === "custom") {
+        return f.render?.({
+          value,
+          values: effectiveFilterValues,
+          setValue: (v) => setFilterValue(f.id, v),
+          clear: clearOne
+        })
+      }
+
+      if (f.type === "text") {
+        return (
+          <Input
+            value={value ?? ""}
+            placeholder={trText(f.placeholder)}
+            onChange={(e) => setFilterValue(f.id, e.target.value)}
+            className="h-9"
+          />
+        )
+      }
+
+      if (f.type === "number") {
+        return (
+          <Input
+            type="number"
+            value={value ?? ""}
+            min={f.min}
+            max={f.max}
+            step={f.step}
+            placeholder={trText(f.placeholder)}
+            onChange={(e) =>
+              setFilterValue(
+                f.id,
+                e.target.value === "" ? undefined : Number(e.target.value)
+              )
+            }
+            className="h-9"
+          />
+        )
+      }
+
+      if (f.type === "toggle") {
+        return (
+          <div
+            className={cn(
+              "flex items-center gap-2",
+              isRtl && "flex-row-reverse"
+            )}
+          >
+            <Checkbox
+              checked={!!value}
+              onCheckedChange={(checked) => setFilterValue(f.id, !!checked)}
+            />
+            {f.placeholder ? (
+              <span className="text-sm text-muted-foreground">
+                {trNode(f.placeholder)}
+              </span>
+            ) : null}
+          </div>
+        )
+      }
+
+      if (f.type === "select") {
+        return (
+          <Select
+            value={
+              value === undefined || value === null ? undefined : String(value)
+            }
+            onValueChange={(v) => setFilterValue(f.id, v)}
+          >
+            <SelectTrigger className="h-9 min-w-[180px]">
+              <SelectValue
+                placeholder={trText(f.placeholder) ?? tCommon("select")}
+              />
+            </SelectTrigger>
+            <SelectContent align={menuAlign}>
+              {(f.options ?? []).map((opt) => (
+                <SelectItem key={opt.value} value={opt.value}>
+                  {trNode(opt.label)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        )
+      }
+
+      if (f.type === "date") {
+        // store ISO date "YYYY-MM-DD"
+        return (
+          <Input
+            type="date"
+            value={value ?? ""}
+            onChange={(e) => setFilterValue(f.id, e.target.value || undefined)}
+            className="h-9"
+          />
+        )
+      }
+
+      if (f.type === "dateRange") {
+        const from = value?.from ?? ""
+        const to = value?.to ?? ""
+
+        return (
+          <div
+            className={cn(
+              "flex items-center gap-2",
+              isRtl && "flex-row-reverse"
+            )}
+          >
+            <Input
+              type="date"
+              value={from}
+              placeholder={trText(f.fromPlaceholder)}
+              onChange={(e) =>
+                setFilterValue(f.id, {
+                  from: e.target.value || undefined,
+                  to: to || undefined
+                })
+              }
+              className="h-9"
+            />
+            <span className="text-muted-foreground">—</span>
+            <Input
+              type="date"
+              value={to}
+              placeholder={trText(f.toPlaceholder)}
+              onChange={(e) =>
+                setFilterValue(f.id, {
+                  from: from || undefined,
+                  to: e.target.value || undefined
+                })
+              }
+              className="h-9"
+            />
+          </div>
+        )
+      }
+
+      return null
+    },
+    [
+      effectiveFilterValues,
+      isRtl,
+      menuAlign,
+      setFilterValue,
+      tCommon,
+      trNode,
+      trText
+    ]
+  )
+
+  /** Empty / indices */
   const isEmpty = !loading && pagedRows.length === 0
-  const [openRows, setOpenRows] = React.useState<
-    Record<string | number, boolean>
-  >({})
 
   const startIndex = pagination
     ? total === 0
@@ -366,7 +637,57 @@ export function ResponsiveDataTable<T>({
   return (
     <div className="p-4 bg-white rounded-lg shadow-md shadow-gray-200 overflow-x-hidden">
       <div className={cn("w-full space-y-3", className)} dir={direction}>
-        {/* Desktop / Tablet Table */}
+        {/* ✅ Filters */}
+        {filters.length ? (
+          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
+            {filters.map((f) => (
+              <div
+                key={f.id}
+                className={cn(
+                  "flex flex-col gap-1",
+                  f.hideOnMobile && "hidden sm:flex",
+                  f.className
+                )}
+              >
+                {f.label ? (
+                  <span
+                    className={cn(
+                      "text-xs text-muted-foreground",
+                      cellAlignClass
+                    )}
+                  >
+                    {trNode(f.label)}
+                  </span>
+                ) : null}
+
+                {renderFilterControl(f)}
+              </div>
+            ))}
+
+            {showClearFilters ? (
+              <div
+                className={cn(
+                  "flex items-end",
+                  isRtl ? "sm:mr-auto" : "sm:ml-auto"
+                )}
+              >
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={clearFilters}
+                  disabled={loading || !hasAnyFilterValue}
+                  className="h-9"
+                >
+                  <X className={cn("h-4 w-4", isRtl ? "ml-2" : "mr-2")} />
+                  {trNode(clearFiltersLabel)}
+                </Button>
+              </div>
+            ) : null}
+          </div>
+        ) : null}
+
+        {/* Table */}
         <div className="w-full max-w-full overflow-x-auto rounded-xl">
           <Table className={cn("w-full min-w-max bg-white", tableClassName)}>
             <TableHeader className="bg-white">
@@ -380,12 +701,13 @@ export function ResponsiveDataTable<T>({
                       cellAlignClass
                     )}
                   >
-                    {tCommon(col.header)}
+                    {trNode(col.header)}
                   </TableHead>
                 ))}
+
                 {hasActions && (
                   <TableHead className={actionsAlignClass}>
-                    {tCommon(actionsHeader)}
+                    {trNode(actionsHeader)}
                   </TableHead>
                 )}
               </TableRow>
@@ -450,7 +772,6 @@ export function ResponsiveDataTable<T>({
                             cellAlignClass
                           )}
                         >
-                          {/* ✅ pass index */}
                           {renderCell(col, row, index)}
                         </TableCell>
                       ))}
@@ -480,96 +801,74 @@ export function ResponsiveDataTable<T>({
             </TableBody>
           </Table>
         </div>
-      </div>
 
-      {/* Pagination controls */}
-      {pagination && (
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mt-2">
-          {/* Left: info */}
-          <div className="text-sm text-muted-foreground">
-            {tCommon("showing")}
-            <span className="font-medium text-foreground">{startIndex}</span>–
-            <span className="font-medium text-foreground">{endIndex}</span>{" "}
-            {tCommon("of")}{" "}
-            <span className="font-medium text-foreground">{total}</span>
-          </div>
+        {/* Pagination controls */}
+        {pagination && (
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mt-2">
+            {/* Left: info */}
+            <div className="text-sm text-muted-foreground">
+              {tCommon("showing")}{" "}
+              <span className="font-medium text-foreground">{startIndex}</span>–
+              <span className="font-medium text-foreground">{endIndex}</span>{" "}
+              {tCommon("of")}{" "}
+              <span className="font-medium text-foreground">{total}</span>
+            </div>
 
-          {/* Right: controls */}
-          <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center sm:gap-3">
-            {/* Page size */}
-            {/* <div className="flex items-center gap-2">
-              <div className="text-sm text-muted-foreground">Rows</div>
-              <Select
-                value={String(pageSize)}
-                onValueChange={(v) => pagination.onPageSizeChange?.(Number(v))}
-                disabled={!pagination.onPageSizeChange || loading}
-              >
-                <SelectTrigger className="h-9 w-[92px]">
-                  <SelectValue />
-                </SelectTrigger>
+            {/* Right: controls */}
+            <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center sm:gap-3">
+              {/* Pager (scrolls on tiny screens) */}
+              <div className="w-full sm:w-auto overflow-x-auto">
+                <div className="flex w-max sm:w-auto items-center justify-end gap-1">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={!canPrev || loading}
+                    onClick={() => pagination.onPageChange(page - 1)}
+                    className="shrink-0"
+                  >
+                    {tCommon("prev")}
+                  </Button>
 
-                <SelectContent>
-                  {pageSizeOptions.map((n) => (
-                    <SelectItem key={n} value={String(n)}>
-                      {n}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div> */}
+                  {getPaginationRange(page, totalPages).map((p, idx) =>
+                    p === "..." ? (
+                      <div
+                        key={`dots-${idx}`}
+                        className="shrink-0 px-2 text-sm text-muted-foreground"
+                      >
+                        …
+                      </div>
+                    ) : (
+                      <Button
+                        key={p}
+                        variant={p === page ? "default" : "outline"}
+                        size="sm"
+                        disabled={loading}
+                        onClick={() => pagination.onPageChange(p)}
+                        className={cn(
+                          "shrink-0 min-w-9",
+                          p === page && "bg-secondary"
+                        )}
+                      >
+                        {p}
+                      </Button>
+                    )
+                  )}
 
-            {/* Pager (scrolls on tiny screens) */}
-            <div className="w-full sm:w-auto overflow-x-auto">
-              <div className="flex w-max sm:w-auto items-center justify-end gap-1">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={!canPrev || loading}
-                  onClick={() => pagination.onPageChange(page - 1)}
-                  className="shrink-0"
-                >
-                  {tCommon("prev")}
-                </Button>
-
-                {getPaginationRange(page, totalPages).map((p, idx) =>
-                  p === "..." ? (
-                    <div
-                      key={`dots-${idx}`}
-                      className="shrink-0 px-2 text-sm text-muted-foreground"
-                    >
-                      …
-                    </div>
-                  ) : (
-                    <Button
-                      key={p}
-                      variant={p === page ? "default" : "outline"}
-                      size="sm"
-                      disabled={loading}
-                      onClick={() => pagination.onPageChange(p)}
-                      className={cn(
-                        "shrink-0 min-w-9",
-                        p === page && "bg-secondary"
-                      )}
-                    >
-                      {p}
-                    </Button>
-                  )
-                )}
-
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={!canNext || loading}
-                  onClick={() => pagination.onPageChange(page + 1)}
-                  className="shrink-0"
-                >
-                  {tCommon("next")}
-                </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={!canNext || loading}
+                    onClick={() => pagination.onPageChange(page + 1)}
+                    className="shrink-0"
+                  >
+                    {tCommon("next")}
+                  </Button>
+                </div>
               </div>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   )
 }

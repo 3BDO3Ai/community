@@ -151,13 +151,18 @@ export default function AdminInstructorShell({
       />
 
       <SidebarInset className="min-h-svh flex flex-col">
-        <header className="w-full bg-transparent">
+        <header
+          className={cn(
+            "sticky top-0 z-50 w-full",
+            "bg-background/80 backdrop-blur"
+          )}
+        >
           <div className="px-2">
             <div
               className={cn(
                 "mt-2 w-full min-w-0 rounded-lg bg-white px-3 py-2",
                 "flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3",
-                "overflow-hidden"
+                "overflow-hidden shadow-sm"
               )}
             >
               <div className="flex w-full min-w-0 items-center gap-2 sm:w-auto">
@@ -219,7 +224,8 @@ export default function AdminInstructorShell({
         </header>
 
         <main className="flex-1 overflow-auto p-2">{children}</main>
-        <footer className="mt-auto sticky bottom-0 z-50 bg-transparent p-2">
+
+        <footer className="mt-auto sticky bottom-0 z-50 bg-background/80 backdrop-blur p-2">
           <div className="text-xs text-muted-foreground bg-white shadow-md rounded-lg p-2 text-center">
             © {new Date().getFullYear()} - Delveng. All rights reserved
           </div>

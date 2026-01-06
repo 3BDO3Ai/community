@@ -11,6 +11,8 @@ import TopicsTasksForm, {
   type FormValues
 } from "@/components/admin/topics/topics-tasks-form"
 import { CourseStructurePreview } from "@/components/admin/topics/course-structure-preview"
+import { useCreateCourseMap } from "@/hooks/instructor/useCreateCourseMap"
+import toApiTopics from "@/types/toApiTopics"
 
 export default function Page() {
   const locale = useLocale()
@@ -37,12 +39,31 @@ export default function Page() {
     name: "topics"
   })
 
+  const createMap = useCreateCourseMap()
+
+  const onSave = form.handleSubmit((values) => {
+    const payload = {
+      course: {
+        name: defaultName,
+        value: defaultValue ? Number(defaultValue) : 0,
+        topics: toApiTopics(values.topics)
+      }
+    }
+
+    createMap.mutate(payload)
+  })
+
   return (
     <>
       <AdminPageHeader
         title="pre-articulation-map"
         subTitle={defaultName}
-        actions={<CreateCoursesHeaderActions />}
+        actions={
+          <CreateCoursesHeaderActions
+            onSave={onSave}
+            isSaving={createMap.isPending}
+          />
+        }
         backHref={`/${locale}/admin/instructor/courses`}
       />
 
@@ -55,26 +76,7 @@ export default function Page() {
           <CourseStructurePreview
             courseName={defaultName || tAddTopic("untitled-course")}
             courseValue={50}
-            topics={[
-              {
-                name: "topic 1",
-                value: 2,
-                tasks: [
-                  { name: "task1", level: "beginner", value: 2 },
-                  { name: "task2", level: "intermediate", value: 3 },
-                  { name: "task3", level: "advanced", value: 3 }
-                ]
-              },
-              {
-                name: "topic 2",
-                value: 5,
-                tasks: [
-                  { name: "task 1", level: "beginner", value: 2 },
-                  { name: "task 2", level: "intermediate", value: 4 },
-                  { name: "task3", level: "advanced", value: 5 }
-                ]
-              }
-            ]}
+            topics={topics}
           />
         </div>
       </div>

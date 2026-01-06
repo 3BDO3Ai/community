@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { useFieldArray, type UseFormReturn } from "react-hook-form"
-import { Card, CardContent } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/Card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Plus } from "lucide-react"

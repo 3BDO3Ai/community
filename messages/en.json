@@ -406,6 +406,11 @@
       "course-structure": "Course Structure",
       "no-topics-added": "No topics added yet.",
       "add-to-see-map": "Add topics to see the course structure map"
+    },
+    "table": {
+      "edit": "Edit",
+      "view-map": "View Map",
+      "delete": "Delete"
     }
   }
 }

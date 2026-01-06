@@ -32,6 +32,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger
 } from "@/components/ui/dropdown-menu"
+import Link from "next/link"
 
 export type DataTableColumn<T> = {
   id: string
@@ -216,6 +217,7 @@ function ActionsDropdown<T>({
 }) {
   const visible = actions.filter((a) => !a.hidden)
   if (visible.length === 0) return null
+  const tTable = useTranslations("adminInstructorShell.table")
 
   return (
     <DropdownMenu>
@@ -243,33 +245,40 @@ function ActionsDropdown<T>({
               {a.icon ? (
                 <span className="mr-2 inline-flex items-center">{a.icon}</span>
               ) : null}
-              <span>{a.label}</span>
+              <span>{tTable(a.label)}</span>
             </>
           )
+          console.log({ a })
 
           const item = a.href ? (
             <DropdownMenuItem
               key={`act-${idx}`}
               disabled={a.disabled}
-              className={cn(a.destructive && "text-destructive")}
+              className={cn(
+                a.destructive
+                  ? "text-[#DC3545] data-highlighted:bg-[#FCEBEC] data-highlighted:text-[#DC3545]"
+                  : "text-[#6C757D] data-highlighted:bg-primary data-highlighted:text-white"
+              )}
               asChild
             >
-              <a
+              <Link
                 href={a.href}
-                target={a.target ?? "_self"}
-                rel="noreferrer"
                 onClick={(e) => {
                   if (a.disabled) e.preventDefault()
                 }}
               >
                 {inner}
-              </a>
+              </Link>
             </DropdownMenuItem>
           ) : (
             <DropdownMenuItem
               key={`act-${idx}`}
               disabled={a.disabled}
-              className={cn(a.destructive && "text-destructive")}
+              className={cn(
+                a.destructive
+                  ? "text-[#DC3545] data-highlighted:bg-[#FCEBEC] data-highlighted:text-[#DC3545]"
+                  : "text-[#6C757D] data-highlighted:bg-primary data-highlighted:text-white"
+              )}
               onSelect={(e) => {
                 e.preventDefault()
                 a.onSelect?.(row)
@@ -281,7 +290,7 @@ function ActionsDropdown<T>({
 
           return a.separatorBefore ? (
             <React.Fragment key={`sep-${idx}`}>
-              <DropdownMenuSeparator />
+              <DropdownMenuSeparator color="red" />
               {item}
             </React.Fragment>
           ) : (

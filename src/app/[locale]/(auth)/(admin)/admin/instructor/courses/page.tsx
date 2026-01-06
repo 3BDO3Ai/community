@@ -13,6 +13,7 @@ import CoursesHeaderActions from "@/components/admin/shared/courses-header-actio
 import { AdminPageHeader } from "@/components/admin/shared/admin-page-header"
 import Spinner from "@/components/ui/Spinner"
 import { useLocale } from "next-intl"
+import { useRouter } from "next/router"
 
 type CourseRow = {
   id: number
@@ -26,7 +27,7 @@ type CourseRow = {
 export default function Page() {
   const locale = useLocale()
   const dir = locale === "ar" ? "rtl" : "ltr"
-
+  const router = useRouter()
   const [page, setPage] = React.useState(1)
   const [pageSize, setPageSize] = React.useState(10)
 
@@ -79,17 +80,18 @@ export default function Page() {
   const rowActions = React.useCallback(
     (row: CourseRow): RowAction<CourseRow>[] => [
       {
-        label: "Edit",
+        label: "edit",
         icon: <Pencil className="h-4 w-4" />,
         onSelect: () => console.log("Edit", row.id)
       },
       {
-        label: "Open",
+        label: "view-map",
         icon: <ExternalLink className="h-4 w-4" />,
-        onSelect: () => window.open(row.url, "_blank")
+        href: "kjasnkjn",
+        onSelect: () => router.push(`/${4}`)
       },
       {
-        label: "Delete",
+        label: "delete",
         icon: <Trash2 className="h-4 w-4" />,
         destructive: true,
         separatorBefore: true,
@@ -114,7 +116,7 @@ export default function Page() {
           loading={tableLoading}
           getRowId={(r) => r.id}
           direction={dir}
-          actionsHeader="Actions"
+          actionsHeader=""
           // actionsMenuLabel="Course actions"
           actionsTriggerAriaLabel="Open course actions"
           rowActions={rowActions}

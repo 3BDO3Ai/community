@@ -8,11 +8,20 @@ import {
   type DataTableFilterValues
 } from "@/components/admin/shared/responsive-data-table"
 import { useInstructorCourses } from "@/hooks/instructor/useInstructorCourses"
-import { Pencil, Trash2, ExternalLink } from "lucide-react"
+import {
+  Pencil,
+  Trash2,
+  ExternalLink,
+  Search,
+  SlidersHorizontal,
+  ArrowUpDown
+} from "lucide-react"
 import CoursesHeaderActions from "@/components/admin/shared/courses-header-actions"
 import { AdminPageHeader } from "@/components/admin/shared/admin-page-header"
 import Spinner from "@/components/ui/Spinner"
 import { useLocale } from "next-intl"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
 
 type CourseRow = {
   id: number
@@ -117,37 +126,25 @@ export default function Page() {
           actionsTriggerAriaLabel="Open course actions"
           rowActions={rowActions}
           showRowNumbers={false}
-          // filters={[
-          //   {
-          //     id: "q",
-          //     type: "text",
-          //     label: "Search",
-          //     placeholder: "Search by title..."
-          //   },
-          //   {
-          //     id: "status",
-          //     type: "select",
-          //     label: "Status",
-          //     placeholder: "Select status",
-          //     options: [
-          //       { value: "draft", label: "Draft" },
-          //       { value: "published", label: "Published" },
-          //       { value: "archived", label: "Archived" }
-          //     ]
-          //   },
-          //   {
-          //     id: "category",
-          //     type: "select",
-          //     label: "Category",
-          //     placeholder: "Select category",
-          //     options: [
-          //       { value: "web", label: "Web" },
-          //       { value: "backend", label: "Backend" },
-          //       { value: "devops", label: "DevOps" }
-          //     ]
-          //   }
-          //   // { id: "createdAt", type: "dateRange", label: "Created at" },
-          // ]}
+          toolbar={
+            <>
+              <div className="relative w-[320px]">
+                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <Input className="h-10 pl-9" placeholder="Search" />
+              </div>
+
+              <Button variant="outline" className="h-10 gap-2">
+                <SlidersHorizontal className="h-4 w-4" />
+                Filter
+              </Button>
+
+              <Button variant="outline" className="h-10 gap-2">
+                <ArrowUpDown className="h-4 w-4" />
+                Sort by
+              </Button>
+            </>
+          }
+          headTitle=""
           filterValues={filters}
           onFilterValuesChange={(next) => {
             setFilters(next)

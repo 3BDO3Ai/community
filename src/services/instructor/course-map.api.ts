@@ -1,5 +1,6 @@
 import { ApiResponse } from "@/types/coursesPageInterfaces"
 import { api } from "../api/auth.api"
+import { Task } from "@/components/admin/topics/topics-tasks-form"
 
 export type TopicLevel = "beginner" | "intermediate" | "advanced" | null
 export type TaskType = "slide_lesson" | "text_lesson" | string
@@ -28,21 +29,12 @@ export interface CourseMapCourse {
   description?: string
   price?: number
 
-  category?: string
+  category_id?: string
   status?: string
   is_published?: 0 | 1
   created_at?: string
 
   topics: CourseMapTopic[]
-}
-
-export type Task = {
-  id?: number
-  name: string
-  level: TopicLevel
-  value: number
-  type: TaskType
-  has_content?: boolean
 }
 
 export type Topic = {

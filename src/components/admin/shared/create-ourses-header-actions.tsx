@@ -23,8 +23,6 @@ export default function CreateCoursesHeaderActions({
   onSave: () => void
   isSaving?: boolean
 }) {
-  const router = useRouter()
-  const locale = useLocale()
   const t = useTranslations("adminInstructorShell.courses-page")
 
   const exportPdf = () => console.log("Export PDF")

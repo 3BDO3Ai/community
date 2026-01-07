@@ -1,7 +1,7 @@
-import type { Topic } from "@/components/admin/topics/topics-tasks-form"
 import type {
   CourseMapTopic,
   TaskType,
+  Topic,
   TopicLevel
 } from "@/services/instructor/course-map.api"
 

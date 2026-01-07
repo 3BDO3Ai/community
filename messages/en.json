@@ -346,7 +346,8 @@
     "Active": "Active",
     "Inactive": "Inactive",
     "Number": "Number",
-    "Actions": "Actions"
+    "Actions": "Actions",
+    "table-content": "Table Content"
   },
   "switch": "Switch language",
   "sidebar": {
@@ -375,7 +376,9 @@
       "course-name-placeholder": "e.g : Introduction to vacuum technology",
       "course-value-placeholder": "Value (1-10)",
       "save-map": "Save Map",
-      "select-articulation-maps": "Select Articulation Maps"
+      "select-articulation-maps": "Select Articulation Maps",
+      "price": "Price",
+      "category": "Category"
     },
     "add-topic": {
       "add-new-topic": "Add New Topic",

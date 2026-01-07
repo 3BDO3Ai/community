@@ -21,11 +21,16 @@ export default function Page() {
 
   const defaultName = searchParams.get("name") ?? ""
   const defaultValue = searchParams.get("value") ?? ""
+  const category_id = searchParams.get("category_id")
+  const price = searchParams.get("price")
+  console.log({ category_id })
 
   useForm({
     defaultValues: {
       name: defaultName,
-      value: defaultValue ? Number(defaultValue) : undefined
+      value: defaultValue ? Number(defaultValue) : undefined,
+      category_id: category_id,
+      price
     }
   })
 
@@ -46,6 +51,9 @@ export default function Page() {
       course: {
         name: defaultName,
         value: defaultValue ? Number(defaultValue) : 0,
+        price:
+          price !== null && price !== undefined ? Number(price) : undefined,
+        category_id: category_id ?? undefined,
         topics: toApiTopics(values.topics)
       }
     }

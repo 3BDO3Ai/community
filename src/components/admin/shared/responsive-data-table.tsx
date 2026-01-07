@@ -124,7 +124,8 @@ export type DataTableFilter = {
 export type ResponsiveDataTableProps<T> = {
   data: T[]
   columns: DataTableColumn<T>[]
-
+  toolbar?: React.ReactNode
+  headTitle?: string
   /** ✅ Auto "No." column */
   showRowNumbers?: boolean
   rowNumberHeader?: React.ReactNode
@@ -305,7 +306,8 @@ function ActionsDropdown<T>({
 export function ResponsiveDataTable<T>({
   data,
   columns,
-
+  toolbar,
+  headTitle,
   showRowNumbers = false,
   rowNumberHeader = "No.",
   rowNumberId = "no",
@@ -647,54 +649,25 @@ export function ResponsiveDataTable<T>({
     <div className="p-4 bg-white rounded-lg shadow-md shadow-gray-200 overflow-x-hidden">
       <div className={cn("w-full space-y-3", className)} dir={direction}>
         {/* ✅ Filters */}
-        {filters.length ? (
-          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
-            {filters.map((f) => (
-              <div
-                key={f.id}
-                className={cn(
-                  "flex flex-col gap-1",
-                  f.hideOnMobile && "hidden sm:flex",
-                  f.className
-                )}
-              >
-                {f.label ? (
-                  <span
-                    className={cn(
-                      "text-xs text-muted-foreground",
-                      cellAlignClass
-                    )}
-                  >
-                    {trNode(f.label)}
-                  </span>
-                ) : null}
 
-                {renderFilterControl(f)}
-              </div>
-            ))}
+        {toolbar && (
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="text-xl font-semibold text-foreground">
+              {tCommon("table-content")}
+            </div>
 
-            {showClearFilters ? (
+            {toolbar ? (
               <div
                 className={cn(
-                  "flex items-end",
-                  isRtl ? "sm:mr-auto" : "sm:ml-auto"
+                  "flex items-center gap-3",
+                  isRtl && "flex-row-reverse"
                 )}
               >
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={clearFilters}
-                  disabled={loading || !hasAnyFilterValue}
-                  className="h-9"
-                >
-                  <X className={cn("h-4 w-4", isRtl ? "ml-2" : "mr-2")} />
-                  {trNode(clearFiltersLabel)}
-                </Button>
+                {toolbar}
               </div>
             ) : null}
           </div>
-        ) : null}
+        )}
 
         {/* Table */}
         <div className="w-full max-w-full overflow-x-auto rounded-xl">
@@ -716,7 +689,7 @@ export function ResponsiveDataTable<T>({
 
                 {hasActions && (
                   <TableHead className={actionsAlignClass}>
-                    {trNode(actionsHeader)}
+                    {/* {trNode(actionsHeader)} */}
                   </TableHead>
                 )}
               </TableRow>

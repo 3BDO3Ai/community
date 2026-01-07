@@ -10,11 +10,11 @@ import { cn } from "@/lib/utils"
 import { useTranslations } from "next-intl"
 
 import TopicSection from "./topic-section"
+import { Topic } from "@/services/instructor/course-map.api"
 
 export type TopicLevel = "beginner" | "intermediate" | "advanced"
 
 export type Task = { name: string; level: TopicLevel; value: number }
-export type Topic = { name: string; value: number; tasks: Task[] }
 export type FormValues = { topics: Topic[] }
 
 export function clampInt1to10(v: string) {

@@ -13,7 +13,6 @@ import CoursesHeaderActions from "@/components/admin/shared/courses-header-actio
 import { AdminPageHeader } from "@/components/admin/shared/admin-page-header"
 import Spinner from "@/components/ui/Spinner"
 import { useLocale } from "next-intl"
-import { useRouter } from "next/router"
 
 type CourseRow = {
   id: number
@@ -27,7 +26,6 @@ type CourseRow = {
 export default function Page() {
   const locale = useLocale()
   const dir = locale === "ar" ? "rtl" : "ltr"
-  const router = useRouter()
   const [page, setPage] = React.useState(1)
   const [pageSize, setPageSize] = React.useState(10)
 
@@ -35,7 +33,6 @@ export default function Page() {
     q: "",
     status: undefined,
     category: undefined
-    // createdAt: { from: undefined, to: undefined }
   })
 
   const query = useInstructorCourses({
@@ -82,13 +79,12 @@ export default function Page() {
       {
         label: "edit",
         icon: <Pencil className="h-4 w-4" />,
-        onSelect: () => console.log("Edit", row.id)
+        href: `/${locale}/admin/instructor/courses/${row.id}/edit`
       },
       {
         label: "view-map",
         icon: <ExternalLink className="h-4 w-4" />,
-        href: "kjasnkjn",
-        onSelect: () => router.push(`/${4}`)
+        href: `/${locale}/admin/instructor/courses/${row.id}/map`
       },
       {
         label: "delete",
@@ -98,7 +94,7 @@ export default function Page() {
         onSelect: () => console.log("Delete", row.id)
       }
     ],
-    []
+    [locale]
   )
 
   return (

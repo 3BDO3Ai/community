@@ -10,20 +10,7 @@ import {
 import { BookOpen, ChevronDown, FileText, Folder, Info } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { Card, CardContent } from "@/components/ui/Card"
-
-export type TopicLevel = "beginner" | "intermediate" | "advanced"
-
-export type Task = {
-  name: string
-  level: TopicLevel
-  value: number
-}
-
-export type Topic = {
-  name: string
-  value: number
-  tasks: Task[]
-}
+import { Task, Topic, TopicLevel } from "@/services/instructor/course-map.api"
 
 function Pill({
   children,
@@ -151,7 +138,7 @@ function TopicNode({
   const tAddTopic = useTranslations("adminInstructorShell.add-topic")
 
   const computedLevel: TopicLevel = React.useMemo(() => {
-    const levels = new Set(topic.tasks?.map((t) => t.level) ?? [])
+    const levels = new Set(topic.tasks?.map((t: Task) => t.level) ?? [])
     if (levels.has("advanced")) return "advanced"
     if (levels.has("intermediate")) return "intermediate"
     return "beginner"
@@ -180,11 +167,11 @@ function TopicNode({
                     {topic.name}
                   </div>
 
-                  <Pill
+                  {/* <Pill
                     className={cn("shrink-0", levelPillClass(computedLevel))}
                   >
                     {tAddTopic(computedLevel)}
-                  </Pill>
+                  </Pill> */}
                 </div>
               </div>
 
@@ -207,7 +194,7 @@ function TopicNode({
         {/* Tasks list */}
         <CollapsibleContent className="mt-3">
           <div className="relative ms-3 space-y-2 ps-4">
-            {topic.tasks?.map((task, i) => (
+            {topic.tasks?.map((task: Task, i: Number) => (
               <div
                 key={`${task.name}-${i}`}
                 className={cn(

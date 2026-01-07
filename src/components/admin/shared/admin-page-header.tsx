@@ -13,7 +13,7 @@ export function AdminPageHeader({
   className,
   backHref
 }: {
-  title: string
+  title?: string
   subTitle?: string
   actions?: React.ReactNode
   className?: string
@@ -65,9 +65,11 @@ export function AdminPageHeader({
             </button>
           )}
 
-          <h1 className="text-lg font-semibold tracking-tight sm:text-xl">
-            {t(title)}
-          </h1>
+          {title && (
+            <h1 className="text-lg font-semibold tracking-tight sm:text-xl">
+              {t(title)}
+            </h1>
+          )}
         </div>
 
         {subTitle && (

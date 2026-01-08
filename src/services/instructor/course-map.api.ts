@@ -1,61 +1,9 @@
 import { ApiResponse } from "@/types/coursesPageInterfaces"
 import { api } from "../api/auth.api"
-import { Task } from "@/components/admin/topics/topics-tasks-form"
-
-export type TopicLevel = "beginner" | "intermediate" | "advanced" | null
-export type TaskType = "slide_lesson" | "text_lesson" | string
-
-export interface CourseMapTask {
-  id?: number
-  name: string
-  value: number
-  type: TaskType
-  level: TopicLevel
-  has_content?: boolean
-}
-
-export interface CourseMapTopic {
-  id?: number
-  name: string
-  value: number
-  order?: number
-  tasks: CourseMapTask[]
-}
-
-export interface CourseMapCourse {
-  id?: number
-  name: string
-  value: number
-  description?: string
-  price?: number
-
-  category_id?: string
-  status?: string
-  is_published?: 0 | 1
-  created_at?: string
-
-  topics: CourseMapTopic[]
-}
-
-export type Topic = {
-  id?: number
-  name: string
-  value?: number
-  order?: number
-  type?: string
-  tasks: Task[]
-}
-
-export type CreateCourseMapDto = {
-  course: Omit<CourseMapCourse, "id" | "status" | "is_published" | "created_at">
-}
-
-export type CourseMapDto = {
-  course: Required<Pick<CourseMapCourse, "id" | "name" | "value" | "topics">> &
-    Omit<CourseMapCourse, "id" | "name" | "value" | "topics">
-}
-
-export type CourseMapApiResponse = ApiResponse<{ course: CourseMapCourse }>
+import {
+  CourseMapApiResponse,
+  CreateCourseMapDto
+} from "@/types/admin/courses/coursesTypes"
 
 export const createCourseMap = async (payload: CreateCourseMapDto) => {
   const res = await api.post<CourseMapApiResponse>(

@@ -1,9 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { useRouter } from "next/navigation"
-import { useLocale, useTranslations } from "next-intl"
-import NProgress from "nprogress"
+import { useTranslations } from "next-intl"
 
 import { Button } from "@/components/ui/button"
 

@@ -6,9 +6,12 @@ import { useCourseMap } from "@/hooks/instructor/useCourseMap"
 import { AdminPageHeader } from "@/components/admin/shared/admin-page-header"
 import Spinner from "@/components/ui/Spinner"
 import { CourseStructurePreview } from "@/components/admin/topics/course-structure-preview"
-import { Topic, TopicLevel } from "@/services/instructor/course-map.api"
 import { useTranslations } from "next-intl"
-import { Task } from "@/components/admin/topics/topics-tasks-form"
+import {
+  CourseMapFormTopic,
+  CourseMapTask,
+  TopicLevel
+} from "@/types/admin/courses/coursesTypes"
 
 export default function Page() {
   const params = useParams<{ courseId: string }>()
@@ -18,12 +21,12 @@ export default function Page() {
   const query = useCourseMap(courseId)
 
   const { isLoading, isError, data } = query
-  const topics: Topic[] =
+  const topics: CourseMapFormTopic[] =
     data?.course?.topics?.map(
-      (t): Topic => ({
+      (t): CourseMapFormTopic => ({
         ...t,
         tasks: t.tasks.map(
-          (task): Task => ({
+          (task): CourseMapTask => ({
             ...task,
             level: (task.level === null || task.level === undefined
               ? "beginner"

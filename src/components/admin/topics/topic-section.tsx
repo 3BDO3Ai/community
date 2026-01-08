@@ -37,9 +37,12 @@ import {
   CollapsibleContent
 } from "@/components/ui/collapsible"
 
-import type { FormValues, TopicLevel } from "./topics-tasks-form"
 import { clampInt1to10, blockNonIntKeys } from "./topics-tasks-form"
 import { useTranslations } from "next-intl"
+import {
+  CourseMapFormValues,
+  TopicLevel
+} from "@/types/admin/courses/coursesTypes"
 
 const LEVELS: { value: TopicLevel; label: string }[] = [
   { value: "beginner", label: "beginner" },
@@ -82,7 +85,7 @@ export default function TopicSection({
 }: {
   topicId: string
   topicIndex: number
-  control: Control<FormValues>
+  control: Control<CourseMapFormValues>
   removeTopic: UseFieldArrayRemove
 }) {
   const [open, setOpen] = React.useState(true)

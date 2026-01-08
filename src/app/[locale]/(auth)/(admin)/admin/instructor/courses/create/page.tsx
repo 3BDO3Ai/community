@@ -7,12 +7,11 @@ import { useSearchParams } from "next/navigation"
 
 import { AdminPageHeader } from "@/components/admin/shared/admin-page-header"
 import CreateCoursesHeaderActions from "@/components/admin/shared/create-ourses-header-actions"
-import TopicsTasksForm, {
-  type FormValues
-} from "@/components/admin/topics/topics-tasks-form"
+import TopicsTasksForm from "@/components/admin/topics/topics-tasks-form"
 import { CourseStructurePreview } from "@/components/admin/topics/course-structure-preview"
 import { useCreateCourseMap } from "@/hooks/instructor/useCreateCourseMap"
 import toApiTopics from "@/types/toApiTopics"
+import { CourseMapFormValues } from "@/types/admin/courses/coursesTypes"
 
 export default function Page() {
   const locale = useLocale()
@@ -24,7 +23,7 @@ export default function Page() {
   const priceParam = searchParams.get("price")
   const defaultPrice = priceParam ? Number(priceParam) : 0
 
-  const form = useForm<FormValues>({
+  const form = useForm<CourseMapFormValues>({
     defaultValues: {
       name: defaultName,
       category_id,

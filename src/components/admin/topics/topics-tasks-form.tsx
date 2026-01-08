@@ -10,17 +10,7 @@ import { cn } from "@/lib/utils"
 import { useTranslations } from "next-intl"
 
 import TopicSection from "./topic-section"
-import { Topic } from "@/services/instructor/course-map.api"
-
-export type TopicLevel = "beginner" | "intermediate" | "advanced"
-
-export type Task = {
-  name: string
-  level: TopicLevel
-  value: number
-  type: string
-}
-export type FormValues = { topics: Topic[] }
+import { CourseMapFormValues } from "@/types/admin/courses/coursesTypes"
 
 export function clampInt1to10(v: string) {
   if (v === "") return ""
@@ -40,7 +30,7 @@ type TopicErrorKey = "required-field" | "value-must-be-integer"
 export default function TopicsTasksForm({
   form
 }: {
-  form: UseFormReturn<FormValues>
+  form: UseFormReturn<CourseMapFormValues>
 }) {
   const { control, handleSubmit } = form
   const tAddTopic = useTranslations("adminInstructorShell.add-topic")
@@ -65,7 +55,7 @@ export default function TopicsTasksForm({
     setTopicErrors({})
   }
 
-  const onSubmit = (values: FormValues) => {
+  const onSubmit = (values: CourseMapFormValues) => {
     console.log("SUBMIT", values)
   }
 

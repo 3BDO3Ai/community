@@ -10,8 +10,11 @@ import {
 import { BookOpen, ChevronDown, FileText, Folder, Info } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { Card, CardContent } from "@/components/ui/Card"
-import { Topic, TopicLevel } from "@/services/instructor/course-map.api"
-import { Task } from "./topics-tasks-form"
+import {
+  CourseMapFormTask,
+  CourseMapFormTopic,
+  TopicLevel
+} from "@/types/admin/courses/coursesTypes"
 
 function Pill({
   children,
@@ -67,7 +70,7 @@ export function CourseStructurePreview({
   className
 }: {
   courseName: string
-  topics: Topic[]
+  topics: CourseMapFormTopic[]
   defaultOpen?: boolean
   className?: string
 }) {
@@ -141,7 +144,7 @@ function TopicNode({
   topic,
   defaultOpen
 }: {
-  topic: Topic
+  topic: CourseMapFormTopic
   defaultOpen: boolean
 }) {
   const tAddTopic = useTranslations("adminInstructorShell.add-topic")
@@ -153,7 +156,9 @@ function TopicNode({
   const tasksCount = topic.tasks?.length ?? 0
 
   const computedLevel: TopicLevel = React.useMemo(() => {
-    const levels = new Set((topic.tasks ?? []).map((t: Task) => t.level))
+    const levels = new Set(
+      (topic.tasks ?? []).map((t: CourseMapFormTask) => t.level)
+    )
     if (levels.has("advanced")) return "advanced"
     if (levels.has("intermediate")) return "intermediate"
     return "beginner"
@@ -199,7 +204,7 @@ function TopicNode({
 
         <CollapsibleContent className="mt-3">
           <div className="relative ms-3 space-y-2 ps-4">
-            {topic.tasks?.map((task: Task, i: number) => (
+            {topic.tasks?.map((task: CourseMapFormTask, i: number) => (
               <div
                 key={`${task.name}-${i}`}
                 className="relative rounded-xl bg-white px-3 py-2 transition-colors hover:bg-base-gray"

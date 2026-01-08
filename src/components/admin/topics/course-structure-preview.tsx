@@ -155,15 +155,6 @@ function TopicNode({
 
   const tasksCount = topic.tasks?.length ?? 0
 
-  const computedLevel: TopicLevel = React.useMemo(() => {
-    const levels = new Set(
-      (topic.tasks ?? []).map((t: CourseMapFormTask) => t.level)
-    )
-    if (levels.has("advanced")) return "advanced"
-    if (levels.has("intermediate")) return "intermediate"
-    return "beginner"
-  }, [topic.tasks])
-
   return (
     <Collapsible defaultOpen={defaultOpen}>
       <div className="relative rounded-2xl bg-muted/30 px-3 py-3">
@@ -238,7 +229,7 @@ function TopicNode({
                         levelPillClass(task.level)
                       )}
                     >
-                      {tAddTopic(task.level ?? "beginner")}
+                      {tAddTopic(task.level ?? "-")}
                     </Pill>
                   </div>
                 </div>

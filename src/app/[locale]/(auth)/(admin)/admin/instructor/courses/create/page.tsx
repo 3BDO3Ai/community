@@ -39,7 +39,7 @@ export default function Page() {
       name: "topics"
     }) ?? []
 
-  const createMap = useCreateCourseMap()
+  const createMap = useCreateCourseMap(locale)
 
   const onSave = form.handleSubmit((values) => {
     const topicsWithComputedValue = (values.topics ?? []).map((topic) => {

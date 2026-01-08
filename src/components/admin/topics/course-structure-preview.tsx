@@ -10,7 +10,8 @@ import {
 import { BookOpen, ChevronDown, FileText, Folder, Info } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { Card, CardContent } from "@/components/ui/Card"
-import { Task, Topic, TopicLevel } from "@/services/instructor/course-map.api"
+import { Topic, TopicLevel } from "@/services/instructor/course-map.api"
+import { Task } from "./topics-tasks-form"
 
 function Pill({
   children,
@@ -29,6 +30,10 @@ function Pill({
       {children}
     </span>
   )
+}
+
+function sumTaskValues(tasks?: Array<{ value: number }>) {
+  return (tasks ?? []).reduce((acc, t) => acc + (Number(t.value) || 0), 0)
 }
 
 function levelPillClass(level: TopicLevel) {
@@ -57,18 +62,22 @@ function levelMarkerClass(level: TopicLevel) {
 
 export function CourseStructurePreview({
   courseName,
-  courseValue,
   topics,
   defaultOpen = true,
   className
 }: {
   courseName: string
-  courseValue: number
   topics: Topic[]
   defaultOpen?: boolean
   className?: string
 }) {
   const tAddTopic = useTranslations("adminInstructorShell.add-topic")
+
+  const computedCourseValue = React.useMemo(() => {
+    return (topics ?? []).reduce((acc, topic) => {
+      return acc + sumTaskValues(topic.tasks)
+    }, 0)
+  }, [topics])
 
   return (
     <Card className={cn("rounded-2xl bg-white shadow-none", className)}>
@@ -77,7 +86,7 @@ export function CourseStructurePreview({
           {tAddTopic("course-structure")}
         </div>
 
-        {/* Course headder */}
+        {/* Course header */}
         <div className="mb-4 flex flex-col gap-3 rounded-xl bg-[#FFF7E9] px-3 py-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 items-center gap-3">
             <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-secondary text-white">
@@ -92,7 +101,7 @@ export function CourseStructurePreview({
           </div>
 
           <Pill className="w-fit border-transparent bg-secondary/90 text-white">
-            {tAddTopic("value")}: {courseValue}
+            {tAddTopic("value")}: {computedCourseValue}
           </Pill>
         </div>
 
@@ -137,25 +146,29 @@ function TopicNode({
 }) {
   const tAddTopic = useTranslations("adminInstructorShell.add-topic")
 
+  const computedTopicValue = React.useMemo(() => {
+    return sumTaskValues(topic.tasks)
+  }, [topic.tasks])
+
+  const tasksCount = topic.tasks?.length ?? 0
+
   const computedLevel: TopicLevel = React.useMemo(() => {
-    const levels = new Set(topic.tasks?.map((t: Task) => t.level) ?? [])
+    const levels = new Set((topic.tasks ?? []).map((t: Task) => t.level))
     if (levels.has("advanced")) return "advanced"
     if (levels.has("intermediate")) return "intermediate"
     return "beginner"
   }, [topic.tasks])
-
-  const tasksCount = topic.tasks?.length ?? 0
 
   return (
     <Collapsible defaultOpen={defaultOpen}>
       <div className="relative rounded-2xl bg-muted/30 px-3 py-3">
         <div className="absolute start-0 top-3 bottom-3 w-[3px] rounded-full bg-secondary/70" />
 
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <CollapsibleTrigger asChild>
             <button
               type="button"
-              className="group flex min-w-0 items-start gap-3 text-left"
+              className="group flex min-w-0 items-center gap-3 text-left"
             >
               <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white">
                 <Folder className="h-5 w-5 text-foreground" />
@@ -166,12 +179,6 @@ function TopicNode({
                   <div className="min-w-0 truncate font-semibold text-foreground">
                     {topic.name}
                   </div>
-
-                  {/* <Pill
-                    className={cn("shrink-0", levelPillClass(computedLevel))}
-                  >
-                    {tAddTopic(computedLevel)}
-                  </Pill> */}
                 </div>
               </div>
 
@@ -179,10 +186,9 @@ function TopicNode({
             </button>
           </CollapsibleTrigger>
 
-          {/* Right side chips -> wrap + stack on mobile */}
           <div className="flex flex-wrap items-center gap-2 sm:justify-end">
             <Pill className="border-border bg-white text-muted-foreground">
-              {tAddTopic("value")}: {topic.value}
+              {tAddTopic("value")}: {computedTopicValue}
             </Pill>
 
             <Pill className="border-border bg-white text-muted-foreground">
@@ -191,15 +197,12 @@ function TopicNode({
           </div>
         </div>
 
-        {/* Tasks list */}
         <CollapsibleContent className="mt-3">
           <div className="relative ms-3 space-y-2 ps-4">
-            {topic.tasks?.map((task: Task, i: Number) => (
+            {topic.tasks?.map((task: Task, i: number) => (
               <div
                 key={`${task.name}-${i}`}
-                className={cn(
-                  "relative rounded-xl bg-white px-3 py-2 transition-colors hover:bg-base-gray"
-                )}
+                className="relative rounded-xl bg-white px-3 py-2 transition-colors hover:bg-base-gray"
               >
                 <span
                   className={cn(
@@ -230,7 +233,7 @@ function TopicNode({
                         levelPillClass(task.level)
                       )}
                     >
-                      {tAddTopic(task.level)}
+                      {tAddTopic(task.level ?? "beginner")}
                     </Pill>
                   </div>
                 </div>

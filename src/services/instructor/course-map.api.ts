@@ -40,8 +40,9 @@ export interface CourseMapCourse {
 export type Topic = {
   id?: number
   name: string
-  value: number
+  value?: number
   order?: number
+  type?: string
   tasks: Task[]
 }
 
@@ -61,7 +62,7 @@ export const createCourseMap = async (payload: CreateCourseMapDto) => {
     "/instructor/course-map/create",
     payload
   )
-  return res.data.data
+  return res
 }
 
 export const getCourseMap = async (courseId: number | string) => {

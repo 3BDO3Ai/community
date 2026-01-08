@@ -6,8 +6,9 @@ import { useCourseMap } from "@/hooks/instructor/useCourseMap"
 import { AdminPageHeader } from "@/components/admin/shared/admin-page-header"
 import Spinner from "@/components/ui/Spinner"
 import { CourseStructurePreview } from "@/components/admin/topics/course-structure-preview"
-import { Task, Topic, TopicLevel } from "@/services/instructor/course-map.api"
+import { Topic, TopicLevel } from "@/services/instructor/course-map.api"
 import { useTranslations } from "next-intl"
+import { Task } from "@/components/admin/topics/topics-tasks-form"
 
 export default function Page() {
   const params = useParams<{ courseId: string }>()
@@ -43,7 +44,6 @@ export default function Page() {
       ) : (
         <CourseStructurePreview
           courseName={data?.course.name || tAddTopic("untitled-course")}
-          courseValue={50}
           topics={topics}
         />
       )}

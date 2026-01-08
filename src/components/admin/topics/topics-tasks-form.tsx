@@ -14,7 +14,12 @@ import { Topic } from "@/services/instructor/course-map.api"
 
 export type TopicLevel = "beginner" | "intermediate" | "advanced"
 
-export type Task = { name: string; level: TopicLevel; value: number }
+export type Task = {
+  name: string
+  level: TopicLevel
+  value: number
+  type: string
+}
 export type FormValues = { topics: Topic[] }
 
 export function clampInt1to10(v: string) {
@@ -49,26 +54,13 @@ export default function TopicsTasksForm({
   }>({})
 
   const addTopic = () => {
-    const errors: { name?: TopicErrorKey; value?: TopicErrorKey } = {}
-
     const name = topicDraft.name.trim()
-    const valueStr = clampInt1to10(topicDraft.value)
-
-    if (!name) errors.name = "required-field"
-
-    if (!valueStr) {
-      errors.value = "required-field"
-    } else {
-      const n = Number(valueStr)
-      if (!Number.isFinite(n) || n < 1 || n > 10) {
-        errors.value = "value-must-be-integer"
-      }
+    if (!name) {
+      setTopicErrors({ name: "required-field" })
+      return
     }
 
-    setTopicErrors(errors)
-    if (Object.keys(errors).length > 0) return
-
-    topicsFA.append({ name, value: Number(valueStr), tasks: [] })
+    topicsFA.append({ name, tasks: [] })
     setTopicDraft({ name: "", value: "" })
     setTopicErrors({})
   }
@@ -82,7 +74,7 @@ export default function TopicsTasksForm({
       <Card className="rounded-2xl">
         <CardContent className="p-4">
           <div className="grid gap-3 sm:grid-cols-12 sm:items-end">
-            <div className="sm:col-span-8 space-y-2 min-w-0">
+            <div className="sm:col-span-12 space-y-2 min-w-0">
               <div className="text-sm font-semibold">
                 {tAddTopic("add-new-topic")}
               </div>
@@ -107,7 +99,7 @@ export default function TopicsTasksForm({
               </p>
             </div>
 
-            <div className="sm:col-span-4 space-y-2 min-w-0">
+            {/* <div className="sm:col-span-4 space-y-2 min-w-0">
               <div className="text-sm font-semibold">
                 {tAddTopic("topic-value")}
               </div>
@@ -139,7 +131,7 @@ export default function TopicsTasksForm({
               >
                 {topicErrors.value ? tAddTopic(topicErrors.value) : "\u00A0"}
               </p>
-            </div>
+            </div> */}
 
             <div className="sm:col-span-12">
               <Button

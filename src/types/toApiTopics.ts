@@ -1,21 +1,14 @@
-import type {
-  CourseMapTopic,
-  TaskType,
-  Topic,
-  TopicLevel
-} from "@/services/instructor/course-map.api"
+import type { Topic } from "@/services/instructor/course-map.api"
 
-const toApiTopics = (topics: Topic[] = []): CourseMapTopic[] => {
-  return topics.map((t) => ({
-    name: t.name ?? "",
-    value: Number(t.value ?? 0),
-    tasks: (t.tasks ?? []).map((task: any) => ({
-      name: task.name ?? "",
-      value: Number(task.value ?? 0),
-      type: (task.type ?? "text_lesson") as TaskType,
-      level: (task.level ?? "beginner") as TopicLevel
+export default function toApiTopics(topics: Topic[]) {
+  return (topics ?? []).map((t) => ({
+    name: t.name,
+    value: Number(t.value) || 0,
+    tasks: (t.tasks ?? []).map((x) => ({
+      name: x.name,
+      level: x.level,
+      type: t.type ?? "text_lesson",
+      value: Number(x.value) || 0
     }))
   }))
 }
-
-export default toApiTopics

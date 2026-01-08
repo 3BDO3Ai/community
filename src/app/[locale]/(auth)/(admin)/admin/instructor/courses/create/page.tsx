@@ -20,47 +20,59 @@ export default function Page() {
   const tAddTopic = useTranslations("adminInstructorShell.add-topic")
 
   const defaultName = searchParams.get("name") ?? ""
-  const defaultValue = searchParams.get("value") ?? ""
-  const category_id = searchParams.get("category_id")
-  const price = searchParams.get("price")
-  console.log({ category_id })
-
-  useForm({
-    defaultValues: {
-      name: defaultName,
-      value: defaultValue ? Number(defaultValue) : undefined,
-      category_id: category_id,
-      price
-    }
-  })
+  const category_id = searchParams.get("category_id") ?? undefined
+  const priceParam = searchParams.get("price")
+  const defaultPrice = priceParam ? Number(priceParam) : 0
 
   const form = useForm<FormValues>({
-    defaultValues: { topics: [] },
+    defaultValues: {
+      name: defaultName,
+      category_id,
+      price: Number.isFinite(defaultPrice) ? defaultPrice : 0,
+      topics: []
+    },
     mode: "onChange"
   })
 
-  const topics = useWatch({
-    control: form.control,
-    name: "topics"
-  })
+  const topics =
+    useWatch({
+      control: form.control,
+      name: "topics"
+    }) ?? []
 
   const createMap = useCreateCourseMap()
 
   const onSave = form.handleSubmit((values) => {
+    const topicsWithComputedValue = (values.topics ?? []).map((topic) => {
+      const computedTopicValue = (topic.tasks ?? []).reduce((s, task) => {
+        const v = Number(task.value)
+        return s + (Number.isFinite(v) ? v : 0)
+      }, 0)
+
+      return {
+        ...topic,
+        type: "text_lesson",
+        value: computedTopicValue
+      }
+    })
+
+    const computedCourseValue = topicsWithComputedValue.reduce(
+      (s, t) => s + (Number(t.value) || 0),
+      0
+    )
+
     const payload = {
       course: {
-        name: defaultName,
-        value: defaultValue ? Number(defaultValue) : 0,
-        price:
-          price !== null && price !== undefined ? Number(price) : undefined,
-        category_id: category_id ?? undefined,
-        topics: toApiTopics(values.topics)
+        name: values.name?.trim() || defaultName,
+        value: computedCourseValue,
+        price: Number(values.price) || 0,
+        category_id: values.category_id ?? category_id,
+        topics: toApiTopics(topicsWithComputedValue)
       }
     }
 
     createMap.mutate(payload)
   })
-
   return (
     <>
       <AdminPageHeader
@@ -75,15 +87,14 @@ export default function Page() {
         backHref={`/${locale}/admin/instructor/courses`}
       />
 
-      <div className="flex flex-col lg:flex-row w-full gap-2">
-        <div className="w-full bg-white rounded-lg shadow-sm p-4">
+      <div className="flex w-full flex-col gap-2 lg:flex-row">
+        <div className="w-full rounded-lg bg-white p-4 shadow-sm">
           <TopicsTasksForm form={form} />
         </div>
 
-        <div className="w-full bg-white rounded-lg">
+        <div className="w-full rounded-lg bg-white">
           <CourseStructurePreview
             courseName={defaultName || tAddTopic("untitled-course")}
-            courseValue={50}
             topics={topics}
           />
         </div>

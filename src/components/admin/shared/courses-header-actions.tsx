@@ -84,8 +84,6 @@ export default function CoursesHeaderActions() {
     router.push(
       `/${locale}/admin/instructor/courses/create?name=${encodeURIComponent(
         courseName
-      )}&value=${encodeURIComponent(courseValue)}&price=${encodeURIComponent(
-        price
       )}&category_id=${encodeURIComponent(categoryId)}`
     )
 
@@ -95,15 +93,7 @@ export default function CoursesHeaderActions() {
   const valueNum = Number(courseValue)
   const priceNum = Number(price)
 
-  const isValid =
-    courseName.trim().length > 0 &&
-    Number.isFinite(valueNum) &&
-    valueNum >= 1 &&
-    valueNum <= 10 &&
-    categoryId.trim().length > 0 &&
-    price.trim().length > 0 &&
-    Number.isFinite(priceNum) &&
-    priceNum >= 0
+  const isValid = courseName.trim().length > 0 && categoryId.trim().length > 0
 
   return (
     <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
@@ -155,7 +145,7 @@ export default function CoursesHeaderActions() {
           <form onSubmit={onSubmit} className="space-y-4">
             <div className="grid gap-4 sm:grid-cols-12">
               {/* Name */}
-              <div className="space-y-2 sm:col-span-8">
+              <div className="space-y-2 sm:col-span-6">
                 <Label htmlFor="courseName">{t("course-name")}</Label>
                 <Input
                   id="courseName"
@@ -172,7 +162,7 @@ export default function CoursesHeaderActions() {
               </div>
 
               {/* Value */}
-              <div className="space-y-2 sm:col-span-4">
+              {/* <div className="space-y-2 sm:col-span-4">
                 <Label htmlFor="courseValue">{t("course-value")}</Label>
                 <Input
                   id="courseValue"
@@ -214,10 +204,10 @@ export default function CoursesHeaderActions() {
                     "focus-visible:border-secondary focus-visible:ring-1 focus-visible:ring-secondary focus-visible:ring-offset-0"
                   )}
                 />
-              </div>
+              </div> */}
 
               {/* Price */}
-              <div className="space-y-2 sm:col-span-4">
+              {/* <div className="space-y-2 sm:col-span-4">
                 <Label htmlFor="coursePrice">{t("price")}</Label>
                 <Input
                   id="coursePrice"
@@ -253,10 +243,10 @@ export default function CoursesHeaderActions() {
                     "focus-visible:border-secondary focus-visible:ring-1 focus-visible:ring-secondary focus-visible:ring-offset-0"
                   )}
                 />
-              </div>
+              </div> */}
 
               {/* Category */}
-              <div className="space-y-2 sm:col-span-8">
+              <div className="space-y-2 sm:col-span-6">
                 <Label htmlFor="courseCategory">{t("category")}</Label>
 
                 <Select value={categoryId} onValueChange={setCategoryId}>

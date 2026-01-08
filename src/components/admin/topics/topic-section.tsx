@@ -130,7 +130,12 @@ export default function TopicSection({
     setTaskErrors(errors)
     if (Object.keys(errors).length > 0) return
 
-    tasksFA.append({ name, level, value: Number(valueStr) })
+    tasksFA.append({
+      name,
+      level,
+      value: Number(valueStr),
+      type: "text_lesson"
+    })
 
     setTaskDraft((p) => ({ ...p, name: "", value: "" }))
     setTaskErrors({})

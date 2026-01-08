@@ -55,7 +55,7 @@ export default function Page() {
   })
 
   const courses: CourseRow[] = query.data?.data?.courses ?? []
-  const total = query.data?.data?.summary?.total_courses ?? 0
+  const total = query.data?.data?.pagination?.total ?? 0
   const loading = query.isLoading || query.isFetching
 
   const tableLoading =

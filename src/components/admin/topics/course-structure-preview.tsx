@@ -8,13 +8,14 @@ import {
   CollapsibleTrigger
 } from "@/components/ui/collapsible"
 import { BookOpen, ChevronDown, FileText, Folder, Info } from "lucide-react"
-import { useTranslations } from "next-intl"
+import { useLocale, useTranslations } from "next-intl"
 import { Card, CardContent } from "@/components/ui/Card"
 import {
   CourseMapFormTask,
   CourseMapFormTopic,
   TopicLevel
 } from "@/types/admin/courses/coursesTypes"
+import TaskDetailsModal from "./task-details-modal"
 
 function Pill({
   children,
@@ -67,23 +68,54 @@ export function CourseStructurePreview({
   courseName,
   topics,
   defaultOpen = true,
-  className
+  className,
+  courseId
 }: {
+  courseId?: number
   courseName: string
   topics: CourseMapFormTopic[]
   defaultOpen?: boolean
   className?: string
 }) {
   const tAddTopic = useTranslations("adminInstructorShell.add-topic")
-
+  const [taskDetailsOpen, setTaskDetailsOpen] = React.useState(false)
+  const locale = useLocale()
+  const [selected, setSelected] = React.useState<{
+    topicTitle: string
+    task: CourseMapFormTask
+    taskIndex: number
+    topicIndex: number
+  } | null>(null)
   const computedCourseValue = React.useMemo(() => {
     return (topics ?? []).reduce((acc, topic) => {
       return acc + sumTaskValues(topic.tasks)
     }, 0)
   }, [topics])
+  const onTaskClick = React.useCallback(
+    (args: {
+      topicTitle: string
+      task: CourseMapFormTask
+      taskIndex: number
+      topicIndex: number
+    }) => {
+      setSelected(args)
+      setTaskDetailsOpen(true)
+    },
+    []
+  )
+  console.log({ selected })
 
   return (
     <Card className={cn("rounded-2xl bg-white shadow-none", className)}>
+      <TaskDetailsModal
+        open={taskDetailsOpen}
+        onOpenChange={setTaskDetailsOpen}
+        dir={locale === "ar" ? "rtl" : "ltr"}
+        topicTitle={selected?.topicTitle ?? ""}
+        courseId={courseId}
+        taskId={selected?.task?.id}
+        initialTaskTitle={selected?.task?.name ?? ""}
+      />
       <CardContent className="p-4">
         <div className="mb-3 text-base font-semibold text-[#0B3C91]">
           {tAddTopic("course-structure")}
@@ -110,11 +142,13 @@ export function CourseStructurePreview({
 
         <div className="space-y-3">
           {topics.length ? (
-            topics.map((topic, idx) => (
+            topics.map((topic, topicIndex) => (
               <TopicNode
-                key={`${topic.name}-${idx}`}
+                key={`${topic.name}-${topicIndex}`}
                 topic={topic}
+                topicIndex={topicIndex}
                 defaultOpen={defaultOpen}
+                onTaskClick={onTaskClick}
               />
             ))
           ) : (
@@ -142,10 +176,19 @@ export function CourseStructurePreview({
 
 function TopicNode({
   topic,
-  defaultOpen
+  topicIndex,
+  defaultOpen,
+  onTaskClick
 }: {
   topic: CourseMapFormTopic
+  topicIndex: number
   defaultOpen: boolean
+  onTaskClick: (args: {
+    topicTitle: string
+    task: CourseMapFormTask
+    taskIndex: number
+    topicIndex: number
+  }) => void
 }) {
   const tAddTopic = useTranslations("adminInstructorShell.add-topic")
 
@@ -195,10 +238,24 @@ function TopicNode({
 
         <CollapsibleContent className="mt-3">
           <div className="relative ms-3 space-y-2 ps-4">
-            {topic.tasks?.map((task: CourseMapFormTask, i: number) => (
-              <div
-                key={`${task.name}-${i}`}
-                className="relative rounded-xl bg-white px-3 py-2 transition-colors hover:bg-base-gray"
+            {topic.tasks?.map((task: CourseMapFormTask, taskIndex: number) => (
+              <button
+                key={`${task.name}-${taskIndex}`}
+                type="button"
+                onClick={() =>
+                  onTaskClick({
+                    topicTitle: topic.name,
+                    task,
+                    taskIndex,
+                    topicIndex
+                  })
+                }
+                className={cn(
+                  "relative w-full text-left cursor-pointer",
+                  "rounded-xl bg-white px-3 py-2",
+                  "transition-colors hover:bg-base-gray",
+                  "focus:outline-none focus-visible:ring-2 focus-visible:ring-secondary/30"
+                )}
               >
                 <span
                   className={cn(
@@ -233,7 +290,7 @@ function TopicNode({
                     </Pill>
                   </div>
                 </div>
-              </div>
+              </button>
             ))}
           </div>
         </CollapsibleContent>

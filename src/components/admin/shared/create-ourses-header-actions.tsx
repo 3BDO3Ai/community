@@ -5,14 +5,14 @@ import { useTranslations } from "next-intl"
 
 import { Button } from "@/components/ui/button"
 
-import { Plus, ChevronDown, Save } from "lucide-react"
+import { ChevronDown, Save } from "lucide-react"
 import {
   DropdownMenu,
   DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenuItem
 } from "@/components/ui/dropdown-menu"
-import Spinner from "@/components/ui/Spinner"
+import { Spinner } from "@/components/ui/spinner"
 
 export default function CreateCoursesHeaderActions({
   onSave,
@@ -25,8 +25,6 @@ export default function CreateCoursesHeaderActions({
 
   const exportPdf = () => console.log("Export PDF")
   const exportCsv = () => console.log("Export CSV")
-
-  const onSubmit = (e: React.FormEvent) => {}
 
   return (
     <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">

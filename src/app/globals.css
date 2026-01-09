@@ -216,3 +216,7 @@
 #nprogress .spinner {
   display: none;
 }
+
+.task-details-modal > button[data-slot="dialog-close"] {
+  display: none !important;
+}

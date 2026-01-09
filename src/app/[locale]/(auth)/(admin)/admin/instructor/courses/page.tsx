@@ -18,7 +18,7 @@ import {
 } from "lucide-react"
 import CoursesHeaderActions from "@/components/admin/shared/courses-header-actions"
 import { AdminPageHeader } from "@/components/admin/shared/admin-page-header"
-import Spinner from "@/components/ui/Spinner"
+import Spinner from "@/components/ui/Spinner-1"
 import { useLocale } from "next-intl"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"

@@ -8,10 +8,10 @@ export const TOPIC_LEVELS = ["beginner", "intermediate", "advanced"] as const
 export type TopicLevel = (typeof TOPIC_LEVELS)[number]
 
 // If you want strict known types + allow future/custom types safely:
-export const TASK_TYPES = ["slide_lesson", "text_lesson"] as const
+export const TASK_TYPES = ["slide_lesson", "slide_lesson"] as const
 export type TaskType = (typeof TASK_TYPES)[number] | (string & {})
 
-export const TOPIC_TYPES = ["text_lesson"] as const
+export const TOPIC_TYPES = ["slide_lesson"] as const
 export type TopicType = (typeof TOPIC_TYPES)[number] | (string & {})
 
 export type CourseStatus = "draft" | "published" | "archived" | (string & {})
@@ -90,6 +90,7 @@ export type CourseMapFormTask = {
   value: number
   type: TaskType
   has_content?: boolean
+  id: number
 }
 
 export type CourseMapFormTopic = {

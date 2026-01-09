@@ -1,0 +1,638 @@
+"use client"
+
+import * as React from "react"
+import { X, Plus, Pin, Clock, ChevronDown, BookOpen } from "lucide-react"
+
+import { cn } from "@/lib/utils"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Card, CardContent } from "@/components/ui/Card"
+import { Separator } from "@/components/ui/separator"
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle
+} from "@/components/ui/dialog"
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger
+} from "@/components/ui/collapsible"
+import Spinner from "@/components/ui/Spinner-1"
+import useTaskContent from "@/hooks/instructor/useTaskContent"
+import { useLocale } from "next-intl"
+
+type Slide = {
+  id?: number
+  title?: string
+  slide_type: string
+  order?: number
+}
+
+type MilestoneKey =
+  | "foundation"
+  | "input_collection"
+  | "task_processing"
+  | "ai_tools"
+  | "practice"
+
+type ApiSlide = {
+  id?: number
+  title?: string
+  slide_type: string
+  image_1?: string | null
+  image_2?: string | null
+  image_3?: string | null
+  video_url?: string | null
+  question_title?: string | null
+  choices?: Array<{ text: string; image?: string | null }> | null
+  correct_choice?: number | null
+  explanation?: string | null
+  order?: number
+}
+
+type UiMilestone = {
+  key: MilestoneKey
+  label: string
+  title: string
+  apiId?: number
+  milestoneTitle: string
+  description: string
+  milestoneType?: string
+  studyTimeMin: number
+
+  slides: ApiSlide[]
+  open: boolean
+}
+
+type Milestone = {
+  key: MilestoneKey
+  title: string
+  seconds?: number
+  open?: boolean
+}
+
+const MILESTONE_DEFS: Array<{
+  key: MilestoneKey
+  title: string
+  emptyText: string
+  leftButtonLabel: string
+  leftButtonMax: number
+  videoMax: number
+  questionMax: number
+}> = [
+  {
+    key: "foundation",
+    title: "Foundation",
+    emptyText: "No slides yet. Add your first slide below.",
+    leftButtonLabel: "Add Text Slide",
+    leftButtonMax: 10,
+    videoMax: 1,
+    questionMax: 5
+  },
+  {
+    key: "input_collection",
+    title: "Input Collection",
+    emptyText:
+      "Start with input slides (text slides). Add them first, then video, then questions.",
+    leftButtonLabel: "Add Input Slide",
+    leftButtonMax: 10,
+    videoMax: 1,
+    questionMax: 5
+  },
+  {
+    key: "task_processing",
+    title: "Task Processing",
+    emptyText: "No slides yet. Add your first slide below.",
+    leftButtonLabel: "Add Text Slide",
+    leftButtonMax: 10,
+    videoMax: 1,
+    questionMax: 5
+  },
+  {
+    key: "ai_tools",
+    title: "AI Tools",
+    emptyText: "No slides yet. Add your first slide below.",
+    leftButtonLabel: "Add Text Slide",
+    leftButtonMax: 10,
+    videoMax: 1,
+    questionMax: 5
+  },
+  {
+    key: "practice",
+    title: "Practice",
+    emptyText: "No slides yet. Add your first slide below.",
+    leftButtonLabel: "Add Text Slide",
+    leftButtonMax: 10,
+    videoMax: 1,
+    questionMax: 5
+  }
+]
+
+const DEFAULT_GOALS: string[] = []
+const DEFAULT_MILESTONES: Milestone[] = [
+  { key: "foundation", title: "Foundation", seconds: 0, open: false },
+  {
+    key: "input_collection",
+    title: "Input Collection",
+    seconds: 0,
+    open: false
+  },
+  { key: "task_processing", title: "Task Processing", seconds: 0, open: false },
+  { key: "ai_tools", title: "AI Tools", seconds: 0, open: false },
+  { key: "practice", title: "Practice", seconds: 0, open: false }
+]
+
+type Props = {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  dir?: "ltr" | "rtl"
+  topicTitle: string
+  courseId?: number
+  taskId?: number
+  initialTaskTitle?: string
+  initialGoals?: string[]
+  initialMilestones?: Milestone[]
+  onChange?: (data: {
+    title: string
+    goals: string[]
+    milestones: Milestone[]
+  }) => void
+}
+
+function formatDuration(totalSeconds: number) {
+  const s = Number(totalSeconds)
+  if (!Number.isFinite(s) || s < 0) return "0 min 0 sec"
+  const mins = Math.floor(s / 60)
+  const secs = Math.floor(s % 60)
+  return `${mins} min ${secs} sec`
+}
+
+function countSlides(slides: Slide[]) {
+  const text = slides.filter(
+    (s) => s.slide_type?.startsWith("image") || s.slide_type === "text"
+  ).length
+  const video = slides.filter((s) => s.slide_type?.startsWith("video")).length
+  const question = slides.filter((s) => s.slide_type === "question").length
+  return { text, video, question }
+}
+
+function buildMilestonesFromApi(
+  apiMilestones: any[] | undefined,
+  prev?: UiMilestone[]
+): UiMilestone[] {
+  const list = Array.isArray(apiMilestones) ? apiMilestones : []
+
+  const byOrder = new Map<number, any>()
+  list.forEach((m, idx) => {
+    const o = Number(m?.order)
+    const orderKey = Number.isFinite(o) && o > 0 ? o : idx + 1
+    byOrder.set(orderKey, m)
+  })
+
+  return MILESTONE_DEFS.map((def, idx) => {
+    const api = byOrder.get(idx + 1)
+    const prevItem = prev?.find((p) => p.key === def.key)
+
+    return {
+      key: def.key,
+      label: def.title,
+      title: def.title,
+
+      apiId: api?.id,
+      milestoneTitle: String(api?.title ?? prevItem?.milestoneTitle ?? ""),
+      description: String(api?.description ?? prevItem?.description ?? ""),
+      milestoneType: api?.milestone_type ?? prevItem?.milestoneType,
+      studyTimeMin: Number(api?.study_time ?? prevItem?.studyTimeMin ?? 0),
+
+      slides: Array.isArray(api?.slides)
+        ? api.slides
+        : (prevItem?.slides ?? []),
+      open: prevItem?.open ?? false
+    }
+  })
+}
+
+export default function TaskDetailsModal({
+  open,
+  onOpenChange,
+  courseId,
+  taskId,
+  initialTaskTitle,
+  initialGoals,
+  initialMilestones,
+  topicTitle,
+  onChange
+}: Props) {
+  const locale = useLocale()
+  const dir = locale === "ar" ? "rtl" : "ltr"
+
+  const query = useTaskContent(courseId, taskId, open)
+  const loading = query.isLoading || query.isFetching
+  const error = query.isError
+
+  const [title, setTitle] = React.useState(initialTaskTitle ?? "")
+  const [goals, setGoals] = React.useState<string[]>(
+    (initialGoals?.length ? initialGoals : DEFAULT_GOALS).slice()
+  )
+
+  const [milestones, setMilestones] = React.useState<UiMilestone[]>(
+    buildMilestonesFromApi(undefined)
+  )
+
+  React.useEffect(() => {
+    if (!open) return
+    setMilestones((prev) => buildMilestonesFromApi(undefined, prev))
+  }, [open, taskId])
+
+  const appliedRef = React.useRef("")
+  React.useEffect(() => {
+    if (!open || !courseId || !taskId || !query.data) return
+
+    const key = `${courseId}:${taskId}:${query.dataUpdatedAt}`
+    if (appliedRef.current === key) return
+    appliedRef.current = key
+
+    const apiTask = (query.data as any)?.data?.task
+    setTitle(String(apiTask?.name ?? initialTaskTitle ?? ""))
+
+    setMilestones((prev) => buildMilestonesFromApi(apiTask?.milestones, prev))
+  }, [
+    open,
+    courseId,
+    taskId,
+    query.dataUpdatedAt,
+    query.data,
+    initialTaskTitle
+  ])
+
+  const onChangeRef = React.useRef(onChange)
+  React.useEffect(() => {
+    onChangeRef.current = onChange
+  }, [onChange])
+
+  React.useEffect(() => {
+    onChangeRef.current?.({ title, goals, milestones })
+  }, [title, goals, milestones])
+
+  const addGoal = () => setGoals((p) => [...p, ""])
+  const removeGoal = (index: number) =>
+    setGoals((p) => p.filter((_, i) => i !== index))
+  const updateGoal = (index: number, value: string) =>
+    setGoals((p) => p.map((g, i) => (i === index ? value : g)))
+
+  const toggleMilestone = (key: MilestoneKey) => {
+    setMilestones((prev) =>
+      prev.map((m) => (m.key === key ? { ...m, open: !m.open } : m))
+    )
+  }
+
+  const milestoneSubtitle = milestones.map((m) => m.title)
+  const hasIds = !!courseId && !!taskId
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent
+        dir={dir}
+        className={cn(
+          "task-details-modal",
+          "flex flex-col gap-0 p-0 overflow-hidden bg-white",
+          "h-[90vh]",
+          "w-[95vw] !max-w-[95vw] sm:!max-w-[95vw]"
+        )}
+      >
+        {/* Header */}
+        <DialogHeader className="px-6 pt-5 pb-3 border-b border-b-base-gray shadow-xs">
+          <div className="flex items-center justify-between gap-3">
+            <DialogTitle className="flex items-center gap-2 text-lg font-semibold">
+              <BookOpen className="h-5 w-5" />
+              <span>
+                Topic: <span className="font-semibold">{topicTitle}</span>
+              </span>
+            </DialogTitle>
+
+            <Button
+              type="button"
+              variant="ghost"
+              className="h-9 w-10 rounded-md bg-base-gray"
+              onClick={() => onOpenChange(false)}
+            >
+              <X className="h-4 w-4" />
+            </Button>
+          </div>
+        </DialogHeader>
+
+        {/* Body */}
+        <div className="flex-1 overflow-y-auto px-5 py-5 bg-base-gray">
+          {hasIds && loading ? (
+            <div className="flex items-center justify-center py-10">
+              <Spinner />
+            </div>
+          ) : hasIds && error ? (
+            <div className="rounded-xl border border-destructive/30 bg-white p-4 text-sm">
+              Failed to load task content.
+            </div>
+          ) : !hasIds ? (
+            <div className="rounded-xl border bg-white p-4 text-sm text-muted-foreground">
+              This task has no id yet, so content can’t be fetched. (Create
+              mode)
+            </div>
+          ) : null}
+
+          <div className="mt-5 space-y-6">
+            {/* Task Information */}
+            <Card className="shadow-sm bg-white">
+              <CardContent className="p-5 space-y-4">
+                <div className="flex items-center gap-2 text-primary font-semibold">
+                  <span className="text-sm">📝</span>
+                  <span>Task Information</span>
+                </div>
+
+                <Separator className="bg-primary h-[2px]" />
+
+                <div className="space-y-2">
+                  <div className="text-sm font-medium">Task Title:</div>
+                  <Input
+                    value={title}
+                    onChange={(e) => setTitle(e.target.value)}
+                    placeholder="Task title"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <div className="text-sm font-medium">Goals:</div>
+
+                  <div className="space-y-3">
+                    {goals.map((g, idx) => (
+                      <div
+                        key={idx}
+                        className="flex items-center gap-3 rounded-lg p-3 bg-muted/10"
+                      >
+                        <div className="w-8 text-primary font-semibold text-sm text-center">
+                          {idx + 1}.
+                        </div>
+
+                        <Input
+                          value={g}
+                          onChange={(e) => updateGoal(idx, e.target.value)}
+                          placeholder={`goal ${idx + 1}`}
+                          className="bg-white"
+                        />
+
+                        <Button
+                          type="button"
+                          variant="outline"
+                          className="h-9 w-9 px-0"
+                          onClick={() => removeGoal(idx)}
+                          aria-label="Remove goal"
+                        >
+                          <X className="h-4 w-4 text-destructive" />
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={addGoal}
+                    className={cn(
+                      "w-full h-12 border-dashed border-2",
+                      "text-primary hover:text-primary"
+                    )}
+                  >
+                    <Plus className="h-4 w-4 mr-2" />
+                    Add Goal
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Milestones */}
+            <Card className="shadow-sm bg-white">
+              <CardContent className="p-5 space-y-4">
+                <div className="flex items-center gap-2">
+                  <Pin className="h-4 w-4 text-orange-500" />
+                  <div className="font-semibold text-orange-500">
+                    Milestones{" "}
+                    <span className="font-medium">(Default: 5 required)</span>
+                  </div>
+                </div>
+
+                <div className="text-sm text-muted-foreground">
+                  {milestoneSubtitle}
+                </div>
+
+                <Separator className="bg-orange-500 h-[2px]" />
+
+                <div className="space-y-3">
+                  {milestones.map((m, idx) => {
+                    const def = MILESTONE_DEFS[idx]
+
+                    return (
+                      <MilestonePanel
+                        key={m.key}
+                        milestone={m}
+                        def={def}
+                        onToggle={() =>
+                          setMilestones((prev) =>
+                            prev.map((x) =>
+                              x.key === m.key ? { ...x, open: !x.open } : x
+                            )
+                          )
+                        }
+                        onUpdate={(patch) =>
+                          setMilestones((prev) =>
+                            prev.map((x) =>
+                              x.key === m.key ? { ...x, ...patch } : x
+                            )
+                          )
+                        }
+                        onAddSlide={(kind) => {
+                          setMilestones((prev) =>
+                            prev.map((x) => {
+                              if (x.key !== m.key) return x
+                              const nextOrder = (x.slides?.length ?? 0) + 1
+                              const newSlide =
+                                kind === "video"
+                                  ? {
+                                      slide_type: "video_1",
+                                      title: "New Video Slide",
+                                      order: nextOrder
+                                    }
+                                  : kind === "question"
+                                    ? {
+                                        slide_type: "question",
+                                        title: "New Question Slide",
+                                        order: nextOrder
+                                      }
+                                    : {
+                                        slide_type: "image_1",
+                                        title: "New Text Slide",
+                                        order: nextOrder
+                                      }
+
+                              return {
+                                ...x,
+                                slides: [...(x.slides ?? []), newSlide]
+                              }
+                            })
+                          )
+                        }}
+                      />
+                    )
+                  })}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+
+        {/* Footer */}
+        <div className="border-t bg-white px-6 py-4 flex justify-end">
+          <Button
+            type="button"
+            className="bg-orange-500 hover:bg-orange-600 text-white px-8"
+            onClick={() => onOpenChange(false)}
+          >
+            Close
+          </Button>
+        </div>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+function MilestonePanel({
+  milestone,
+  def,
+  onToggle,
+  onAddSlide,
+  onUpdate
+}: {
+  milestone: UiMilestone
+  def: (typeof MILESTONE_DEFS)[number]
+  onToggle: () => void
+  onAddSlide: (kind: "text" | "video" | "question") => void
+  onUpdate: (patch: Partial<UiMilestone>) => void
+}) {
+  const counts = countSlides(milestone.slides)
+  const seconds = milestone.studyTimeMin * 60
+
+  return (
+    <div className="rounded-2xl border border-base-gray bg-white overflow-hidden">
+      {/* Header (exact like image 2) */}
+      <button
+        type="button"
+        onClick={onToggle}
+        className="w-full flex items-center justify-between gap-3 px-6 py-5 text-left bg-white"
+      >
+        <div className="flex items-center gap-6 min-w-0">
+          <div className="text-2xl font-semibold truncate">
+            {milestone.label}
+          </div>
+
+          <div className="flex items-center gap-2 rounded-md border border-base-gray bg-white px-3 py-2 text-sm text-muted-foreground">
+            <Clock className="h-4 w-4" />
+            <span className="text-foreground">{formatDuration(seconds)}</span>
+            <span className="italic text-xs">(auto-calc)</span>
+          </div>
+        </div>
+
+        <ChevronDown
+          className={cn(
+            "h-5 w-5 text-muted-foreground transition-transform",
+            milestone.open ? "rotate-180" : "rotate-0"
+          )}
+        />
+      </button>
+
+      {milestone.open ? (
+        <div className="border-t border-base-gray bg-white">
+          <div className="px-6 py-6">
+            {/* Editable milestone info (API fields) */}
+            <div className="grid gap-4 sm:grid-cols-12 mb-6">
+              <div className="sm:col-span-8 space-y-2">
+                <div className="text-sm font-medium">Milestone Title</div>
+                <Input
+                  value={milestone.milestoneTitle}
+                  onChange={(e) => onUpdate({ milestoneTitle: e.target.value })}
+                  placeholder="Milestone title"
+                />
+              </div>
+
+              <div className="sm:col-span-4 space-y-2">
+                <div className="text-sm font-medium">Study time (min)</div>
+                <Input
+                  type="number"
+                  min={0}
+                  value={String(milestone.studyTimeMin ?? 0)}
+                  onChange={(e) =>
+                    onUpdate({
+                      studyTimeMin: Math.max(0, Number(e.target.value) || 0)
+                    })
+                  }
+                />
+              </div>
+
+              <div className="sm:col-span-12 space-y-2">
+                <div className="text-sm font-medium">Description</div>
+                <textarea
+                  className={cn(
+                    "w-full rounded-md border border-base-gray bg-white px-3 py-2 text-sm",
+                    "focus-visible:border-secondary focus-visible:ring-2 focus-visible:ring-secondary/30 outline-none"
+                  )}
+                  rows={3}
+                  value={milestone.description}
+                  onChange={(e) => onUpdate({ description: e.target.value })}
+                  placeholder="Milestone description"
+                />
+              </div>
+            </div>
+
+            {/* Slides area (keep same empty-state design) */}
+            <div className="h-[220px] rounded-xl bg-white flex flex-col items-center justify-center gap-3 text-center">
+              <div className="text-4xl opacity-40">📄</div>
+
+              <div className="text-lg text-muted-foreground">
+                {milestone.slides.length
+                  ? "Slides added. Add more below."
+                  : def.emptyText}
+              </div>
+            </div>
+
+            {/* Buttons row (exact look) */}
+            <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <Button
+                type="button"
+                onClick={() => onAddSlide("text")}
+                className="h-14 justify-center text-base font-semibold bg-blue-600 hover:bg-blue-700 text-white"
+              >
+                📄 {def.leftButtonLabel} ({counts.text}/{def.leftButtonMax})
+              </Button>
+
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => onAddSlide("video")}
+                className="h-14 justify-center text-base font-semibold border-base-gray"
+              >
+                🎥 Add Video Slide ({counts.video}/{def.videoMax}){" "}
+                <span className="ms-2 font-semibold">Required</span>
+              </Button>
+
+              <Button
+                type="button"
+                onClick={() => onAddSlide("question")}
+                className="h-14 justify-center text-base font-semibold bg-orange-500 hover:bg-orange-600 text-white"
+              >
+                ❓ Add Question Slide ({counts.question}/{def.questionMax})
+              </Button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+    </div>
+  )
+}

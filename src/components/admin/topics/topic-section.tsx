@@ -134,10 +134,11 @@ export default function TopicSection({
     if (Object.keys(errors).length > 0) return
 
     tasksFA.append({
+      id: Date.now(),
       name,
       level,
       value: Number(valueStr),
-      type: "text_lesson"
+      type: "slide_lesson"
     })
 
     setTaskDraft((p) => ({ ...p, name: "", value: "" }))

@@ -50,7 +50,7 @@ export default function Page() {
 
       return {
         ...topic,
-        type: "text_lesson",
+        type: "slide_lesson",
         value: computedTopicValue
       }
     })

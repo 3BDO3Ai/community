@@ -4,7 +4,7 @@ import * as React from "react"
 import { useParams } from "next/navigation"
 import { useCourseMap } from "@/hooks/instructor/useCourseMap"
 import { AdminPageHeader } from "@/components/admin/shared/admin-page-header"
-import Spinner from "@/components/ui/Spinner"
+import Spinner from "@/components/ui/Spinner-1"
 import { CourseStructurePreview } from "@/components/admin/topics/course-structure-preview"
 import { useLocale, useTranslations } from "next-intl"
 import {
@@ -26,14 +26,18 @@ export default function Page() {
     data?.course?.topics?.map(
       (t): CourseMapFormTopic => ({
         ...t,
-        tasks: t.tasks.map(
-          (task): CourseMapTask => ({
+        tasks: t.tasks
+          .filter(
+            (task): task is CourseMapTask & { id: number } =>
+              typeof task.id === "number"
+          )
+          .map((task): CourseMapTask & { id: number } => ({
             ...task,
+            id: task.id as number,
             level: (task.level === null || task.level === undefined
               ? "beginner"
               : task.level) as TopicLevel
-          })
-        )
+          }))
       })
     ) ?? []
 
@@ -50,6 +54,7 @@ export default function Page() {
         </div>
       ) : (
         <CourseStructurePreview
+          courseId={+courseId}
           courseName={data?.course.name || tAddTopic("untitled-course")}
           topics={topics}
         />

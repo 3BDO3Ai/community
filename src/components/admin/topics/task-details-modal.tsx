@@ -25,6 +25,9 @@ import TextSlideEditorModal, {
 } from "./text-slide-editor-modal"
 import VideoSlideEditorModal from "./video-slide-editor-modal"
 import QuestionSlideEditorModal from "./question-slide-editor-modal"
+import { useMutation } from "@tanstack/react-query"
+import { saveTaskContent } from "@/services/instructor/task-content.api"
+import { toast } from "sonner"
 
 type Slide = {
   id?: number
@@ -35,9 +38,9 @@ type Slide = {
 
 type MilestoneKey =
   | "foundation"
+  | "the_task"
   | "input_collection"
   | "task_processing"
-  | "ai_tools"
   | "practice"
 
 type UiMilestone = {
@@ -99,8 +102,8 @@ const MILESTONE_DEFS: Array<{
     questionMax: 5
   },
   {
-    key: "ai_tools",
-    title: "AI Tools",
+    key: "the_task",
+    title: "The Task",
     emptyText: "No slides yet. Add your first slide below.",
     leftButtonLabel: "Add Text Slide",
     leftButtonMax: 10,
@@ -194,6 +197,68 @@ function secondsFromDescription(desc?: string) {
   const chars = (desc ?? "").trim().length
   const minutes = chars === 0 ? 0 : Math.max(1, Math.ceil(chars / 14))
   return minutes * 60
+}
+
+function toSlidePayload(slide: ApiSlide) {
+  const t = slide.slide_type
+
+  if (t === "image_1" || t === "image_2" || t === "image_3") {
+    const captions = (slide as any).captions ?? []
+    const payload: any = {
+      title: slide.title ?? "",
+      slide_type: t,
+      image_1: slide.image_1 ?? null,
+      image_1_description: captions?.[0] ?? ""
+    }
+
+    if (t === "image_2" || t === "image_3") {
+      payload.image_2 = slide.image_2 ?? null
+      payload.image_2_description = captions?.[1] ?? ""
+    }
+
+    if (t === "image_3") {
+      payload.image_3 = slide.image_3 ?? null
+      payload.image_3_description = captions?.[2] ?? ""
+    }
+
+    return payload
+  }
+
+  if (t?.startsWith("video")) {
+    return {
+      title: slide.title ?? "",
+      slide_type: t,
+      video_url: slide.video_url ?? ""
+    }
+  }
+
+  if (t === "question") {
+    return {
+      title: slide.title ?? "",
+      slide_type: "question",
+      question_title: slide.question_title ?? "",
+      choices: (slide.choices ?? []).map((c: any) => ({
+        text: c?.text ?? "",
+        image: c?.image ?? null
+      })),
+      correct_choice: Number(slide.correct_choice ?? 0),
+      explanation: slide.explanation ?? ""
+    }
+  }
+
+  return { title: slide.title ?? "", slide_type: t }
+}
+
+function buildSavePayload(milestones: UiMilestone[]) {
+  return {
+    milestones: milestones.map((m) => ({
+      title: (m.milestoneTitle?.trim() || m.label).trim(),
+      description: m.description ?? "",
+      study_time: secondsFromDescription(m.description ?? ""),
+      milestone_type: m.milestoneType ?? "standard",
+      slides: (m.slides ?? []).map(toSlidePayload)
+    }))
+  }
 }
 
 export default function TaskDetailsModal({
@@ -452,6 +517,19 @@ export default function TaskDetailsModal({
   const milestoneSubtitle = milestones.map((m) => m.title)
   const hasIds = !!courseId && !!taskId
 
+  const saveMutation = useMutation({
+    mutationFn: (payload: any) => saveTaskContent(courseId!, taskId!, payload),
+    onSuccess: (res) => toast.success(res?.message ?? "Task saved"),
+    onError: (e: any) =>
+      toast.error(e?.response?.data?.message ?? e?.message ?? "Save failed")
+  })
+
+  const onSaveTask = () => {
+    if (!courseId || !taskId) return
+    const payload = buildSavePayload(milestones)
+    saveMutation.mutate(payload)
+  }
+
   return (
     <>
       <TextSlideTypeModal
@@ -706,13 +784,23 @@ export default function TaskDetailsModal({
           </div>
 
           {/* Footer */}
-          <div className="border-t bg-white px-6 py-4 flex justify-end">
+          <div className="border-t bg-white px-6 py-4 flex justify-end gap-3">
             <Button
               type="button"
-              className="bg-orange-500 hover:bg-orange-600 text-white px-8"
+              variant="outline"
               onClick={() => onOpenChange(false)}
             >
               Close
+            </Button>
+
+            <Button
+              type="button"
+              className="bg-orange-500 hover:bg-orange-600 text-white px-8"
+              onClick={onSaveTask}
+              disabled={saveMutation.isPending}
+            >
+              {saveMutation.isPending ? <Spinner /> : null}
+              Save
             </Button>
           </div>
         </DialogContent>

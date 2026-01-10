@@ -189,6 +189,12 @@ function buildMilestonesFromApi(
   })
 }
 
+function secondsFromDescription(desc?: string) {
+  const chars = (desc ?? "").trim().length
+  const minutes = chars === 0 ? 0 : Math.max(1, Math.ceil(chars / 14))
+  return minutes * 60
+}
+
 export default function TaskDetailsModal({
   open,
   onOpenChange,
@@ -696,8 +702,10 @@ function MilestonePanel({
   ) => void
 }) {
   const counts = countSlides(milestone.slides)
-  const seconds = milestone.studyTimeMin * 60
+  const seconds = secondsFromDescription(milestone.description)
   const videoDisabled = counts.video >= def.videoMax
+  const textDisabled = counts.text >= def.leftButtonMax
+
   function slideLabel(slideType: string) {
     switch (slideType) {
       case "image_1":
@@ -833,8 +841,14 @@ function MilestonePanel({
             <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-3">
               <Button
                 type="button"
+                disabled={textDisabled}
                 onClick={() => onRequestAddTextSlide(milestone.key)}
-                className="h-14 justify-center text-base font-semibold bg-blue-600 hover:bg-blue-700 text-white"
+                className={cn(
+                  "h-14 justify-center text-base font-semibold text-white",
+                  textDisabled
+                    ? "bg-blue-600/40 cursor-not-allowed hover:bg-blue-600/40"
+                    : "bg-blue-600 hover:bg-blue-700"
+                )}
               >
                 📄 {def.leftButtonLabel} ({counts.text}/{def.leftButtonMax})
               </Button>
@@ -842,6 +856,7 @@ function MilestonePanel({
               <Button
                 type="button"
                 variant="outline"
+                disabled={videoDisabled}
                 onClick={() => onRequestAddVideoSlide(milestone.key)}
                 className={cn(
                   "h-14 justify-center text-base font-semibold border-base-gray",

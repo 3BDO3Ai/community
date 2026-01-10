@@ -14,14 +14,12 @@ import {
   DialogHeader,
   DialogTitle
 } from "@/components/ui/dialog"
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger
-} from "@/components/ui/collapsible"
+
 import Spinner from "@/components/ui/Spinner-1"
 import useTaskContent from "@/hooks/instructor/useTaskContent"
 import { useLocale } from "next-intl"
+import TextSlideTypeModal, { TextSlideTemplate } from "./text-slide-type-modal"
+import TextSlideEditorModal, { ApiSlide } from "./text-slide-editor-modal"
 
 type Slide = {
   id?: number
@@ -36,21 +34,6 @@ type MilestoneKey =
   | "task_processing"
   | "ai_tools"
   | "practice"
-
-type ApiSlide = {
-  id?: number
-  title?: string
-  slide_type: string
-  image_1?: string | null
-  image_2?: string | null
-  image_3?: string | null
-  video_url?: string | null
-  question_title?: string | null
-  choices?: Array<{ text: string; image?: string | null }> | null
-  correct_choice?: number | null
-  explanation?: string | null
-  order?: number
-}
 
 type UiMilestone = {
   key: MilestoneKey
@@ -131,18 +114,6 @@ const MILESTONE_DEFS: Array<{
 ]
 
 const DEFAULT_GOALS: string[] = []
-const DEFAULT_MILESTONES: Milestone[] = [
-  { key: "foundation", title: "Foundation", seconds: 0, open: false },
-  {
-    key: "input_collection",
-    title: "Input Collection",
-    seconds: 0,
-    open: false
-  },
-  { key: "task_processing", title: "Task Processing", seconds: 0, open: false },
-  { key: "ai_tools", title: "AI Tools", seconds: 0, open: false },
-  { key: "practice", title: "Practice", seconds: 0, open: false }
-]
 
 type Props = {
   open: boolean
@@ -240,6 +211,40 @@ export default function TaskDetailsModal({
   const [milestones, setMilestones] = React.useState<UiMilestone[]>(
     buildMilestonesFromApi(undefined)
   )
+  const [textTypeOpen, setTextTypeOpen] = React.useState(false)
+  const [textEditorOpen, setTextEditorOpen] = React.useState(false)
+
+  const [activeMilestoneKey, setActiveMilestoneKey] =
+    React.useState<MilestoneKey | null>(null)
+  const [selectedTemplate, setSelectedTemplate] =
+    React.useState<TextSlideTemplate | null>(null)
+
+  const openTextSlideFlow = (milestoneKey: MilestoneKey) => {
+    setActiveMilestoneKey(milestoneKey)
+    setSelectedTemplate(null)
+    setTextTypeOpen(true)
+  }
+
+  const onSelectTextTemplate = (t: TextSlideTemplate) => {
+    setSelectedTemplate(t)
+    setTextTypeOpen(false)
+    setTextEditorOpen(true)
+  }
+
+  const onSaveTextSlide = (slide: ApiSlide) => {
+    if (!activeMilestoneKey) return
+
+    setMilestones((prev) =>
+      prev.map((m) => {
+        if (m.key !== activeMilestoneKey) return m
+        const nextOrder = (m.slides?.length ?? 0) + 1
+        return {
+          ...m,
+          slides: [...(m.slides ?? []), { ...slide, order: nextOrder }]
+        }
+      })
+    )
+  }
 
   React.useEffect(() => {
     if (!open) return
@@ -282,225 +287,236 @@ export default function TaskDetailsModal({
   const updateGoal = (index: number, value: string) =>
     setGoals((p) => p.map((g, i) => (i === index ? value : g)))
 
-  const toggleMilestone = (key: MilestoneKey) => {
-    setMilestones((prev) =>
-      prev.map((m) => (m.key === key ? { ...m, open: !m.open } : m))
-    )
-  }
-
   const milestoneSubtitle = milestones.map((m) => m.title)
   const hasIds = !!courseId && !!taskId
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent
-        dir={dir}
-        className={cn(
-          "task-details-modal",
-          "flex flex-col gap-0 p-0 overflow-hidden bg-white",
-          "h-[90vh]",
-          "w-[95vw] !max-w-[95vw] sm:!max-w-[95vw]"
-        )}
-      >
-        {/* Header */}
-        <DialogHeader className="px-6 pt-5 pb-3 border-b border-b-base-gray shadow-xs">
-          <div className="flex items-center justify-between gap-3">
-            <DialogTitle className="flex items-center gap-2 text-lg font-semibold">
-              <BookOpen className="h-5 w-5" />
-              <span>
-                Topic: <span className="font-semibold">{topicTitle}</span>
-              </span>
-            </DialogTitle>
+    <>
+      <TextSlideTypeModal
+        open={textTypeOpen}
+        onOpenChange={setTextTypeOpen}
+        onSelect={onSelectTextTemplate}
+      />
 
-            <Button
-              type="button"
-              variant="ghost"
-              className="h-9 w-10 rounded-md bg-base-gray"
-              onClick={() => onOpenChange(false)}
-            >
-              <X className="h-4 w-4" />
-            </Button>
-          </div>
-        </DialogHeader>
+      <TextSlideEditorModal
+        open={textEditorOpen}
+        onOpenChange={setTextEditorOpen}
+        template={selectedTemplate}
+        onSave={onSaveTextSlide}
+      />
+      <Dialog open={open} onOpenChange={onOpenChange}>
+        <DialogContent
+          dir={dir}
+          className={cn(
+            "task-details-modal",
+            "flex flex-col gap-0 p-0 overflow-hidden bg-white",
+            "h-[90vh]",
+            "w-[95vw] !max-w-[95vw] sm:!max-w-[95vw]"
+          )}
+        >
+          {/* Header */}
+          <DialogHeader className="px-6 pt-5 pb-3 border-b border-b-base-gray shadow-xs">
+            <div className="flex items-center justify-between gap-3">
+              <DialogTitle className="flex items-center gap-2 text-lg font-semibold">
+                <BookOpen className="h-5 w-5" />
+                <span>
+                  Topic: <span className="font-semibold">{topicTitle}</span>
+                </span>
+              </DialogTitle>
 
-        {/* Body */}
-        <div className="flex-1 overflow-y-auto px-5 py-5 bg-base-gray">
-          {hasIds && loading ? (
-            <div className="flex items-center justify-center py-10">
-              <Spinner />
+              <Button
+                type="button"
+                variant="ghost"
+                className="h-9 w-10 rounded-md bg-base-gray"
+                onClick={() => onOpenChange(false)}
+              >
+                <X className="h-4 w-4" />
+              </Button>
             </div>
-          ) : hasIds && error ? (
-            <div className="rounded-xl border border-destructive/30 bg-white p-4 text-sm">
-              Failed to load task content.
-            </div>
-          ) : !hasIds ? (
-            <div className="rounded-xl border bg-white p-4 text-sm text-muted-foreground">
-              This task has no id yet, so content can’t be fetched. (Create
-              mode)
-            </div>
-          ) : null}
+          </DialogHeader>
 
-          <div className="mt-5 space-y-6">
-            {/* Task Information */}
-            <Card className="shadow-sm bg-white">
-              <CardContent className="p-5 space-y-4">
-                <div className="flex items-center gap-2 text-primary font-semibold">
-                  <span className="text-sm">📝</span>
-                  <span>Task Information</span>
-                </div>
+          {/* Body */}
+          <div className="flex-1 overflow-y-auto px-5 py-5 bg-base-gray">
+            {hasIds && loading ? (
+              <div className="flex items-center justify-center py-10">
+                <Spinner />
+              </div>
+            ) : hasIds && error ? (
+              <div className="rounded-xl border border-destructive/30 bg-white p-4 text-sm">
+                Failed to load task content.
+              </div>
+            ) : !hasIds ? (
+              <div className="rounded-xl border bg-white p-4 text-sm text-muted-foreground">
+                This task has no id yet, so content can’t be fetched. (Create
+                mode)
+              </div>
+            ) : null}
 
-                <Separator className="bg-primary h-[2px]" />
+            <div className="mt-5 space-y-6">
+              {/* Task Information */}
+              <Card className="shadow-sm bg-white">
+                <CardContent className="p-5 space-y-4">
+                  <div className="flex items-center gap-2 text-primary font-semibold">
+                    <span className="text-sm">📝</span>
+                    <span>Task Information</span>
+                  </div>
 
-                <div className="space-y-2">
-                  <div className="text-sm font-medium">Task Title:</div>
-                  <Input
-                    value={title}
-                    onChange={(e) => setTitle(e.target.value)}
-                    placeholder="Task title"
-                  />
-                </div>
+                  <Separator className="bg-primary h-[2px]" />
 
-                <div className="space-y-2">
-                  <div className="text-sm font-medium">Goals:</div>
+                  <div className="space-y-2">
+                    <div className="text-sm font-medium">Task Title:</div>
+                    <Input
+                      value={title}
+                      onChange={(e) => setTitle(e.target.value)}
+                      placeholder="Task title"
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <div className="text-sm font-medium">Goals:</div>
+
+                    <div className="space-y-3">
+                      {goals.map((g, idx) => (
+                        <div
+                          key={idx}
+                          className="flex items-center gap-3 rounded-lg p-3 bg-muted/10"
+                        >
+                          <div className="w-8 text-primary font-semibold text-sm text-center">
+                            {idx + 1}.
+                          </div>
+
+                          <Input
+                            value={g}
+                            onChange={(e) => updateGoal(idx, e.target.value)}
+                            placeholder={`goal ${idx + 1}`}
+                            className="bg-white"
+                          />
+
+                          <Button
+                            type="button"
+                            variant="outline"
+                            className="h-9 w-9 px-0"
+                            onClick={() => removeGoal(idx)}
+                            aria-label="Remove goal"
+                          >
+                            <X className="h-4 w-4 text-destructive" />
+                          </Button>
+                        </div>
+                      ))}
+                    </div>
+
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={addGoal}
+                      className={cn(
+                        "w-full h-12 border-dashed border-2",
+                        "text-primary hover:text-primary"
+                      )}
+                    >
+                      <Plus className="h-4 w-4 mr-2" />
+                      Add Goal
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Milestones */}
+              <Card className="shadow-sm bg-white">
+                <CardContent className="p-5 space-y-4">
+                  <div className="flex items-center gap-2">
+                    <Pin className="h-4 w-4 text-orange-500" />
+                    <div className="font-semibold text-orange-500">
+                      Milestones{" "}
+                      <span className="font-medium">(Default: 5 required)</span>
+                    </div>
+                  </div>
+
+                  <div className="text-sm text-muted-foreground">
+                    {milestoneSubtitle}
+                  </div>
+
+                  <Separator className="bg-orange-500 h-[2px]" />
 
                   <div className="space-y-3">
-                    {goals.map((g, idx) => (
-                      <div
-                        key={idx}
-                        className="flex items-center gap-3 rounded-lg p-3 bg-muted/10"
-                      >
-                        <div className="w-8 text-primary font-semibold text-sm text-center">
-                          {idx + 1}.
-                        </div>
+                    {milestones.map((m, idx) => {
+                      const def = MILESTONE_DEFS[idx]
 
-                        <Input
-                          value={g}
-                          onChange={(e) => updateGoal(idx, e.target.value)}
-                          placeholder={`goal ${idx + 1}`}
-                          className="bg-white"
-                        />
-
-                        <Button
-                          type="button"
-                          variant="outline"
-                          className="h-9 w-9 px-0"
-                          onClick={() => removeGoal(idx)}
-                          aria-label="Remove goal"
-                        >
-                          <X className="h-4 w-4 text-destructive" />
-                        </Button>
-                      </div>
-                    ))}
-                  </div>
-
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={addGoal}
-                    className={cn(
-                      "w-full h-12 border-dashed border-2",
-                      "text-primary hover:text-primary"
-                    )}
-                  >
-                    <Plus className="h-4 w-4 mr-2" />
-                    Add Goal
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Milestones */}
-            <Card className="shadow-sm bg-white">
-              <CardContent className="p-5 space-y-4">
-                <div className="flex items-center gap-2">
-                  <Pin className="h-4 w-4 text-orange-500" />
-                  <div className="font-semibold text-orange-500">
-                    Milestones{" "}
-                    <span className="font-medium">(Default: 5 required)</span>
-                  </div>
-                </div>
-
-                <div className="text-sm text-muted-foreground">
-                  {milestoneSubtitle}
-                </div>
-
-                <Separator className="bg-orange-500 h-[2px]" />
-
-                <div className="space-y-3">
-                  {milestones.map((m, idx) => {
-                    const def = MILESTONE_DEFS[idx]
-
-                    return (
-                      <MilestonePanel
-                        key={m.key}
-                        milestone={m}
-                        def={def}
-                        onToggle={() =>
-                          setMilestones((prev) =>
-                            prev.map((x) =>
-                              x.key === m.key ? { ...x, open: !x.open } : x
+                      return (
+                        <MilestonePanel
+                          key={m.key}
+                          milestone={m}
+                          def={def}
+                          onToggle={() =>
+                            setMilestones((prev) =>
+                              prev.map((x) =>
+                                x.key === m.key ? { ...x, open: !x.open } : x
+                              )
                             )
-                          )
-                        }
-                        onUpdate={(patch) =>
-                          setMilestones((prev) =>
-                            prev.map((x) =>
-                              x.key === m.key ? { ...x, ...patch } : x
+                          }
+                          onUpdate={(patch) =>
+                            setMilestones((prev) =>
+                              prev.map((x) =>
+                                x.key === m.key ? { ...x, ...patch } : x
+                              )
                             )
-                          )
-                        }
-                        onAddSlide={(kind) => {
-                          setMilestones((prev) =>
-                            prev.map((x) => {
-                              if (x.key !== m.key) return x
-                              const nextOrder = (x.slides?.length ?? 0) + 1
-                              const newSlide =
-                                kind === "video"
-                                  ? {
-                                      slide_type: "video_1",
-                                      title: "New Video Slide",
-                                      order: nextOrder
-                                    }
-                                  : kind === "question"
+                          }
+                          onAddSlide={(kind) => {
+                            setMilestones((prev) =>
+                              prev.map((x) => {
+                                if (x.key !== m.key) return x
+                                const nextOrder = (x.slides?.length ?? 0) + 1
+                                const newSlide =
+                                  kind === "video"
                                     ? {
-                                        slide_type: "question",
-                                        title: "New Question Slide",
+                                        slide_type: "video_1",
+                                        title: "New Video Slide",
                                         order: nextOrder
                                       }
-                                    : {
-                                        slide_type: "image_1",
-                                        title: "New Text Slide",
-                                        order: nextOrder
-                                      }
+                                    : kind === "question"
+                                      ? {
+                                          slide_type: "question",
+                                          title: "New Question Slide",
+                                          order: nextOrder
+                                        }
+                                      : {
+                                          slide_type: "image_1",
+                                          title: "New Text Slide",
+                                          order: nextOrder
+                                        }
 
-                              return {
-                                ...x,
-                                slides: [...(x.slides ?? []), newSlide]
-                              }
-                            })
-                          )
-                        }}
-                      />
-                    )
-                  })}
-                </div>
-              </CardContent>
-            </Card>
+                                return {
+                                  ...x,
+                                  slides: [...(x.slides ?? []), newSlide]
+                                }
+                              })
+                            )
+                          }}
+                          onRequestAddTextSlide={(key) =>
+                            openTextSlideFlow(key)
+                          }
+                        />
+                      )
+                    })}
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
           </div>
-        </div>
 
-        {/* Footer */}
-        <div className="border-t bg-white px-6 py-4 flex justify-end">
-          <Button
-            type="button"
-            className="bg-orange-500 hover:bg-orange-600 text-white px-8"
-            onClick={() => onOpenChange(false)}
-          >
-            Close
-          </Button>
-        </div>
-      </DialogContent>
-    </Dialog>
+          {/* Footer */}
+          <div className="border-t bg-white px-6 py-4 flex justify-end">
+            <Button
+              type="button"
+              className="bg-orange-500 hover:bg-orange-600 text-white px-8"
+              onClick={() => onOpenChange(false)}
+            >
+              Close
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </>
   )
 }
 
@@ -509,16 +525,35 @@ function MilestonePanel({
   def,
   onToggle,
   onAddSlide,
-  onUpdate
+  onUpdate,
+  onRequestAddTextSlide
 }: {
   milestone: UiMilestone
   def: (typeof MILESTONE_DEFS)[number]
   onToggle: () => void
   onAddSlide: (kind: "text" | "video" | "question") => void
   onUpdate: (patch: Partial<UiMilestone>) => void
+  onRequestAddTextSlide: (milestoneKey: MilestoneKey) => void
 }) {
   const counts = countSlides(milestone.slides)
   const seconds = milestone.studyTimeMin * 60
+  function slideLabel(slideType: string) {
+    switch (slideType) {
+      case "image_1":
+        return "Text - 1 Image"
+      case "image_2":
+        return "Text - 2 Images"
+      case "image_3":
+        return "Text - 3 Images"
+      case "video_1":
+      case "video_2":
+        return "Video"
+      case "question":
+        return "Question"
+      default:
+        return slideType
+    }
+  }
 
   return (
     <div className="rounded-2xl border border-base-gray bg-white overflow-hidden">
@@ -553,7 +588,7 @@ function MilestonePanel({
           <div className="px-6 py-6">
             {/* Editable milestone info (API fields) */}
             <div className="grid gap-4 sm:grid-cols-12 mb-6">
-              <div className="sm:col-span-8 space-y-2">
+              <div className="sm:col-span-12 space-y-2">
                 <div className="text-sm font-medium">Milestone Title</div>
                 <Input
                   value={milestone.milestoneTitle}
@@ -562,7 +597,7 @@ function MilestonePanel({
                 />
               </div>
 
-              <div className="sm:col-span-4 space-y-2">
+              {/* <div className="sm:col-span-4 space-y-2">
                 <div className="text-sm font-medium">Study time (min)</div>
                 <Input
                   type="number"
@@ -574,7 +609,7 @@ function MilestonePanel({
                     })
                   }
                 />
-              </div>
+              </div> */}
 
               <div className="sm:col-span-12 space-y-2">
                 <div className="text-sm font-medium">Description</div>
@@ -596,9 +631,53 @@ function MilestonePanel({
               <div className="text-4xl opacity-40">📄</div>
 
               <div className="text-lg text-muted-foreground">
-                {milestone.slides.length
-                  ? "Slides added. Add more below."
-                  : def.emptyText}
+                {milestone.slides.length ? (
+                  <div className="space-y-4">
+                    {milestone.slides.map((s, idx) => (
+                      <div
+                        key={s.id ?? `${s.slide_type}-${idx}`}
+                        className="rounded-2xl border-2 border-blue-600 bg-white px-6 py-6 flex items-center justify-between"
+                      >
+                        <div className="flex items-center gap-5 min-w-0">
+                          <div className="h-14 w-14 rounded-2xl bg-muted/20 grid place-items-center text-3xl">
+                            📄
+                          </div>
+
+                          <div className="min-w-0">
+                            <div className="text-xl font-semibold truncate">
+                              {s.title || "Untitled"}
+                            </div>
+                            <div className="text-sm text-muted-foreground">
+                              {slideLabel(s.slide_type)}
+                            </div>
+                          </div>
+                        </div>
+
+                        <Button
+                          type="button"
+                          variant="outline"
+                          className="h-14 w-24 rounded-xl border-base-gray"
+                          onClick={() => {
+                            onUpdate({
+                              slides: milestone.slides.filter(
+                                (_, i) => i !== idx
+                              )
+                            } as any)
+                          }}
+                        >
+                          🗑️
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="h-[220px] rounded-xl bg-white flex flex-col items-center justify-center gap-3 text-center">
+                    <div className="text-4xl opacity-40">📄</div>
+                    <div className="text-lg text-muted-foreground">
+                      {def.emptyText}
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
 
@@ -606,7 +685,7 @@ function MilestonePanel({
             <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-3">
               <Button
                 type="button"
-                onClick={() => onAddSlide("text")}
+                onClick={() => onRequestAddTextSlide(milestone.key)}
                 className="h-14 justify-center text-base font-semibold bg-blue-600 hover:bg-blue-700 text-white"
               >
                 📄 {def.leftButtonLabel} ({counts.text}/{def.leftButtonMax})

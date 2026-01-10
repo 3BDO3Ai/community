@@ -24,6 +24,7 @@ import TextSlideEditorModal, {
   TextSlideDraft
 } from "./text-slide-editor-modal"
 import VideoSlideEditorModal from "./video-slide-editor-modal"
+import QuestionSlideEditorModal from "./question-slide-editor-modal"
 
 type Slide = {
   id?: number
@@ -228,6 +229,10 @@ export default function TaskDetailsModal({
   const [textTypeOpen, setTextTypeOpen] = React.useState(false)
   const [textEditorOpen, setTextEditorOpen] = React.useState(false)
 
+  const [questionEditorOpen, setQuestionEditorOpen] = React.useState(false)
+  const [questionInitial, setQuestionInitial] =
+    React.useState<Partial<ApiSlide> | null>(null)
+
   const [activeMilestoneKey, setActiveMilestoneKey] =
     React.useState<MilestoneKey | null>(null)
   const [selectedTemplate, setSelectedTemplate] =
@@ -294,6 +299,13 @@ export default function TaskDetailsModal({
     setEditing(null)
     setVideoInitial(null)
     setVideoEditorOpen(true)
+  }
+
+  const openQuestionSlideFlow = (milestoneKey: MilestoneKey) => {
+    setActiveMilestoneKey(milestoneKey)
+    setEditing(null)
+    setQuestionInitial(null)
+    setQuestionEditorOpen(true)
   }
 
   const onSelectTextTemplate = (t: TextSlideTemplate) => {
@@ -373,6 +385,23 @@ export default function TaskDetailsModal({
       if (slide.slide_type?.startsWith("video")) {
         setVideoInitial(slide)
         setVideoEditorOpen(true)
+        return
+      }
+
+      // question slides
+      if (slide.slide_type === "question") {
+        setActiveMilestoneKey(milestoneKey)
+        setEditing({ milestoneKey, slideIndex })
+
+        const snapshot: ApiSlide = {
+          ...slide,
+          choices: slide.choices
+            ? slide.choices.map((c: any) => ({ ...c }))
+            : []
+        } as any
+
+        setQuestionInitial(snapshot)
+        setQuestionEditorOpen(true)
         return
       }
     },
@@ -456,6 +485,48 @@ export default function TaskDetailsModal({
         }}
         initial={videoInitial}
         onSave={onSaveVideoSlide}
+      />
+
+      <QuestionSlideEditorModal
+        open={questionEditorOpen}
+        onOpenChange={(v) => {
+          setQuestionEditorOpen(v)
+          if (!v) {
+            setEditing(null)
+            setQuestionInitial(null)
+          }
+        }}
+        initial={questionInitial}
+        onSave={(slide) => {
+          if (!activeMilestoneKey) return
+
+          setMilestones((prev) =>
+            prev.map((m) => {
+              if (m.key !== activeMilestoneKey) return m
+
+              if (editing && editing.milestoneKey === activeMilestoneKey) {
+                const next = [...(m.slides ?? [])]
+                const old = next[editing.slideIndex]
+                next[editing.slideIndex] = {
+                  ...old,
+                  ...slide,
+                  order: old?.order
+                }
+                return { ...m, slides: next }
+              }
+
+              const nextOrder = (m.slides?.length ?? 0) + 1
+              return {
+                ...m,
+                slides: [...(m.slides ?? []), { ...slide, order: nextOrder }]
+              }
+            })
+          )
+
+          setQuestionEditorOpen(false)
+          setEditing(null)
+          setQuestionInitial(null)
+        }}
       />
 
       <Dialog open={open} onOpenChange={onOpenChange}>
@@ -616,42 +687,14 @@ export default function TaskDetailsModal({
                               )
                             )
                           }
-                          onAddSlide={(kind) => {
-                            setMilestones((prev) =>
-                              prev.map((x) => {
-                                if (x.key !== m.key) return x
-                                const nextOrder = (x.slides?.length ?? 0) + 1
-                                const newSlide =
-                                  kind === "video"
-                                    ? {
-                                        slide_type: "video_1",
-                                        title: "New Video Slide",
-                                        order: nextOrder
-                                      }
-                                    : kind === "question"
-                                      ? {
-                                          slide_type: "question",
-                                          title: "New Question Slide",
-                                          order: nextOrder
-                                        }
-                                      : {
-                                          slide_type: "image_1",
-                                          title: "New Text Slide",
-                                          order: nextOrder
-                                        }
-
-                                return {
-                                  ...x,
-                                  slides: [...(x.slides ?? []), newSlide]
-                                }
-                              })
-                            )
-                          }}
                           onRequestAddTextSlide={(key) =>
                             openTextSlideFlow(key)
                           }
                           onRequestAddVideoSlide={(key) =>
                             openVideoSlideFlow(key)
+                          }
+                          onRequestAddQuestionSlide={(key) =>
+                            openQuestionSlideFlow(key)
                           }
                         />
                       )
@@ -682,19 +725,19 @@ function MilestonePanel({
   milestone,
   def,
   onToggle,
-  onAddSlide,
   onUpdate,
   onRequestAddTextSlide,
   onEditSlide,
-  onRequestAddVideoSlide
+  onRequestAddVideoSlide,
+  onRequestAddQuestionSlide
 }: {
   milestone: UiMilestone
   def: (typeof MILESTONE_DEFS)[number]
   onToggle: () => void
-  onAddSlide: (kind: "text" | "video" | "question") => void
   onUpdate: (patch: Partial<UiMilestone>) => void
   onRequestAddTextSlide: (milestoneKey: MilestoneKey) => void
   onRequestAddVideoSlide: (milestoneKey: MilestoneKey) => void
+  onRequestAddQuestionSlide: (milestoneKey: MilestoneKey) => void
   onEditSlide: (
     milestoneKey: MilestoneKey,
     slideIndex: number,
@@ -705,6 +748,7 @@ function MilestonePanel({
   const seconds = secondsFromDescription(milestone.description)
   const videoDisabled = counts.video >= def.videoMax
   const textDisabled = counts.text >= def.leftButtonMax
+  const questionDisabled = counts.question >= def.questionMax
 
   function slideLabel(slideType: string) {
     switch (slideType) {
@@ -869,8 +913,14 @@ function MilestonePanel({
 
               <Button
                 type="button"
-                onClick={() => onAddSlide("question")}
-                className="h-14 justify-center text-base font-semibold bg-orange-500 hover:bg-orange-600 text-white"
+                disabled={questionDisabled}
+                onClick={() => onRequestAddQuestionSlide(milestone.key)}
+                className={cn(
+                  "h-14 justify-center text-base font-semibold text-white",
+                  questionDisabled
+                    ? "bg-orange-500/40 cursor-not-allowed hover:bg-orange-500/40"
+                    : "bg-orange-500 hover:bg-orange-600"
+                )}
               >
                 ❓ Add Question Slide ({counts.question}/{def.questionMax})
               </Button>

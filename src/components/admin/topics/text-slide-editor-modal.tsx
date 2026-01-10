@@ -28,6 +28,8 @@ export type ApiSlide = {
   id?: number
   title?: string
   slide_type: string
+  subtitle?: string
+  captions?: string[]
   image_1?: string | null
   image_2?: string | null
   image_3?: string | null
@@ -111,14 +113,15 @@ export default function TextSlideEditorModal({
         throw new Error("Please upload all required images before saving.")
       }
 
-      const slide: any = {
+      const slide: ApiSlide = {
         title: draft.title,
+        subtitle: draft.subtitle,
         slide_type: draft.template,
         image_1: finalUrls[0] ?? null,
         image_2: finalUrls[1] ?? null,
         image_3: finalUrls[2] ?? null,
-        order: 0,
-        captions: draft.slots.map((s) => s.subtitle)
+        captions: draft.slots.map((s) => s.subtitle),
+        order: 0
       }
 
       onSave(slide)
@@ -141,7 +144,7 @@ export default function TextSlideEditorModal({
   React.useEffect(() => {
     return () => {
       draft?.slots?.forEach((s) => {
-        if (s.preview) URL.revokeObjectURL(s.preview)
+        if (s.preview?.startsWith("blob:")) URL.revokeObjectURL(s.preview)
       })
     }
   }, [draft])

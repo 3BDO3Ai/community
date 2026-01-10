@@ -19,7 +19,10 @@ import Spinner from "@/components/ui/Spinner-1"
 import useTaskContent from "@/hooks/instructor/useTaskContent"
 import { useLocale } from "next-intl"
 import TextSlideTypeModal, { TextSlideTemplate } from "./text-slide-type-modal"
-import TextSlideEditorModal, { ApiSlide } from "./text-slide-editor-modal"
+import TextSlideEditorModal, {
+  ApiSlide,
+  TextSlideDraft
+} from "./text-slide-editor-modal"
 
 type Slide = {
   id?: number
@@ -208,6 +211,14 @@ export default function TaskDetailsModal({
     (initialGoals?.length ? initialGoals : DEFAULT_GOALS).slice()
   )
 
+  const [editing, setEditing] = React.useState<{
+    milestoneKey: MilestoneKey
+    slideIndex: number
+  } | null>(null)
+
+  const [editorInitial, setEditorInitial] =
+    React.useState<TextSlideDraft | null>(null)
+
   const [milestones, setMilestones] = React.useState<UiMilestone[]>(
     buildMilestonesFromApi(undefined)
   )
@@ -221,6 +232,8 @@ export default function TaskDetailsModal({
 
   const openTextSlideFlow = (milestoneKey: MilestoneKey) => {
     setActiveMilestoneKey(milestoneKey)
+    setEditing(null)
+    setEditorInitial(null)
     setSelectedTemplate(null)
     setTextTypeOpen(true)
   }
@@ -229,6 +242,29 @@ export default function TaskDetailsModal({
     setSelectedTemplate(t)
     setTextTypeOpen(false)
     setTextEditorOpen(true)
+  }
+
+  function slideToDraft(slide: ApiSlide): TextSlideDraft | null {
+    const t = slide.slide_type as any
+    if (t !== "image_1" && t !== "image_2" && t !== "image_3") return null
+
+    const urls = [slide.image_1, slide.image_2, slide.image_3].filter(
+      (x) => x != null
+    ) as string[]
+
+    const needed = t === "image_3" ? 3 : t === "image_2" ? 2 : 1
+    const captions = slide.captions ?? []
+
+    return {
+      title: slide.title ?? "",
+      subtitle: slide.subtitle ?? "",
+      template: t,
+      slots: Array.from({ length: needed }).map((_, i) => ({
+        subtitle: captions[i] ?? "",
+        url: urls[i] ?? "",
+        preview: urls[i] ?? ""
+      }))
+    }
   }
 
   const onSaveTextSlide = (slide: ApiSlide) => {
@@ -300,9 +336,44 @@ export default function TaskDetailsModal({
 
       <TextSlideEditorModal
         open={textEditorOpen}
-        onOpenChange={setTextEditorOpen}
+        onOpenChange={(v) => {
+          setTextEditorOpen(v)
+          if (!v) {
+            setEditing(null)
+            setEditorInitial(null)
+          }
+        }}
         template={selectedTemplate}
-        onSave={onSaveTextSlide}
+        initial={editorInitial}
+        onSave={(slide) => {
+          if (!activeMilestoneKey) return
+
+          setMilestones((prev) =>
+            prev.map((m) => {
+              if (m.key !== activeMilestoneKey) return m
+
+              if (editing && editing.milestoneKey === activeMilestoneKey) {
+                const next = [...(m.slides ?? [])]
+                next[editing.slideIndex] = {
+                  ...next[editing.slideIndex],
+                  ...slide,
+                  order: next[editing.slideIndex]?.order ?? slide.order
+                }
+                return { ...m, slides: next }
+              }
+
+              const nextOrder = (m.slides?.length ?? 0) + 1
+              return {
+                ...m,
+                slides: [...(m.slides ?? []), { ...slide, order: nextOrder }]
+              }
+            })
+          )
+
+          setTextEditorOpen(false)
+          setEditing(null)
+          setEditorInitial(null)
+        }}
       />
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent
@@ -495,6 +566,16 @@ export default function TaskDetailsModal({
                           onRequestAddTextSlide={(key) =>
                             openTextSlideFlow(key)
                           }
+                          onEditSlide={(milestoneKey, slideIndex, slide) => {
+                            const draft = slideToDraft(slide)
+                            if (!draft) return
+
+                            setActiveMilestoneKey(milestoneKey)
+                            setEditing({ milestoneKey, slideIndex })
+                            setSelectedTemplate(draft.template)
+                            setEditorInitial(draft)
+                            setTextEditorOpen(true)
+                          }}
                         />
                       )
                     })}
@@ -526,7 +607,8 @@ function MilestonePanel({
   onToggle,
   onAddSlide,
   onUpdate,
-  onRequestAddTextSlide
+  onRequestAddTextSlide,
+  onEditSlide
 }: {
   milestone: UiMilestone
   def: (typeof MILESTONE_DEFS)[number]
@@ -534,9 +616,15 @@ function MilestonePanel({
   onAddSlide: (kind: "text" | "video" | "question") => void
   onUpdate: (patch: Partial<UiMilestone>) => void
   onRequestAddTextSlide: (milestoneKey: MilestoneKey) => void
+  onEditSlide: (
+    milestoneKey: MilestoneKey,
+    slideIndex: number,
+    slide: ApiSlide
+  ) => void
 }) {
   const counts = countSlides(milestone.slides)
   const seconds = milestone.studyTimeMin * 60
+
   function slideLabel(slideType: string) {
     switch (slideType) {
       case "image_1":
@@ -557,7 +645,7 @@ function MilestonePanel({
 
   return (
     <div className="rounded-2xl border border-base-gray bg-white overflow-hidden">
-      {/* Header (exact like image 2) */}
+      {/* Header */}
       <button
         type="button"
         onClick={onToggle}
@@ -586,7 +674,7 @@ function MilestonePanel({
       {milestone.open ? (
         <div className="border-t border-base-gray bg-white">
           <div className="px-6 py-6">
-            {/* Editable milestone info (API fields) */}
+            {/* Editable milestone info */}
             <div className="grid gap-4 sm:grid-cols-12 mb-6">
               <div className="sm:col-span-12 space-y-2">
                 <div className="text-sm font-medium">Milestone Title</div>
@@ -596,20 +684,6 @@ function MilestonePanel({
                   placeholder="Milestone title"
                 />
               </div>
-
-              {/* <div className="sm:col-span-4 space-y-2">
-                <div className="text-sm font-medium">Study time (min)</div>
-                <Input
-                  type="number"
-                  min={0}
-                  value={String(milestone.studyTimeMin ?? 0)}
-                  onChange={(e) =>
-                    onUpdate({
-                      studyTimeMin: Math.max(0, Number(e.target.value) || 0)
-                    })
-                  }
-                />
-              </div> */}
 
               <div className="sm:col-span-12 space-y-2">
                 <div className="text-sm font-medium">Description</div>
@@ -626,62 +700,63 @@ function MilestonePanel({
               </div>
             </div>
 
-            {/* Slides area (keep same empty-state design) */}
-            <div className="h-[220px] rounded-xl bg-white flex flex-col items-center justify-center gap-3 text-center">
-              <div className="text-4xl opacity-40">📄</div>
-
-              <div className="text-lg text-muted-foreground">
-                {milestone.slides.length ? (
-                  <div className="space-y-4">
-                    {milestone.slides.map((s, idx) => (
-                      <div
-                        key={s.id ?? `${s.slide_type}-${idx}`}
-                        className="rounded-2xl border-2 border-blue-600 bg-white px-6 py-6 flex items-center justify-between"
-                      >
-                        <div className="flex items-center gap-5 min-w-0">
-                          <div className="h-14 w-14 rounded-2xl bg-muted/20 grid place-items-center text-3xl">
-                            📄
-                          </div>
-
-                          <div className="min-w-0">
-                            <div className="text-xl font-semibold truncate">
-                              {s.title || "Untitled"}
-                            </div>
-                            <div className="text-sm text-muted-foreground">
-                              {slideLabel(s.slide_type)}
-                            </div>
-                          </div>
-                        </div>
-
-                        <Button
-                          type="button"
-                          variant="outline"
-                          className="h-14 w-24 rounded-xl border-base-gray"
-                          onClick={() => {
-                            onUpdate({
-                              slides: milestone.slides.filter(
-                                (_, i) => i !== idx
-                              )
-                            } as any)
-                          }}
-                        >
-                          🗑️
-                        </Button>
+            {/* Slides area */}
+            {milestone.slides.length ? (
+              <div className="space-y-4">
+                {milestone.slides.map((s, idx) => (
+                  <button
+                    key={s.id ?? `${s.slide_type}-${idx}`}
+                    type="button"
+                    onClick={() => onEditSlide(milestone.key, idx, s)}
+                    className={cn(
+                      "w-full rounded-2xl border-2 border-blue-600 bg-white px-6 py-6",
+                      "flex items-center justify-between gap-4",
+                      "text-left",
+                      "hover:bg-blue-50/30 transition-colors",
+                      "focus:outline-none focus-visible:ring-2 focus-visible:ring-secondary/30"
+                    )}
+                  >
+                    <div className="flex items-center gap-5 min-w-0">
+                      <div className="h-14 w-14 rounded-2xl bg-muted/20 grid place-items-center text-3xl">
+                        📄
                       </div>
-                    ))}
-                  </div>
-                ) : (
-                  <div className="h-[220px] rounded-xl bg-white flex flex-col items-center justify-center gap-3 text-center">
-                    <div className="text-4xl opacity-40">📄</div>
-                    <div className="text-lg text-muted-foreground">
-                      {def.emptyText}
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
 
-            {/* Buttons row (exact look) */}
+                      <div className="min-w-0">
+                        <div className="text-xl font-semibold truncate">
+                          {s.title || "Untitled"}
+                        </div>
+                        <div className="text-sm text-muted-foreground">
+                          {slideLabel(s.slide_type)}
+                        </div>
+                      </div>
+                    </div>
+
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="h-14 w-24 rounded-xl border-base-gray"
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        onUpdate({
+                          slides: milestone.slides.filter((_, i) => i !== idx)
+                        } as any)
+                      }}
+                    >
+                      🗑️
+                    </Button>
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <div className="h-[220px] rounded-xl bg-white flex flex-col items-center justify-center gap-3 text-center">
+                <div className="text-4xl opacity-40">📄</div>
+                <div className="text-lg text-muted-foreground">
+                  {def.emptyText}
+                </div>
+              </div>
+            )}
+
+            {/* Buttons row */}
             <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-3">
               <Button
                 type="button"

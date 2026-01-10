@@ -23,6 +23,7 @@ import TextSlideEditorModal, {
   ApiSlide,
   TextSlideDraft
 } from "./text-slide-editor-modal"
+import VideoSlideEditorModal from "./video-slide-editor-modal"
 
 type Slide = {
   id?: number
@@ -195,7 +196,6 @@ export default function TaskDetailsModal({
   taskId,
   initialTaskTitle,
   initialGoals,
-  initialMilestones,
   topicTitle,
   onChange
 }: Props) {
@@ -216,9 +216,6 @@ export default function TaskDetailsModal({
     slideIndex: number
   } | null>(null)
 
-  const [editorInitial, setEditorInitial] =
-    React.useState<TextSlideDraft | null>(null)
-
   const [milestones, setMilestones] = React.useState<UiMilestone[]>(
     buildMilestonesFromApi(undefined)
   )
@@ -230,12 +227,67 @@ export default function TaskDetailsModal({
   const [selectedTemplate, setSelectedTemplate] =
     React.useState<TextSlideTemplate | null>(null)
 
+  const [videoEditorOpen, setVideoEditorOpen] = React.useState(false)
+  const [videoInitial, setVideoInitial] =
+    React.useState<Partial<ApiSlide> | null>(null)
+
+  const [editorInitial, setEditorInitial] =
+    React.useState<TextSlideDraft | null>(null)
+
+  const onSaveVideoSlide = (slide: ApiSlide) => {
+    if (!activeMilestoneKey) return
+
+    setMilestones((prev) =>
+      prev.map((m) => {
+        if (m.key !== activeMilestoneKey) return m
+
+        const slides = m.slides ?? []
+
+        if (editing && editing.milestoneKey === activeMilestoneKey) {
+          const next = [...slides]
+          const old = next[editing.slideIndex]
+          next[editing.slideIndex] = { ...old, ...slide, order: old?.order }
+          return { ...m, slides: next }
+        }
+
+        const nextOrder = slides.length + 1
+        return { ...m, slides: [...slides, { ...slide, order: nextOrder }] }
+      })
+    )
+
+    setVideoEditorOpen(false)
+    setEditing(null)
+    setVideoInitial(null)
+  }
+
   const openTextSlideFlow = (milestoneKey: MilestoneKey) => {
     setActiveMilestoneKey(milestoneKey)
     setEditing(null)
     setEditorInitial(null)
     setSelectedTemplate(null)
     setTextTypeOpen(true)
+  }
+
+  const openVideoSlideFlow = (milestoneKey: MilestoneKey) => {
+    const milestone = milestones.find((m) => m.key === milestoneKey)
+    if (!milestone) return
+
+    const existingIndex = milestone.slides.findIndex((s) =>
+      s.slide_type?.startsWith("video")
+    )
+
+    if (existingIndex !== -1) {
+      setActiveMilestoneKey(milestoneKey)
+      setEditing({ milestoneKey, slideIndex: existingIndex })
+      setVideoInitial(milestone.slides[existingIndex])
+      setVideoEditorOpen(true)
+      return
+    }
+
+    setActiveMilestoneKey(milestoneKey)
+    setEditing(null)
+    setVideoInitial(null)
+    setVideoEditorOpen(true)
   }
 
   const onSelectTextTemplate = (t: TextSlideTemplate) => {
@@ -248,16 +300,14 @@ export default function TaskDetailsModal({
     const t = slide.slide_type as any
     if (t !== "image_1" && t !== "image_2" && t !== "image_3") return null
 
-    const urls = [slide.image_1, slide.image_2, slide.image_3].filter(
-      (x) => x != null
-    ) as string[]
-
     const needed = t === "image_3" ? 3 : t === "image_2" ? 2 : 1
-    const captions = slide.captions ?? []
+    const urls = [slide.image_1, slide.image_2, slide.image_3]
+    const captions = (slide as any).captions ?? []
+    const subtitle = (slide as any).subtitle ?? ""
 
     return {
       title: slide.title ?? "",
-      subtitle: slide.subtitle ?? "",
+      subtitle,
       template: t,
       slots: Array.from({ length: needed }).map((_, i) => ({
         subtitle: captions[i] ?? "",
@@ -273,6 +323,14 @@ export default function TaskDetailsModal({
     setMilestones((prev) =>
       prev.map((m) => {
         if (m.key !== activeMilestoneKey) return m
+
+        if (editing && editing.milestoneKey === activeMilestoneKey) {
+          const next = [...(m.slides ?? [])]
+          const old = next[editing.slideIndex]
+          next[editing.slideIndex] = { ...old, ...slide, order: old?.order }
+          return { ...m, slides: next }
+        }
+
         const nextOrder = (m.slides?.length ?? 0) + 1
         return {
           ...m,
@@ -280,7 +338,40 @@ export default function TaskDetailsModal({
         }
       })
     )
+
+    setTextEditorOpen(false)
+    setEditing(null)
+    setEditorInitial(null)
   }
+
+  const handleEditSlide = React.useCallback(
+    (milestoneKey: MilestoneKey, slideIndex: number, slide: ApiSlide) => {
+      setActiveMilestoneKey(milestoneKey)
+      setEditing({ milestoneKey, slideIndex })
+
+      // text slides
+      if (
+        slide.slide_type === "image_1" ||
+        slide.slide_type === "image_2" ||
+        slide.slide_type === "image_3"
+      ) {
+        const draft = slideToDraft(slide)
+        if (!draft) return
+        setSelectedTemplate(draft.template)
+        setEditorInitial(draft)
+        setTextEditorOpen(true)
+        return
+      }
+
+      // video slides
+      if (slide.slide_type?.startsWith("video")) {
+        setVideoInitial(slide)
+        setVideoEditorOpen(true)
+        return
+      }
+    },
+    []
+  )
 
   React.useEffect(() => {
     if (!open) return
@@ -345,36 +436,22 @@ export default function TaskDetailsModal({
         }}
         template={selectedTemplate}
         initial={editorInitial}
-        onSave={(slide) => {
-          if (!activeMilestoneKey) return
-
-          setMilestones((prev) =>
-            prev.map((m) => {
-              if (m.key !== activeMilestoneKey) return m
-
-              if (editing && editing.milestoneKey === activeMilestoneKey) {
-                const next = [...(m.slides ?? [])]
-                next[editing.slideIndex] = {
-                  ...next[editing.slideIndex],
-                  ...slide,
-                  order: next[editing.slideIndex]?.order ?? slide.order
-                }
-                return { ...m, slides: next }
-              }
-
-              const nextOrder = (m.slides?.length ?? 0) + 1
-              return {
-                ...m,
-                slides: [...(m.slides ?? []), { ...slide, order: nextOrder }]
-              }
-            })
-          )
-
-          setTextEditorOpen(false)
-          setEditing(null)
-          setEditorInitial(null)
-        }}
+        onSave={onSaveTextSlide}
       />
+
+      <VideoSlideEditorModal
+        open={videoEditorOpen}
+        onOpenChange={(v) => {
+          setVideoEditorOpen(v)
+          if (!v) {
+            setEditing(null)
+            setVideoInitial(null)
+          }
+        }}
+        initial={videoInitial}
+        onSave={onSaveVideoSlide}
+      />
+
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent
           dir={dir}
@@ -518,6 +595,7 @@ export default function TaskDetailsModal({
                           key={m.key}
                           milestone={m}
                           def={def}
+                          onEditSlide={handleEditSlide}
                           onToggle={() =>
                             setMilestones((prev) =>
                               prev.map((x) =>
@@ -566,16 +644,9 @@ export default function TaskDetailsModal({
                           onRequestAddTextSlide={(key) =>
                             openTextSlideFlow(key)
                           }
-                          onEditSlide={(milestoneKey, slideIndex, slide) => {
-                            const draft = slideToDraft(slide)
-                            if (!draft) return
-
-                            setActiveMilestoneKey(milestoneKey)
-                            setEditing({ milestoneKey, slideIndex })
-                            setSelectedTemplate(draft.template)
-                            setEditorInitial(draft)
-                            setTextEditorOpen(true)
-                          }}
+                          onRequestAddVideoSlide={(key) =>
+                            openVideoSlideFlow(key)
+                          }
                         />
                       )
                     })}
@@ -608,7 +679,8 @@ function MilestonePanel({
   onAddSlide,
   onUpdate,
   onRequestAddTextSlide,
-  onEditSlide
+  onEditSlide,
+  onRequestAddVideoSlide
 }: {
   milestone: UiMilestone
   def: (typeof MILESTONE_DEFS)[number]
@@ -616,6 +688,7 @@ function MilestonePanel({
   onAddSlide: (kind: "text" | "video" | "question") => void
   onUpdate: (patch: Partial<UiMilestone>) => void
   onRequestAddTextSlide: (milestoneKey: MilestoneKey) => void
+  onRequestAddVideoSlide: (milestoneKey: MilestoneKey) => void
   onEditSlide: (
     milestoneKey: MilestoneKey,
     slideIndex: number,
@@ -624,7 +697,7 @@ function MilestonePanel({
 }) {
   const counts = countSlides(milestone.slides)
   const seconds = milestone.studyTimeMin * 60
-
+  const videoDisabled = counts.video >= def.videoMax
   function slideLabel(slideType: string) {
     switch (slideType) {
       case "image_1":
@@ -769,8 +842,11 @@ function MilestonePanel({
               <Button
                 type="button"
                 variant="outline"
-                onClick={() => onAddSlide("video")}
-                className="h-14 justify-center text-base font-semibold border-base-gray"
+                onClick={() => onRequestAddVideoSlide(milestone.key)}
+                className={cn(
+                  "h-14 justify-center text-base font-semibold border-base-gray",
+                  videoDisabled && "opacity-60 cursor-not-allowed"
+                )}
               >
                 🎥 Add Video Slide ({counts.video}/{def.videoMax}){" "}
                 <span className="ms-2 font-semibold">Required</span>

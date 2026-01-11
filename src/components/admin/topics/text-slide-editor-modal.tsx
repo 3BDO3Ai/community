@@ -10,6 +10,7 @@ import type { TextSlideTemplate } from "./text-slide-type-modal"
 import { toast } from "sonner"
 import { uploadImage, uploadImages } from "@/services/instructor/upload.api"
 import { Spinner } from "@/components/ui/spinner"
+import { useLocale, useTranslations } from "next-intl"
 
 type ImageSlot = {
   file?: File
@@ -71,8 +72,13 @@ export default function TextSlideEditorModal({
   onSave: (slide: ApiSlide) => void
   onDelete?: () => void
 }) {
+  const locale = useLocale()
+  const dir = locale === "ar" ? "rtl" : "ltr"
+  const t = useTranslations("adminInstructorShell.text-slide-editor-modal")
+
   const [draft, setDraft] = React.useState<TextSlideDraft | null>(null)
   const [saving, setSaving] = React.useState(false)
+
   const handleSave = async () => {
     if (!draft) return
     try {
@@ -110,7 +116,7 @@ export default function TextSlideEditorModal({
       }
 
       if (finalUrls.some((x) => !x)) {
-        throw new Error("Please upload all required images before saving.")
+        throw new Error(t("upload-all-images"))
       }
 
       const slide: ApiSlide = {
@@ -126,9 +132,9 @@ export default function TextSlideEditorModal({
 
       onSave(slide)
       onOpenChange(false)
-      toast.success("Slide saved")
+      toast.success(t("slide-saved"))
     } catch (e: any) {
-      toast.error(e?.message ?? "Failed to save slide")
+      toast.error(e?.message ?? t("save-failed"))
     } finally {
       setSaving(false)
     }
@@ -169,44 +175,46 @@ export default function TextSlideEditorModal({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
+        dir={dir}
         className={cn(
           "p-0 overflow-hidden bg-white",
-          "w-[95vw] !max-w-[95vw] sm:!max-w-[95vw] lg:!max-w-[1100px]",
-          "h-[90vh] flex flex-col gap-0"
+          "w-[98vw] sm:w-[95vw] md:w-[90vw] lg:w-[85vw]",
+          "!max-w-[98vw] sm:!max-w-[95vw] md:!max-w-[90vw] lg:!max-w-[1100px]",
+          "h-[95vh] sm:h-[90vh] flex flex-col gap-0"
         )}
       >
         {/* Top bar */}
-        <div className="px-8 py-6 flex items-center justify-between">
+        <div className="px-4 sm:px-6 md:px-8 py-4 sm:py-6 flex items-center justify-between">
           <Button
             type="button"
             variant="outline"
-            className="h-14 w-20 rounded-xl border-base-gray"
+            className="h-10 w-10 sm:h-12 sm:w-16 md:h-14 md:w-20 rounded-lg sm:rounded-xl border-base-gray"
             onClick={() => onOpenChange(false)}
           >
-            <X className="h-6 w-6" />
+            <X className="h-4 w-4 sm:h-5 sm:w-5 md:h-6 md:w-6" />
           </Button>
         </div>
 
         {/* Content */}
-        <div className="flex-1 overflow-y-auto px-10 pb-10">
-          <div className="space-y-6">
-            <div className="space-y-2">
-              <div className="text-xl font-medium">Title</div>
+        <div className="flex-1 overflow-y-auto px-4 sm:px-6 md:px-10 pb-6 sm:pb-8 md:pb-10">
+          <div className="space-y-4 sm:space-y-6">
+            <div className="space-y-1.5 sm:space-y-2">
+              <div className="text-base sm:text-lg md:text-xl font-medium">{t("title")}</div>
               <Input
                 value={draft.title}
                 onChange={(e) =>
                   setDraft((p) => (p ? { ...p, title: e.target.value } : p))
                 }
-                placeholder="Write title here"
-                className="h-14 text-lg"
+                placeholder={t("title-placeholder")}
+                className="h-10 sm:h-12 md:h-14 text-sm sm:text-base md:text-lg"
               />
             </div>
 
-            <div className="space-y-2">
-              <div className="text-xl font-medium">Subtitle</div>
+            <div className="space-y-1.5 sm:space-y-2">
+              <div className="text-base sm:text-lg md:text-xl font-medium">{t("subtitle")}</div>
               <textarea
                 className={cn(
-                  "w-full rounded-xl border border-base-gray bg-white px-5 py-4 text-lg",
+                  "w-full rounded-lg sm:rounded-xl border border-base-gray bg-white px-3 sm:px-4 md:px-5 py-2 sm:py-3 md:py-4 text-sm sm:text-base md:text-lg",
                   "focus-visible:border-secondary focus-visible:ring-2 focus-visible:ring-secondary/30 outline-none"
                 )}
                 rows={3}
@@ -214,14 +222,14 @@ export default function TextSlideEditorModal({
                 onChange={(e) =>
                   setDraft((p) => (p ? { ...p, subtitle: e.target.value } : p))
                 }
-                placeholder="Write subtitle title here"
+                placeholder={t("subtitle-placeholder")}
               />
             </div>
 
             {/* Upload slots */}
             <div
               className={cn(
-                "grid gap-8",
+                "grid gap-4 sm:gap-6 md:gap-8",
                 draft.slots.length === 1
                   ? "grid-cols-1"
                   : "grid-cols-1 md:grid-cols-2",
@@ -229,15 +237,15 @@ export default function TextSlideEditorModal({
               )}
             >
               {draft.slots.map((s, idx) => (
-                <div key={idx} className="space-y-4">
+                <div key={idx} className="space-y-3 sm:space-y-4">
                   <label
                     className={cn(
-                      "block rounded-2xl border-2 border-dashed",
+                      "block rounded-xl sm:rounded-2xl border-2 border-dashed",
                       idx === 0
                         ? "border-blue-600 bg-blue-50/40"
                         : "border-base-gray bg-white",
-                      "h-[260px] cursor-pointer",
-                      "flex flex-col items-center justify-center gap-2 text-center"
+                      "h-[180px] sm:h-[220px] md:h-[260px] cursor-pointer",
+                      "flex flex-col items-center justify-center gap-1.5 sm:gap-2 text-center px-4"
                     )}
                   >
                     <input
@@ -251,16 +259,16 @@ export default function TextSlideEditorModal({
                       <img
                         src={s.preview}
                         alt="preview"
-                        className="max-h-[200px] max-w-[90%] object-contain"
+                        className="max-h-[140px] sm:max-h-[170px] md:max-h-[200px] max-w-[90%] object-contain"
                       />
                     ) : (
                       <>
-                        <div className="text-4xl">📤</div>
-                        <div className="text-lg text-muted-foreground">
-                          Click to upload or drag and drop Image
+                        <div className="text-2xl sm:text-3xl md:text-4xl">📤</div>
+                        <div className="text-sm sm:text-base md:text-lg text-muted-foreground">
+                          {t("upload-hint")}
                         </div>
-                        <div className="text-sm text-muted-foreground">
-                          PNG, JPG, PDF up to 10MB
+                        <div className="text-xs sm:text-sm text-muted-foreground">
+                          {t("upload-formats")}
                         </div>
                       </>
                     )}
@@ -271,8 +279,8 @@ export default function TextSlideEditorModal({
                     onChange={(e) =>
                       updateSlot(idx, { subtitle: e.target.value })
                     }
-                    placeholder={`Sub title ${idx + 1}`}
-                    className="h-14 text-lg"
+                    placeholder={`${t("image-subtitle-placeholder")} ${idx + 1}`}
+                    className="h-10 sm:h-12 md:h-14 text-sm sm:text-base md:text-lg"
                   />
                 </div>
               ))}
@@ -281,27 +289,27 @@ export default function TextSlideEditorModal({
         </div>
 
         {/* Footer */}
-        <div className="border-t border-base-gray px-10 py-6 flex items-center justify-between">
+        <div className="border-t border-base-gray px-4 sm:px-6 md:px-10 py-4 sm:py-5 md:py-6 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-3 sm:gap-4">
           <Button
             type="button"
-            className="h-14 px-10 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xl"
+            className="h-10 sm:h-12 md:h-14 px-4 sm:px-6 md:px-10 rounded-lg sm:rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm sm:text-base md:text-xl w-full sm:w-auto"
             onClick={onDelete}
             disabled={!onDelete}
           >
-            <Trash2 className="h-5 w-5 mr-2" />
-            Delete
+            <Trash2 className="h-4 w-4 sm:h-5 sm:w-5 me-1.5 sm:me-2" />
+            {t("delete")}
           </Button>
 
           <Button
             type="button"
-            className="h-14 px-16 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-2xl"
+            className="h-10 sm:h-12 md:h-14 px-6 sm:px-10 md:px-16 rounded-lg sm:rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-base sm:text-lg md:text-2xl w-full sm:w-auto"
             onClick={handleSave}
             disabled={saving}
           >
-            <span className="inline-flex w-6 justify-center">
-              {saving ? <Spinner className="h-5 w-5" /> : null}
+            <span className="inline-flex w-5 sm:w-6 justify-center me-1">
+              {saving ? <Spinner className="h-4 w-4 sm:h-5 sm:w-5" /> : null}
             </span>
-            Save
+            {t("save")}
           </Button>
         </div>
       </DialogContent>

@@ -10,6 +10,7 @@ import Spinner from "@/components/ui/Spinner-1"
 import { toast } from "sonner"
 import { uploadImage } from "@/services/instructor/upload.api"
 import type { ApiSlide } from "./text-slide-editor-modal"
+import { useLocale, useTranslations } from "next-intl"
 
 type Choice = {
   text: string
@@ -56,6 +57,10 @@ export default function QuestionSlideEditorModal({
   const [choices, setChoices] = React.useState<Choice[]>(ensure3Choices())
   const [correctIndex, setCorrectIndex] = React.useState<number>(0)
   const [explanation, setExplanation] = React.useState("")
+
+  const locale = useLocale()
+  const dir = locale === "ar" ? "rtl" : "ltr"
+  const t = useTranslations("adminInstructorShell.question-slide-editor-modal")
 
   React.useEffect(() => {
     if (!open) return
@@ -147,6 +152,7 @@ export default function QuestionSlideEditorModal({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
+        dir={dir}
         className={cn(
           "p-0 overflow-hidden bg-white",
           "w-[95vw] !max-w-[95vw] sm:!max-w-[95vw] lg:!max-w-[1100px]",
@@ -170,24 +176,24 @@ export default function QuestionSlideEditorModal({
           <div className="space-y-8">
             {/* Question title */}
             <div className="space-y-2">
-              <div className="text-xl font-medium">Question Title *</div>
+              <div className="text-xl font-medium">{t("question-title")} *</div>
+
               <Input
                 value={questionTitle}
                 onChange={(e) => setQuestionTitle(e.target.value)}
-                placeholder="What is BUA means?"
+                placeholder={t("question-title-placeholder")}
                 className="h-14 text-lg"
               />
             </div>
 
             {/* Choices */}
             <div className="space-y-3">
-              <div className="text-xl font-medium">
-                Choices (Select correct answer)
-              </div>
+              <div className="text-xl font-medium">{t("choices-title")}</div>
 
               <div className="space-y-4">
                 {choices.map((c, i) => {
                   const isCorrect = correctIndex === i
+
                   return (
                     <div
                       key={i}
@@ -206,8 +212,10 @@ export default function QuestionSlideEditorModal({
                           onChange={() => setCorrectIndex(i)}
                           className="h-5 w-5"
                         />
+
                         <span>
-                          Choice {i + 1} {isCorrect ? "(Correct)" : ""}
+                          {t("choice-label", { n: i + 1 })}{" "}
+                          {isCorrect ? t("choice-correct") : ""}
                         </span>
                       </label>
 
@@ -239,10 +247,10 @@ export default function QuestionSlideEditorModal({
                             <>
                               <div className="text-4xl">📤</div>
                               <div className="text-base text-muted-foreground">
-                                Click to upload image (optional)
+                                {t("upload-title")}
                               </div>
                               <div className="text-sm text-muted-foreground">
-                                PNG, JPG up to 2MB
+                                {t("upload-hint")}
                               </div>
                             </>
                           )}
@@ -256,7 +264,9 @@ export default function QuestionSlideEditorModal({
                           onChange={(e) =>
                             updateChoice(i, { text: e.target.value })
                           }
-                          placeholder={`Choice ${i + 1} text`}
+                          placeholder={t("choice-text-placeholder", {
+                            n: i + 1
+                          })}
                           className="h-14 text-lg"
                         />
                       </div>
@@ -269,8 +279,9 @@ export default function QuestionSlideEditorModal({
             {/* Explanation */}
             <div className="space-y-2">
               <div className="text-xl font-medium">
-                Explanation (shown when answer is wrong)
+                {t("explanation-title")}
               </div>
+
               <textarea
                 className={cn(
                   "w-full rounded-xl border border-base-gray bg-white px-5 py-4 text-lg",
@@ -279,7 +290,7 @@ export default function QuestionSlideEditorModal({
                 rows={6}
                 value={explanation}
                 onChange={(e) => setExplanation(e.target.value)}
-                placeholder="Explain why this is the correct answer..."
+                placeholder={t("explanation-placeholder")}
               />
             </div>
           </div>
@@ -294,7 +305,7 @@ export default function QuestionSlideEditorModal({
             disabled={!onDelete}
           >
             <Trash2 className="h-5 w-5 mr-2" />
-            Delete
+            {t("delete")}
           </Button>
 
           <Button
@@ -306,7 +317,7 @@ export default function QuestionSlideEditorModal({
             <span className="inline-flex w-6 justify-center">
               {saving ? <Spinner className="h-5 w-5" /> : null}
             </span>
-            Save
+            {saving ? t("saving") : t("save")}
           </Button>
         </div>
       </DialogContent>

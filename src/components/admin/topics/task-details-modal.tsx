@@ -17,7 +17,7 @@ import {
 
 import Spinner from "@/components/ui/Spinner-1"
 import useTaskContent from "@/hooks/instructor/useTaskContent"
-import { useLocale } from "next-intl"
+import { useLocale, useTranslations } from "next-intl"
 import TextSlideTypeModal, { TextSlideTemplate } from "./text-slide-type-modal"
 import TextSlideEditorModal, {
   ApiSlide,
@@ -66,55 +66,54 @@ type Milestone = {
 
 const MILESTONE_DEFS: Array<{
   key: MilestoneKey
-  title: string
-  emptyText: string
-  leftButtonLabel: string
+  titleKey: string
+  emptyTextKey: string
+  leftButtonLabelKey: string
   leftButtonMax: number
   videoMax: number
   questionMax: number
 }> = [
   {
     key: "foundation",
-    title: "Foundation",
-    emptyText: "No slides yet. Add your first slide below.",
-    leftButtonLabel: "Add Text Slide",
+    titleKey: "foundation",
+    emptyTextKey: "no-slides-yet",
+    leftButtonLabelKey: "add-text-slide",
     leftButtonMax: 10,
     videoMax: 1,
     questionMax: 5
   },
   {
     key: "input_collection",
-    title: "Input Collection",
-    emptyText:
-      "Start with input slides (text slides). Add them first, then video, then questions.",
-    leftButtonLabel: "Add Input Slide",
+    titleKey: "input-collection",
+    emptyTextKey: "input-slides-hint",
+    leftButtonLabelKey: "add-input-slide",
     leftButtonMax: 10,
     videoMax: 1,
     questionMax: 5
   },
   {
     key: "task_processing",
-    title: "Task Processing",
-    emptyText: "No slides yet. Add your first slide below.",
-    leftButtonLabel: "Add Text Slide",
+    titleKey: "task-processing",
+    emptyTextKey: "no-slides-yet",
+    leftButtonLabelKey: "add-text-slide",
     leftButtonMax: 10,
     videoMax: 1,
     questionMax: 5
   },
   {
     key: "the_task",
-    title: "The Task",
-    emptyText: "No slides yet. Add your first slide below.",
-    leftButtonLabel: "Add Text Slide",
+    titleKey: "the-task",
+    emptyTextKey: "no-slides-yet",
+    leftButtonLabelKey: "add-text-slide",
     leftButtonMax: 10,
     videoMax: 1,
     questionMax: 5
   },
   {
     key: "practice",
-    title: "Practice",
-    emptyText: "No slides yet. Add your first slide below.",
-    leftButtonLabel: "Add Text Slide",
+    titleKey: "practice",
+    emptyTextKey: "no-slides-yet",
+    leftButtonLabelKey: "add-text-slide",
     leftButtonMax: 10,
     videoMax: 1,
     questionMax: 5
@@ -140,12 +139,16 @@ type Props = {
   }) => void
 }
 
-function formatDuration(totalSeconds: number) {
+function formatDuration(
+  totalSeconds: number,
+  minLabel: string = "min",
+  secLabel: string = "sec"
+) {
   const s = Number(totalSeconds)
-  if (!Number.isFinite(s) || s < 0) return "0 min 0 sec"
+  if (!Number.isFinite(s) || s < 0) return `0 ${minLabel} 0 ${secLabel}`
   const mins = Math.floor(s / 60)
   const secs = Math.floor(s % 60)
-  return `${mins} min ${secs} sec`
+  return `${mins} ${minLabel} ${secs} ${secLabel}`
 }
 
 function countSlides(slides: Slide[]) {
@@ -176,8 +179,8 @@ function buildMilestonesFromApi(
 
     return {
       key: def.key,
-      label: def.title,
-      title: def.title,
+      label: def.titleKey,
+      title: def.titleKey,
 
       apiId: api?.id,
       milestoneTitle: String(api?.title ?? prevItem?.milestoneTitle ?? ""),
@@ -273,6 +276,7 @@ export default function TaskDetailsModal({
 }: Props) {
   const locale = useLocale()
   const dir = locale === "ar" ? "rtl" : "ltr"
+  const t = useTranslations("adminInstructorShell.task-details-modal")
 
   const query = useTaskContent(courseId, taskId, open)
   const loading = query.isLoading || query.isFetching
@@ -514,7 +518,6 @@ export default function TaskDetailsModal({
   const updateGoal = (index: number, value: string) =>
     setGoals((p) => p.map((g, i) => (i === index ? value : g)))
 
-  const milestoneSubtitle = milestones.map((m) => m.title)
   const hasIds = !!courseId && !!taskId
 
   const saveMutation = useMutation({
@@ -613,96 +616,97 @@ export default function TaskDetailsModal({
           className={cn(
             "task-details-modal",
             "flex flex-col gap-0 p-0 overflow-hidden bg-white",
-            "h-[90vh]",
-            "w-[95vw] !max-w-[95vw] sm:!max-w-[95vw]"
+            "h-[95vh] sm:h-[90vh]",
+            "w-[98vw] sm:w-[95vw] md:w-[90vw] lg:w-[85vw] xl:w-[80vw]",
+            "!max-w-[98vw] sm:!max-w-[95vw] md:!max-w-[90vw] lg:!max-w-[85vw] xl:!max-w-[80vw]"
           )}
         >
           {/* Header */}
-          <DialogHeader className="px-6 pt-5 pb-3 border-b border-b-base-gray shadow-xs">
-            <div className="flex items-center justify-between gap-3">
-              <DialogTitle className="flex items-center gap-2 text-lg font-semibold">
-                <BookOpen className="h-5 w-5" />
-                <span>
-                  Topic: <span className="font-semibold">{topicTitle}</span>
+          <DialogHeader className="px-3 sm:px-6 pt-3 sm:pt-5 pb-2 sm:pb-3 border-b border-b-base-gray shadow-xs">
+            <div className="flex items-center justify-between gap-2 sm:gap-3">
+              <DialogTitle className="flex items-center gap-1.5 sm:gap-2 text-sm sm:text-lg font-semibold min-w-0">
+                <BookOpen className="h-4 w-4 sm:h-5 sm:w-5 shrink-0" />
+                <span className="truncate">
+                  {t("topic")}: <span className="font-semibold">{topicTitle}</span>
                 </span>
               </DialogTitle>
 
               <Button
                 type="button"
                 variant="ghost"
-                className="h-9 w-10 rounded-md bg-base-gray"
+                className="h-8 w-8 sm:h-9 sm:w-10 rounded-md bg-base-gray shrink-0"
                 onClick={() => onOpenChange(false)}
               >
-                <X className="h-4 w-4" />
+                <X className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               </Button>
             </div>
           </DialogHeader>
 
           {/* Body */}
-          <div className="flex-1 overflow-y-auto px-5 py-5 bg-base-gray">
+          <div className="flex-1 overflow-y-auto px-3 sm:px-5 py-3 sm:py-5 bg-base-gray">
             {hasIds && loading ? (
-              <div className="flex items-center justify-center py-10">
+              <div className="flex items-center justify-center py-6 sm:py-10">
                 <Spinner />
               </div>
             ) : hasIds && error ? (
-              <div className="rounded-xl border border-destructive/30 bg-white p-4 text-sm">
-                Failed to load task content.
+              <div className="rounded-xl border border-destructive/30 bg-white p-3 sm:p-4 text-xs sm:text-sm">
+                {t("failed-to-load")}
               </div>
             ) : !hasIds ? (
-              <div className="rounded-xl border bg-white p-4 text-sm text-muted-foreground">
-                This task has no id yet, so content can’t be fetched. (Create
-                mode)
+              <div className="rounded-xl border bg-white p-3 sm:p-4 text-xs sm:text-sm text-muted-foreground">
+                {t("no-id-yet")}
               </div>
             ) : null}
 
-            <div className="mt-5 space-y-6">
+            <div className="mt-3 sm:mt-5 space-y-4 sm:space-y-6">
               {/* Task Information */}
               <Card className="shadow-sm bg-white">
-                <CardContent className="p-5 space-y-4">
+                <CardContent className="p-3 sm:p-5 space-y-3 sm:space-y-4">
                   <div className="flex items-center gap-2 text-primary font-semibold">
-                    <span className="text-sm">📝</span>
-                    <span>Task Information</span>
+                    <span className="text-xs sm:text-sm">📝</span>
+                    <span className="text-sm sm:text-base">{t("task-information")}</span>
                   </div>
 
                   <Separator className="bg-primary h-[2px]" />
 
                   <div className="space-y-2">
-                    <div className="text-sm font-medium">Task Title:</div>
+                    <div className="text-xs sm:text-sm font-medium">{t("task-title")}:</div>
                     <Input
                       value={title}
                       onChange={(e) => setTitle(e.target.value)}
-                      placeholder="Task title"
+                      placeholder={t("task-title-placeholder")}
+                      className="text-sm sm:text-base h-9 sm:h-10"
                     />
                   </div>
 
                   <div className="space-y-2">
-                    <div className="text-sm font-medium">Goals:</div>
+                    <div className="text-xs sm:text-sm font-medium">{t("goals")}:</div>
 
-                    <div className="space-y-3">
+                    <div className="space-y-2 sm:space-y-3">
                       {goals.map((g, idx) => (
                         <div
                           key={idx}
-                          className="flex items-center gap-3 rounded-lg p-3 bg-muted/10"
+                          className="flex items-center gap-2 sm:gap-3 rounded-lg p-2 sm:p-3 bg-muted/10"
                         >
-                          <div className="w-8 text-primary font-semibold text-sm text-center">
+                          <div className="w-6 sm:w-8 text-primary font-semibold text-xs sm:text-sm text-center shrink-0">
                             {idx + 1}.
                           </div>
 
                           <Input
                             value={g}
                             onChange={(e) => updateGoal(idx, e.target.value)}
-                            placeholder={`goal ${idx + 1}`}
-                            className="bg-white"
+                            placeholder={`${t("goal-placeholder")} ${idx + 1}`}
+                            className="bg-white text-sm sm:text-base h-8 sm:h-9"
                           />
 
                           <Button
                             type="button"
                             variant="outline"
-                            className="h-9 w-9 px-0"
+                            className="h-8 w-8 sm:h-9 sm:w-9 px-0 shrink-0"
                             onClick={() => removeGoal(idx)}
                             aria-label="Remove goal"
                           >
-                            <X className="h-4 w-4 text-destructive" />
+                            <X className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-destructive" />
                           </Button>
                         </div>
                       ))}
@@ -713,12 +717,12 @@ export default function TaskDetailsModal({
                       variant="outline"
                       onClick={addGoal}
                       className={cn(
-                        "w-full h-12 border-dashed border-2",
+                        "w-full h-10 sm:h-12 border-dashed border-2 text-sm sm:text-base",
                         "text-primary hover:text-primary"
                       )}
                     >
-                      <Plus className="h-4 w-4 mr-2" />
-                      Add Goal
+                      <Plus className="h-3.5 w-3.5 sm:h-4 sm:w-4 me-1.5 sm:me-2" />
+                      {t("add-goal")}
                     </Button>
                   </div>
                 </CardContent>
@@ -726,22 +730,22 @@ export default function TaskDetailsModal({
 
               {/* Milestones */}
               <Card className="shadow-sm bg-white">
-                <CardContent className="p-5 space-y-4">
-                  <div className="flex items-center gap-2">
-                    <Pin className="h-4 w-4 text-orange-500" />
-                    <div className="font-semibold text-orange-500">
-                      Milestones{" "}
-                      <span className="font-medium">(Default: 5 required)</span>
+                <CardContent className="p-3 sm:p-5 space-y-3 sm:space-y-4">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <Pin className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-orange-500" />
+                    <div className="font-semibold text-orange-500 text-sm sm:text-base">
+                      {t("milestones")}{" "}
+                      <span className="font-medium text-xs sm:text-sm">{t("milestones-default")}</span>
                     </div>
                   </div>
 
-                  <div className="text-sm text-muted-foreground">
-                    {milestoneSubtitle}
+                  <div className="text-xs sm:text-sm text-muted-foreground">
+                    {milestones.map((m) => t(m.title)).join(", ")}
                   </div>
 
                   <Separator className="bg-orange-500 h-[2px]" />
 
-                  <div className="space-y-3">
+                  <div className="space-y-2 sm:space-y-3">
                     {milestones.map((m, idx) => {
                       const def = MILESTONE_DEFS[idx]
 
@@ -750,6 +754,7 @@ export default function TaskDetailsModal({
                           key={m.key}
                           milestone={m}
                           def={def}
+                          t={t}
                           onEditSlide={handleEditSlide}
                           onToggle={() =>
                             setMilestones((prev) =>
@@ -784,23 +789,24 @@ export default function TaskDetailsModal({
           </div>
 
           {/* Footer */}
-          <div className="border-t bg-white px-6 py-4 flex justify-end gap-3">
+          <div className="border-t bg-white px-3 sm:px-6 py-3 sm:py-4 flex flex-col-reverse sm:flex-row justify-end gap-2 sm:gap-3">
             <Button
               type="button"
               variant="outline"
               onClick={() => onOpenChange(false)}
+              className="w-full sm:w-auto text-sm sm:text-base h-9 sm:h-10"
             >
-              Close
+              {t("close")}
             </Button>
 
             <Button
               type="button"
-              className="bg-orange-500 hover:bg-orange-600 text-white px-8"
+              className="w-full sm:w-auto bg-orange-500 hover:bg-orange-600 text-white px-4 sm:px-8 text-sm sm:text-base h-9 sm:h-10"
               onClick={onSaveTask}
               disabled={saveMutation.isPending}
             >
               {saveMutation.isPending ? <Spinner /> : null}
-              Save
+              {t("save")}
             </Button>
           </div>
         </DialogContent>
@@ -812,6 +818,7 @@ export default function TaskDetailsModal({
 function MilestonePanel({
   milestone,
   def,
+  t,
   onToggle,
   onUpdate,
   onRequestAddTextSlide,
@@ -821,6 +828,7 @@ function MilestonePanel({
 }: {
   milestone: UiMilestone
   def: (typeof MILESTONE_DEFS)[number]
+  t: (key: string) => string
   onToggle: () => void
   onUpdate: (patch: Partial<UiMilestone>) => void
   onRequestAddTextSlide: (milestoneKey: MilestoneKey) => void
@@ -841,44 +849,44 @@ function MilestonePanel({
   function slideLabel(slideType: string) {
     switch (slideType) {
       case "image_1":
-        return "Text - 1 Image"
+        return t("text-1-image")
       case "image_2":
-        return "Text - 2 Images"
+        return t("text-2-images")
       case "image_3":
-        return "Text - 3 Images"
+        return t("text-3-images")
       case "video_1":
       case "video_2":
-        return "Video"
+        return t("video")
       case "question":
-        return "Question"
+        return t("question")
       default:
         return slideType
     }
   }
 
   return (
-    <div className="rounded-2xl border border-base-gray bg-white overflow-hidden">
+    <div className="rounded-xl sm:rounded-2xl border border-base-gray bg-white overflow-hidden">
       {/* Header */}
       <button
         type="button"
         onClick={onToggle}
-        className="w-full flex items-center justify-between gap-3 px-6 py-5 text-left bg-white"
+        className="w-full flex items-center justify-between gap-2 sm:gap-3 px-3 sm:px-6 py-3 sm:py-5 text-left bg-white"
       >
-        <div className="flex items-center gap-6 min-w-0">
-          <div className="text-2xl font-semibold truncate">
-            {milestone.label}
+        <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-6 min-w-0 flex-1">
+          <div className="text-base sm:text-2xl font-semibold truncate">
+            {t(milestone.label)}
           </div>
 
-          <div className="flex items-center gap-2 rounded-md border border-base-gray bg-white px-3 py-2 text-sm text-muted-foreground">
-            <Clock className="h-4 w-4" />
-            <span className="text-foreground">{formatDuration(seconds)}</span>
-            <span className="italic text-xs">(auto-calc)</span>
+          <div className="flex items-center gap-1.5 sm:gap-2 rounded-md border border-base-gray bg-white px-2 sm:px-3 py-1 sm:py-2 text-xs sm:text-sm text-muted-foreground">
+            <Clock className="h-3 w-3 sm:h-4 sm:w-4" />
+            <span className="text-foreground">{formatDuration(seconds, t("min"), t("sec"))}</span>
+            <span className="italic text-[10px] sm:text-xs hidden xs:inline">{t("auto-calc")}</span>
           </div>
         </div>
 
         <ChevronDown
           className={cn(
-            "h-5 w-5 text-muted-foreground transition-transform",
+            "h-4 w-4 sm:h-5 sm:w-5 text-muted-foreground transition-transform shrink-0",
             milestone.open ? "rotate-180" : "rotate-0"
           )}
         />
@@ -886,59 +894,60 @@ function MilestonePanel({
 
       {milestone.open ? (
         <div className="border-t border-base-gray bg-white">
-          <div className="px-6 py-6">
+          <div className="px-3 sm:px-6 py-4 sm:py-6">
             {/* Editable milestone info */}
-            <div className="grid gap-4 sm:grid-cols-12 mb-6">
-              <div className="sm:col-span-12 space-y-2">
-                <div className="text-sm font-medium">Milestone Title</div>
+            <div className="grid gap-3 sm:gap-4 sm:grid-cols-12 mb-4 sm:mb-6">
+              <div className="sm:col-span-12 space-y-1.5 sm:space-y-2">
+                <div className="text-xs sm:text-sm font-medium">{t("milestone-title")}</div>
                 <Input
                   value={milestone.milestoneTitle}
                   onChange={(e) => onUpdate({ milestoneTitle: e.target.value })}
-                  placeholder="Milestone title"
+                  placeholder={t("milestone-title-placeholder")}
+                  className="text-sm sm:text-base h-9 sm:h-10"
                 />
               </div>
 
-              <div className="sm:col-span-12 space-y-2">
-                <div className="text-sm font-medium">Description</div>
+              <div className="sm:col-span-12 space-y-1.5 sm:space-y-2">
+                <div className="text-xs sm:text-sm font-medium">{t("description")}</div>
                 <textarea
                   className={cn(
-                    "w-full rounded-md border border-base-gray bg-white px-3 py-2 text-sm",
+                    "w-full rounded-md border border-base-gray bg-white px-2 sm:px-3 py-2 text-xs sm:text-sm",
                     "focus-visible:border-secondary focus-visible:ring-2 focus-visible:ring-secondary/30 outline-none"
                   )}
                   rows={3}
                   value={milestone.description}
                   onChange={(e) => onUpdate({ description: e.target.value })}
-                  placeholder="Milestone description"
+                  placeholder={t("description-placeholder")}
                 />
               </div>
             </div>
 
             {/* Slides area */}
             {milestone.slides.length ? (
-              <div className="space-y-4">
+              <div className="space-y-2 sm:space-y-4">
                 {milestone.slides.map((s, idx) => (
                   <button
                     key={s.id ?? `${s.slide_type}-${idx}`}
                     type="button"
                     onClick={() => onEditSlide(milestone.key, idx, s)}
                     className={cn(
-                      "w-full rounded-2xl border-2 border-blue-600 bg-white px-6 py-6",
-                      "flex items-center justify-between gap-4",
+                      "w-full rounded-xl sm:rounded-2xl border-2 border-blue-600 bg-white px-3 sm:px-6 py-3 sm:py-6",
+                      "flex items-center justify-between gap-2 sm:gap-4",
                       "text-left",
                       "hover:bg-blue-50/30 transition-colors",
                       "focus:outline-none focus-visible:ring-2 focus-visible:ring-secondary/30"
                     )}
                   >
-                    <div className="flex items-center gap-5 min-w-0">
-                      <div className="h-14 w-14 rounded-2xl bg-muted/20 grid place-items-center text-3xl">
+                    <div className="flex items-center gap-2 sm:gap-5 min-w-0">
+                      <div className="h-10 w-10 sm:h-14 sm:w-14 rounded-xl sm:rounded-2xl bg-muted/20 grid place-items-center text-xl sm:text-3xl shrink-0">
                         📄
                       </div>
 
                       <div className="min-w-0">
-                        <div className="text-xl font-semibold truncate">
-                          {s.title || "Untitled"}
+                        <div className="text-sm sm:text-xl font-semibold truncate">
+                          {s.title || t("untitled")}
                         </div>
-                        <div className="text-sm text-muted-foreground">
+                        <div className="text-xs sm:text-sm text-muted-foreground">
                           {slideLabel(s.slide_type)}
                         </div>
                       </div>
@@ -947,7 +956,7 @@ function MilestonePanel({
                     <Button
                       type="button"
                       variant="outline"
-                      className="h-14 w-24 rounded-xl border-base-gray"
+                      className="h-10 w-10 sm:h-14 sm:w-24 rounded-lg sm:rounded-xl border-base-gray shrink-0"
                       onClick={(e) => {
                         e.stopPropagation()
                         onUpdate({
@@ -961,28 +970,28 @@ function MilestonePanel({
                 ))}
               </div>
             ) : (
-              <div className="h-[220px] rounded-xl bg-white flex flex-col items-center justify-center gap-3 text-center">
-                <div className="text-4xl opacity-40">📄</div>
-                <div className="text-lg text-muted-foreground">
-                  {def.emptyText}
+              <div className="h-[160px] sm:h-[220px] rounded-xl bg-white flex flex-col items-center justify-center gap-2 sm:gap-3 text-center px-4">
+                <div className="text-3xl sm:text-4xl opacity-40">📄</div>
+                <div className="text-sm sm:text-lg text-muted-foreground">
+                  {t(def.emptyTextKey)}
                 </div>
               </div>
             )}
 
             {/* Buttons row */}
-            <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div className="mt-6 sm:mt-10 grid grid-cols-1 gap-2 sm:gap-4 md:grid-cols-3">
               <Button
                 type="button"
                 disabled={textDisabled}
                 onClick={() => onRequestAddTextSlide(milestone.key)}
                 className={cn(
-                  "h-14 justify-center text-base font-semibold text-white",
+                  "h-11 sm:h-14 justify-center text-xs sm:text-base font-semibold text-white",
                   textDisabled
                     ? "bg-blue-600/40 cursor-not-allowed hover:bg-blue-600/40"
                     : "bg-blue-600 hover:bg-blue-700"
                 )}
               >
-                📄 {def.leftButtonLabel} ({counts.text}/{def.leftButtonMax})
+                📄 {t(def.leftButtonLabelKey)} ({counts.text}/{def.leftButtonMax})
               </Button>
 
               <Button
@@ -991,12 +1000,14 @@ function MilestonePanel({
                 disabled={videoDisabled}
                 onClick={() => onRequestAddVideoSlide(milestone.key)}
                 className={cn(
-                  "h-14 justify-center text-base font-semibold border-base-gray",
+                  "h-11 sm:h-14 justify-center text-xs sm:text-base font-semibold border-base-gray",
                   videoDisabled && "opacity-60 cursor-not-allowed"
                 )}
               >
-                🎥 Add Video Slide ({counts.video}/{def.videoMax}){" "}
-                <span className="ms-2 font-semibold">Required</span>
+                <span className="truncate">
+                  🎥 {t("add-video-slide")} ({counts.video}/{def.videoMax})
+                </span>
+                <span className="ms-1 sm:ms-2 font-semibold hidden sm:inline">{t("required")}</span>
               </Button>
 
               <Button
@@ -1004,13 +1015,13 @@ function MilestonePanel({
                 disabled={questionDisabled}
                 onClick={() => onRequestAddQuestionSlide(milestone.key)}
                 className={cn(
-                  "h-14 justify-center text-base font-semibold text-white",
+                  "h-11 sm:h-14 justify-center text-xs sm:text-base font-semibold text-white",
                   questionDisabled
                     ? "bg-orange-500/40 cursor-not-allowed hover:bg-orange-500/40"
                     : "bg-orange-500 hover:bg-orange-600"
                 )}
               >
-                ❓ Add Question Slide ({counts.question}/{def.questionMax})
+                ❓ {t("add-question-slide")} ({counts.question}/{def.questionMax})
               </Button>
             </div>
           </div>

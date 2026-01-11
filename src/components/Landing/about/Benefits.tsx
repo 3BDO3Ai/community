@@ -5,10 +5,6 @@ import { useTranslations } from 'next-intl'
 import BenefitCard from './BenefitCard'
 import { Benefits as BenefitType } from '@/types/About'
 
-interface Props {
-  benefits: BenefitType[]
-}
-
 export default function Benefits() {
   const t = useTranslations('common')
   const benefits: BenefitType[] = [

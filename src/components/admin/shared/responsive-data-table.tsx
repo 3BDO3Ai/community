@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { cn } from "@/lib/utils"
-import { MoreHorizontal, X } from "lucide-react"
+import { MoreHorizontal } from "lucide-react"
 import { useTranslations } from "next-intl"
 
 import {
@@ -15,15 +15,6 @@ import {
 } from "@/components/ui/table"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Checkbox } from "@/components/ui/checkbox"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue
-} from "@/components/ui/select"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -307,7 +298,7 @@ export function ResponsiveDataTable<T>({
   data,
   columns,
   toolbar,
-  headTitle,
+  headTitle: _headTitle,
   showRowNumbers = false,
   rowNumberHeader = "No.",
   rowNumberId = "no",
@@ -317,7 +308,7 @@ export function ResponsiveDataTable<T>({
   rowNumberMobileLabel = "No.",
 
   rowActions,
-  actionsHeader = "Actions",
+  actionsHeader: _actionsHeader = "Actions",
   actionsMenuLabel,
   actionsTriggerAriaLabel = "Open actions",
   getRowId,
@@ -330,12 +321,12 @@ export function ResponsiveDataTable<T>({
   pagination,
   direction = "ltr",
 
-  filters: filtersConfig,
-  filterValues,
-  onFilterValuesChange,
-  showClearFilters = true,
-  clearFiltersLabel = "clear-filters",
-  resetPageOnFilterChange = true
+  filters: _filtersConfig,
+  filterValues: _filterValues,
+  onFilterValuesChange: _onFilterValuesChange,
+  showClearFilters: _showClearFilters = true,
+  clearFiltersLabel: _clearFiltersLabel = "clear-filters",
+  resetPageOnFilterChange: _resetPageOnFilterChange = true
 }: ResponsiveDataTableProps<T>) {
   const isRtl = direction === "rtl"
   const tCommon = useTranslations("common")
@@ -348,10 +339,14 @@ export function ResponsiveDataTable<T>({
     (v: React.ReactNode) => (typeof v === "string" ? tCommon(v) : v),
     [tCommon]
   )
-  const trText = React.useCallback(
-    (v?: React.ReactNode) => (typeof v === "string" ? tCommon(v) : undefined),
-    [tCommon]
-  )
+
+  // Suppress unused filter-related props (for future use)
+  void _filtersConfig
+  void _filterValues
+  void _onFilterValuesChange
+  void _showClearFilters
+  void _clearFiltersLabel
+  void _resetPageOnFilterChange
 
   const rows = data ?? []
   const hasActions = !!rowActions
@@ -413,215 +408,6 @@ export function ResponsiveDataTable<T>({
     rowNumberCellClassName,
     rowNumberBase
   ])
-
-  /** Filters (controlled/uncontrolled) */
-  const filters = React.useMemo(() => filtersConfig ?? [], [filtersConfig])
-
-  const [internalFilterValues, setInternalFilterValues] =
-    React.useState<DataTableFilterValues>({})
-
-  const effectiveFilterValues = filterValues ?? internalFilterValues
-
-  const setFiltersValue = React.useCallback(
-    (next: DataTableFilterValues) => {
-      if (!filterValues) setInternalFilterValues(next)
-      onFilterValuesChange?.(next)
-    },
-    [filterValues, onFilterValuesChange]
-  )
-
-  const setFilterValue = React.useCallback(
-    (id: string, value: any) => {
-      const next = { ...effectiveFilterValues, [id]: value }
-      // remove undefined keys to keep payload clean
-      if (value === undefined) delete next[id]
-
-      setFiltersValue(next)
-
-      if (pagination && resetPageOnFilterChange && pagination.page !== 1) {
-        pagination.onPageChange(1)
-      }
-    },
-    [
-      effectiveFilterValues,
-      setFiltersValue,
-      pagination,
-      resetPageOnFilterChange
-    ]
-  )
-
-  const clearFilters = React.useCallback(() => {
-    setFiltersValue({})
-    if (pagination && resetPageOnFilterChange && pagination.page !== 1) {
-      pagination.onPageChange(1)
-    }
-  }, [setFiltersValue, pagination, resetPageOnFilterChange])
-
-  const hasAnyFilterValue = React.useMemo(() => {
-    const vals = effectiveFilterValues ?? {}
-    return Object.keys(vals).some((k) => {
-      const v = vals[k]
-      if (v === undefined || v === null) return false
-      if (typeof v === "string") return v.trim().length > 0
-      if (typeof v === "object") return Object.keys(v).length > 0
-      return true
-    })
-  }, [effectiveFilterValues])
-
-  const renderFilterControl = React.useCallback(
-    (f: DataTableFilter) => {
-      const value = effectiveFilterValues[f.id]
-      const clearOne = () => setFilterValue(f.id, undefined)
-
-      if (f.type === "custom") {
-        return f.render?.({
-          value,
-          values: effectiveFilterValues,
-          setValue: (v) => setFilterValue(f.id, v),
-          clear: clearOne
-        })
-      }
-
-      if (f.type === "text") {
-        return (
-          <Input
-            value={value ?? ""}
-            placeholder={trText(f.placeholder)}
-            onChange={(e) => setFilterValue(f.id, e.target.value)}
-            className="h-9"
-          />
-        )
-      }
-
-      if (f.type === "number") {
-        return (
-          <Input
-            type="number"
-            value={value ?? ""}
-            min={f.min}
-            max={f.max}
-            step={f.step}
-            placeholder={trText(f.placeholder)}
-            onChange={(e) =>
-              setFilterValue(
-                f.id,
-                e.target.value === "" ? undefined : Number(e.target.value)
-              )
-            }
-            className="h-9"
-          />
-        )
-      }
-
-      if (f.type === "toggle") {
-        return (
-          <div
-            className={cn(
-              "flex items-center gap-2",
-              isRtl && "flex-row-reverse"
-            )}
-          >
-            <Checkbox
-              checked={!!value}
-              onCheckedChange={(checked) => setFilterValue(f.id, !!checked)}
-            />
-            {f.placeholder ? (
-              <span className="text-sm text-muted-foreground">
-                {trNode(f.placeholder)}
-              </span>
-            ) : null}
-          </div>
-        )
-      }
-
-      if (f.type === "select") {
-        return (
-          <Select
-            value={
-              value === undefined || value === null ? undefined : String(value)
-            }
-            onValueChange={(v) => setFilterValue(f.id, v)}
-          >
-            <SelectTrigger className="h-9 min-w-[180px]">
-              <SelectValue
-                placeholder={trText(f.placeholder) ?? tCommon("select")}
-              />
-            </SelectTrigger>
-            <SelectContent align={menuAlign}>
-              {(f.options ?? []).map((opt) => (
-                <SelectItem key={opt.value} value={opt.value}>
-                  {trNode(opt.label)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        )
-      }
-
-      if (f.type === "date") {
-        // store ISO date "YYYY-MM-DD"
-        return (
-          <Input
-            type="date"
-            value={value ?? ""}
-            onChange={(e) => setFilterValue(f.id, e.target.value || undefined)}
-            className="h-9"
-          />
-        )
-      }
-
-      if (f.type === "dateRange") {
-        const from = value?.from ?? ""
-        const to = value?.to ?? ""
-
-        return (
-          <div
-            className={cn(
-              "flex items-center gap-2",
-              isRtl && "flex-row-reverse"
-            )}
-          >
-            <Input
-              type="date"
-              value={from}
-              placeholder={trText(f.fromPlaceholder)}
-              onChange={(e) =>
-                setFilterValue(f.id, {
-                  from: e.target.value || undefined,
-                  to: to || undefined
-                })
-              }
-              className="h-9"
-            />
-            <span className="text-muted-foreground">—</span>
-            <Input
-              type="date"
-              value={to}
-              placeholder={trText(f.toPlaceholder)}
-              onChange={(e) =>
-                setFilterValue(f.id, {
-                  from: from || undefined,
-                  to: e.target.value || undefined
-                })
-              }
-              className="h-9"
-            />
-          </div>
-        )
-      }
-
-      return null
-    },
-    [
-      effectiveFilterValues,
-      isRtl,
-      menuAlign,
-      setFilterValue,
-      tCommon,
-      trNode,
-      trText
-    ]
-  )
 
   /** Empty / indices */
   const isEmpty = !loading && pagedRows.length === 0

@@ -8,7 +8,6 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { LogOut, User } from "lucide-react"
-import Cookies from "js-cookie"
 import { useRouter } from "@/i18n/routing"
 import { useLogout } from "@/hooks/auth/useLogout"
 

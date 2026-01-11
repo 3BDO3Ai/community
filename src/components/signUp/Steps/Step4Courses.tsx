@@ -15,7 +15,7 @@ interface SignupStep4Props {
   surveyAnswers: { survey_id: number; answer_id: number }[] | null;
 }
 
-const SignupStep4 = ({ formData, surveyAnswers }: SignupStep4Props) => {
+const SignupStep4 = ({ formData, surveyAnswers: _surveyAnswers }: SignupStep4Props) => {
 //   const { mutate, isPending, ErrorCheck } = useSignUp();
   const [selectedCourseId, setSelectedCourseId] = useState<number>(0);
 

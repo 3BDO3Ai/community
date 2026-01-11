@@ -8,17 +8,16 @@ import { useTranslations } from 'next-intl';
 interface Course {
   id: number;
   title: string;
-  category: string;
-  image: string;
-  students_count: number;
-  price_string: string;
-  rate: number;
-  reviews_count: number;
+  category?: string;
+  image?: string;
+  students_count?: number;
+  price_string?: string;
+  rate?: number;
+  reviews_count?: number;
   link?: string;
   duration?: number;
-  teacher?: {
-    full_name: string;
-  };
+  teacher?: unknown;
+  [key: string]: unknown;
 }
 
 interface CourseGridProps {
@@ -76,7 +75,7 @@ const CourseGrid: React.FC<CourseGridProps> = ({
         {/* Course Grid Skeleton */}
         <div className={`grid ${getGridCols()} gap-6`}>
           {Array.from({ length: skeletonCount }).map((_, index) => (
-            <CourseCard key={index} course={{} as Course} isLoading={true} />
+            <CourseCard key={index} course={{} as any} isLoading={true} />
           ))}
         </div>
       </div>
@@ -136,7 +135,7 @@ const CourseGrid: React.FC<CourseGridProps> = ({
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: index * 0.1 }}
           >
-            <CourseCard course={course} />
+            <CourseCard course={course as any} />
           </motion.div>
         ))}
       </motion.div>

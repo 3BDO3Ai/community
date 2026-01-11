@@ -45,9 +45,6 @@ export default function CoursesHeaderActions() {
 
   const [open, setOpen] = React.useState(false)
   const [courseName, setCourseName] = React.useState("")
-  const [courseValue, setCourseValue] = React.useState<string>("")
-
-  const [price, setPrice] = React.useState<string>("")
   const [categoryId, setCategoryId] = React.useState<string>("")
 
   const [categories, setCategories] = React.useState<CategoryDto[]>([])
@@ -90,9 +87,6 @@ export default function CoursesHeaderActions() {
     setOpen(false)
   }
 
-  const valueNum = Number(courseValue)
-  const priceNum = Number(price)
-
   const isValid = courseName.trim().length > 0 && categoryId.trim().length > 0
 
   return (
@@ -131,8 +125,6 @@ export default function CoursesHeaderActions() {
           setOpen(v)
           if (!v) {
             setCourseName("")
-            setCourseValue("")
-            setPrice("")
             setCategoryId("")
           }
         }}

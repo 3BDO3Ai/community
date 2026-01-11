@@ -1,4 +1,3 @@
-import { ApiResponse } from "@/types/coursesPageInterfaces"
 import { api } from "../api/auth.api"
 import {
   CourseMapApiResponse,

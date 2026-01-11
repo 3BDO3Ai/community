@@ -21,7 +21,7 @@ export default function Page() {
 
   const query = useCourseMap(courseId)
 
-  const { isLoading, isError, data } = query
+  const { isLoading, data } = query
   const topics: CourseMapFormTopic[] =
     data?.course?.topics?.map(
       (t): CourseMapFormTopic => ({

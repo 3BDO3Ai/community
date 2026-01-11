@@ -3,7 +3,6 @@
 import Image from "next/image"
 import { motion } from "framer-motion"
 import SectionHeader from "@/components/shared/SectionHeader"
-import { AboutUs } from "@/types/About"
 
 export default function AboutHero() {
     const cards = [

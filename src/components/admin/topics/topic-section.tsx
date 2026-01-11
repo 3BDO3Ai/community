@@ -13,7 +13,6 @@ import {
   ChevronUp,
   ClipboardList,
   FileText,
-  List,
   Plus,
   Trash2
 } from "lucide-react"
@@ -78,7 +77,7 @@ function levelBorder(level: TopicLevel) {
 }
 
 export default function TopicSection({
-  topicId,
+  topicId: _topicId,
   topicIndex,
   control,
   removeTopic

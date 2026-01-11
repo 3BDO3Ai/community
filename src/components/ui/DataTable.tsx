@@ -15,7 +15,13 @@ import {
 
 import type MetaInterface from "@/types/MetaInterface"
 import { Typography } from "./typography"
-import { TableColumn } from "@/app/[locale]/(dashboard2)/(instructor)/instructor-dashboard2/users/columns"
+
+export interface TableColumn {
+  key: string
+  label: string
+  sortable?: boolean
+  render?: (row: any) => React.ReactNode
+}
 
 interface DataTableProps {
   data: any[]

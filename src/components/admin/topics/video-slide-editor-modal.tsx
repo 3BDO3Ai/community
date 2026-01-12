@@ -1,12 +1,18 @@
 "use client"
 
 import * as React from "react"
-import { X, Trash2 } from "lucide-react"
+import { X, Trash2, Clapperboard } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Dialog, DialogContent } from "@/components/ui/dialog"
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle
+} from "@/components/ui/dialog"
 import Spinner from "@/components/ui/Spinner-1"
+import { toast } from "sonner"
 import type { ApiSlide } from "./text-slide-editor-modal"
 import { useLocale, useTranslations } from "next-intl"
 
@@ -55,10 +61,24 @@ export default function VideoSlideEditorModal({
     setTranscription(String((initial as any)?.transcription ?? ""))
   }, [open, initial])
 
-  const canSave = title.trim().length > 0 && isValidUrl(videoUrl.trim())
+  const canSave =
+    title.trim().length > 0 &&
+    isValidUrl(videoUrl.trim()) &&
+    subtitle.trim().length > 0
 
   const handleSave = async () => {
-    if (!canSave) return
+    if (!title.trim()) {
+      toast.error(t("title-required"))
+      return
+    }
+    if (!isValidUrl(videoUrl.trim())) {
+      toast.error(t("youtube-url-required"))
+      return
+    }
+    if (!subtitle.trim()) {
+      toast.error(t("subtitle-required"))
+      return
+    }
     try {
       setSaving(true)
 
@@ -83,30 +103,52 @@ export default function VideoSlideEditorModal({
       <DialogContent
         dir={dir}
         className={cn(
+          "task-details-modal",
           "p-0 overflow-hidden bg-white",
           "w-[98vw] sm:w-[95vw] md:w-[90vw] lg:w-[85vw]",
           "!max-w-[98vw] sm:!max-w-[95vw] md:!max-w-[90vw] lg:!max-w-[1100px]",
           "h-[95vh] sm:h-[90vh] flex flex-col gap-0"
         )}
       >
-        {/* Top bar */}
-        <div className="px-4 sm:px-6 md:px-8 py-4 sm:py-6 flex items-center justify-between">
-          <Button
-            type="button"
-            variant="outline"
-            className="h-10 w-10 sm:h-12 sm:w-16 md:h-14 md:w-20 rounded-lg sm:rounded-xl border-base-gray"
-            onClick={() => onOpenChange(false)}
-          >
-            <X className="h-4 w-4 sm:h-5 sm:w-5 md:h-6 md:w-6" />
-          </Button>
-        </div>
+        <DialogHeader className="px-4 sm:px-6 md:px-10 py-4 sm:py-6 md:py-8 border-b border-black/[0.06]">
+          <div className="flex items-center justify-between gap-2 sm:gap-3">
+            <DialogTitle className="flex items-center gap-2 sm:gap-3 text-base sm:text-lg md:text-xl font-semibold min-w-0">
+              <div
+                className={cn(
+                  "shrink-0 grid place-items-center",
+                  "h-9 w-9 sm:h-10 sm:w-10 rounded-xl",
+                  "bg-gradient-to-br from-slate-100 to-slate-50",
+                  "border border-black/[0.06]"
+                )}
+              >
+                <Clapperboard className="h-4 w-4 sm:h-5 sm:w-5 text-slate-600" />
+              </div>
+              <span className="truncate">{t("upload")}</span>
+            </DialogTitle>
+
+            <Button
+              type="button"
+              variant="ghost"
+              className={cn(
+                "h-9 w-9 sm:h-10 sm:w-10 rounded-xl shrink-0",
+                "bg-slate-100 hover:bg-slate-200",
+                "transition-colors"
+              )}
+              onClick={() => onOpenChange(false)}
+            >
+              <X className="h-4 w-4 sm:h-5 sm:w-5 text-slate-600" />
+            </Button>
+          </div>
+        </DialogHeader>
 
         {/* Content */}
         <div className="flex-1 overflow-y-auto px-4 sm:px-6 md:px-10 pb-6 sm:pb-8 md:pb-10">
           <div className="space-y-4 sm:space-y-6">
             {/* Title */}
             <div className="space-y-1.5 sm:space-y-2">
-              <div className="text-base sm:text-lg md:text-xl font-medium">{t("title")}</div>
+              <div className="text-base sm:text-lg md:text-xl font-medium">
+                {t("title")}
+              </div>
               <Input
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
@@ -117,7 +159,9 @@ export default function VideoSlideEditorModal({
 
             {/* YouTube URL */}
             <div className="space-y-1.5 sm:space-y-2">
-              <div className="text-base sm:text-lg md:text-xl font-medium">{t("youtube-url")} *</div>
+              <div className="text-base sm:text-lg md:text-xl font-medium">
+                {t("youtube-url")} *
+              </div>
               <Input
                 value={videoUrl}
                 onChange={(e) => setVideoUrl(e.target.value)}
@@ -132,7 +176,9 @@ export default function VideoSlideEditorModal({
 
             {/* Subtitle */}
             <div className="space-y-1.5 sm:space-y-2">
-              <div className="text-base sm:text-lg md:text-xl font-medium">{t("subtitle")}</div>
+              <div className="text-base sm:text-lg md:text-xl font-medium">
+                {t("subtitle")}
+              </div>
               <textarea
                 className={cn(
                   "w-full rounded-lg sm:rounded-xl border border-base-gray bg-white px-3 sm:px-4 md:px-5 py-2 sm:py-3 md:py-4 text-sm sm:text-base md:text-lg",
@@ -147,7 +193,9 @@ export default function VideoSlideEditorModal({
 
             {/* Transcription */}
             <div className="space-y-1.5 sm:space-y-2">
-              <div className="text-base sm:text-lg md:text-xl font-medium">{t("transcription")}</div>
+              <div className="text-base sm:text-lg md:text-xl font-medium">
+                {t("transcription")}
+              </div>
               <textarea
                 className={cn(
                   "w-full rounded-lg sm:rounded-xl border border-base-gray bg-white px-3 sm:px-4 md:px-5 py-2 sm:py-3 md:py-4 text-sm sm:text-base md:text-lg",
@@ -166,26 +214,46 @@ export default function VideoSlideEditorModal({
         </div>
 
         {/* Footer */}
-        <div className="border-t border-base-gray px-4 sm:px-6 md:px-10 py-4 sm:py-5 md:py-6 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-3 sm:gap-4">
-          <Button
-            type="button"
-            className="h-10 sm:h-12 md:h-14 px-4 sm:px-6 md:px-10 rounded-lg sm:rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm sm:text-base md:text-xl w-full sm:w-auto"
-            onClick={onDelete}
-            disabled={!onDelete}
-          >
-            <Trash2 className="h-4 w-4 sm:h-5 sm:w-5 me-1.5 sm:me-2" />
-            {t("delete")}
-          </Button>
+        <div
+          className={cn(
+            "border-t border-black/[0.06] bg-white",
+            "px-4 sm:px-6 md:px-10 py-4 sm:py-5",
+            "flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-3 sm:gap-4"
+          )}
+        >
+          {onDelete && (
+            <Button
+              type="button"
+              variant="ghost"
+              className={cn(
+                "h-10 sm:h-11 md:h-12 px-4 sm:px-6 rounded-xl",
+                "text-red-600 hover:text-red-700 hover:bg-red-50",
+                "text-sm sm:text-base font-medium",
+                "transition-colors"
+              )}
+              onClick={onDelete}
+            >
+              <Trash2 className="h-4 w-4 sm:h-5 sm:w-5 me-2" />
+              {t("delete")}
+            </Button>
+          )}
 
           <Button
             type="button"
-            className="h-10 sm:h-12 md:h-14 px-6 sm:px-10 md:px-16 rounded-lg sm:rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-base sm:text-lg md:text-2xl w-full sm:w-auto"
+            className={cn(
+              "h-10 sm:h-11 md:h-12 px-8 sm:px-12 rounded-xl",
+              "bg-[var(--primary)] hover:bg-[var(--primary)]/90",
+              "text-white text-sm sm:text-base md:text-lg font-semibold",
+              "shadow-[0_1px_2px_rgba(0,0,0,0.1),0_4px_12px_rgba(0,0,0,0.1)]",
+              "hover:shadow-[0_4px_16px_rgba(0,0,0,0.15)]",
+              "transition-all duration-300",
+              "disabled:opacity-50",
+              !onDelete && "w-full sm:w-auto sm:ms-auto"
+            )}
             onClick={handleSave}
             disabled={!canSave || saving}
           >
-            <span className="inline-flex w-5 sm:w-6 justify-center me-1">
-              {saving ? <Spinner className="h-4 w-4 sm:h-5 sm:w-5" /> : null}
-            </span>
+            {saving && <Spinner className="h-4 w-4 sm:h-5 sm:w-5 me-2" />}
             {t("save")}
           </Button>
         </div>

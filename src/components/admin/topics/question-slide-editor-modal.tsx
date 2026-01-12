@@ -1,12 +1,17 @@
 "use client"
 
 import * as React from "react"
-import { X, Trash2 } from "lucide-react"
+import { X, Trash2, HelpCircle, Upload, CheckCircle2, ImageIcon } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Dialog, DialogContent } from "@/components/ui/dialog"
-import Spinner from "@/components/ui/Spinner-1"
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle
+} from "@/components/ui/dialog"
+import { Spinner } from "@/components/ui/spinner"
 import { toast } from "sonner"
 import { uploadImage } from "@/services/instructor/upload.api"
 import type { ApiSlide } from "./text-slide-editor-modal"
@@ -93,7 +98,7 @@ export default function QuestionSlideEditorModal({
     if (!file) return
 
     if (file.size > MAX_IMAGE_SIZE) {
-      toast.error("Image must be <= 2MB")
+      toast.error(t("img-too-large"))
       return
     }
 
@@ -101,14 +106,31 @@ export default function QuestionSlideEditorModal({
     updateChoice(i, { file, preview })
   }
 
+  // Title required, all images required, explanation required, choice text NOT required
+  const hasAllImages = choices.every((c) => c.preview || c.image || c.file)
   const canSave =
     questionTitle.trim().length > 0 &&
-    choices.every((c) => c.text.trim().length > 0) &&
+    hasAllImages &&
     correctIndex >= 0 &&
-    correctIndex <= 2
+    correctIndex <= 2 &&
+    explanation.trim().length > 0
 
   const handleSave = async () => {
-    if (!canSave) return
+    // Validate required fields
+    if (!questionTitle.trim()) {
+      toast.error(t("title-required"))
+      return
+    }
+
+    if (!hasAllImages) {
+      toast.error(t("images-required"))
+      return
+    }
+
+    if (!explanation.trim()) {
+      toast.error(t("explanation-required"))
+      return
+    }
 
     try {
       setSaving(true)
@@ -141,9 +163,9 @@ export default function QuestionSlideEditorModal({
 
       onSave(slide)
       onOpenChange(false)
-      toast.success("Question saved")
+      toast.success(t("saved"))
     } catch (e: any) {
-      toast.error(e?.message ?? "Failed to save question")
+      toast.error(e?.message ?? t("failed"))
     } finally {
       setSaving(false)
     }
@@ -154,120 +176,258 @@ export default function QuestionSlideEditorModal({
       <DialogContent
         dir={dir}
         className={cn(
+          "task-details-modal",
           "p-0 overflow-hidden bg-white",
-          "w-[95vw] !max-w-[95vw] sm:!max-w-[95vw] lg:!max-w-[1100px]",
-          "h-[90vh] flex flex-col gap-0"
+          "w-[98vw] sm:w-[95vw] md:w-[90vw] lg:w-[85vw]",
+          "!max-w-[98vw] sm:!max-w-[95vw] md:!max-w-[90vw] lg:!max-w-[1100px]",
+          "h-[95vh] sm:h-[90vh] flex flex-col gap-0"
         )}
       >
-        {/* Top bar */}
-        <div className="px-8 py-6 flex items-center justify-between">
-          <Button
-            type="button"
-            variant="outline"
-            className="h-14 w-20 rounded-xl border-base-gray"
-            onClick={() => onOpenChange(false)}
-          >
-            <X className="h-6 w-6" />
-          </Button>
-        </div>
+        {/* Header */}
+        <DialogHeader className="px-4 sm:px-6 md:px-10 py-4 sm:py-6 md:py-8 border-b border-black/[0.06]">
+          <div className="flex items-center justify-between gap-2 sm:gap-3">
+            <DialogTitle className="flex items-center gap-2 sm:gap-3 text-base sm:text-lg md:text-xl font-semibold min-w-0">
+              <div
+                className={cn(
+                  "shrink-0 grid place-items-center",
+                  "h-9 w-9 sm:h-10 sm:w-10 rounded-xl",
+                  "bg-gradient-to-br from-purple-100 to-purple-50",
+                  "border border-purple-200/50",
+                  "transition-transform duration-300 hover:scale-105"
+                )}
+              >
+                <HelpCircle className="h-4 w-4 sm:h-5 sm:w-5 text-purple-600" />
+              </div>
+              <span className="truncate">{t("question-title")}</span>
+            </DialogTitle>
+
+            <Button
+              type="button"
+              variant="ghost"
+              className={cn(
+                "h-9 w-9 sm:h-10 sm:w-10 rounded-xl shrink-0",
+                "bg-slate-100 hover:bg-slate-200",
+                "transition-all duration-200 hover:rotate-90"
+              )}
+              onClick={() => onOpenChange(false)}
+            >
+              <X className="h-4 w-4 sm:h-5 sm:w-5 text-slate-600" />
+            </Button>
+          </div>
+        </DialogHeader>
 
         {/* Content */}
-        <div className="flex-1 overflow-y-auto px-10 pb-10">
-          <div className="space-y-8">
+        <div
+          className={cn(
+            "flex-1 overflow-y-auto px-4 sm:px-6 md:px-10 py-6 sm:py-8 md:py-10",
+            "bg-[radial-gradient(900px_circle_at_20%_10%,color-mix(in_srgb,var(--primary)_8%,transparent),transparent_60%),radial-gradient(900px_circle_at_85%_90%,color-mix(in_srgb,var(--secondary)_10%,transparent),transparent_55%)]"
+          )}
+        >
+          <div className="space-y-6 sm:space-y-8">
             {/* Question title */}
-            <div className="space-y-2">
-              <div className="text-xl font-medium">{t("question-title")} *</div>
-
+            <div className="space-y-2 sm:space-y-3">
+              <label className="text-sm sm:text-base font-semibold text-slate-700">
+                {t("question-title")} *
+              </label>
               <Input
                 value={questionTitle}
                 onChange={(e) => setQuestionTitle(e.target.value)}
                 placeholder={t("question-title-placeholder")}
-                className="h-14 text-lg"
+                required
+                className={cn(
+                  "h-11 sm:h-12 md:h-14 text-sm sm:text-base md:text-lg",
+                  "rounded-xl border-black/[0.08] bg-white",
+                  "shadow-[0_1px_2px_rgba(0,0,0,0.04)]",
+                  "focus-visible:border-[var(--primary)]/30 focus-visible:ring-2 focus-visible:ring-[var(--primary)]/20",
+                  "transition-all duration-200"
+                )}
               />
             </div>
 
             {/* Choices */}
-            <div className="space-y-3">
-              <div className="text-xl font-medium">{t("choices-title")}</div>
+            <div className="space-y-3 sm:space-y-4">
+              <label className="text-sm sm:text-base font-semibold text-slate-700">
+                {t("choices-title")} *
+              </label>
 
-              <div className="space-y-4">
+              <div className="grid gap-4 sm:gap-5 md:gap-6">
                 {choices.map((c, i) => {
                   const isCorrect = correctIndex === i
+                  const hasImage = !!(c.preview || c.image)
 
                   return (
                     <div
                       key={i}
                       className={cn(
-                        "rounded-2xl border p-5",
+                        "group/card rounded-2xl overflow-hidden",
+                        "border-2 transition-all duration-300",
+                        "shadow-[0_1px_3px_rgba(0,0,0,0.04),0_4px_12px_rgba(0,0,0,0.03)]",
                         isCorrect
-                          ? "border-green-500 bg-green-50/40"
-                          : "border-base-gray bg-white"
+                          ? "border-green-400 bg-gradient-to-br from-green-50/80 to-emerald-50/50 shadow-green-100/50"
+                          : "border-black/[0.08] bg-white hover:border-[var(--primary)]/20 hover:shadow-[0_8px_24px_rgba(0,0,0,0.06)]"
                       )}
                     >
-                      <label className="flex items-center gap-3 text-lg font-semibold">
-                        <input
-                          type="radio"
-                          name="correctChoice"
-                          checked={isCorrect}
-                          onChange={() => setCorrectIndex(i)}
-                          className="h-5 w-5"
-                        />
+                      {/* Choice Header */}
+                      <div
+                        className={cn(
+                          "px-4 sm:px-5 py-3 sm:py-4 flex items-center gap-3",
+                          "border-b transition-colors duration-300",
+                          isCorrect
+                            ? "border-green-200/50 bg-green-50/50"
+                            : "border-black/[0.04]"
+                        )}
+                      >
+                        <label className="flex items-center gap-3 cursor-pointer flex-1">
+                          <div className="relative">
+                            <input
+                              type="radio"
+                              name="correctChoice"
+                              checked={isCorrect}
+                              onChange={() => setCorrectIndex(i)}
+                              className="sr-only peer"
+                            />
+                            <div
+                              className={cn(
+                                "w-5 h-5 sm:w-6 sm:h-6 rounded-full border-2 transition-all duration-200",
+                                "flex items-center justify-center",
+                                isCorrect
+                                  ? "border-green-500 bg-green-500"
+                                  : "border-slate-300 bg-white peer-hover:border-green-400"
+                              )}
+                            >
+                              {isCorrect && (
+                                <CheckCircle2 className="w-3 h-3 sm:w-4 sm:h-4 text-white animate-in zoom-in-50 duration-200" />
+                              )}
+                            </div>
+                          </div>
 
-                        <span>
-                          {t("choice-label", { n: i + 1 })}{" "}
-                          {isCorrect ? t("choice-correct") : ""}
-                        </span>
-                      </label>
+                          <span
+                            className={cn(
+                              "text-sm sm:text-base font-semibold transition-colors duration-200",
+                              isCorrect ? "text-green-700" : "text-slate-700"
+                            )}
+                          >
+                            {t("choice-label", { n: i + 1 })}
+                            {isCorrect && (
+                              <span className="ms-2 text-green-600 animate-in fade-in slide-in-from-left-2 duration-200">
+                                {t("choice-correct")}
+                              </span>
+                            )}
+                          </span>
+                        </label>
 
-                      {/* Upload */}
-                      <div className="mt-4">
+                        {/* Image status indicator */}
+                        <div
+                          className={cn(
+                            "px-2 py-1 rounded-full text-xs font-medium transition-all duration-200",
+                            hasImage
+                              ? "bg-green-100 text-green-700"
+                              : "bg-amber-100 text-amber-700"
+                          )}
+                        >
+                          {hasImage
+                            ? t("image-uploaded")
+                            : t("image-required-badge")}
+                        </div>
+                      </div>
+
+                      <div className="p-4 sm:p-5 space-y-4">
+                        {/* Upload Area */}
                         <label
                           className={cn(
-                            "block rounded-2xl border-2 border-dashed border-base-gray",
-                            "h-[180px] cursor-pointer",
-                            "flex flex-col items-center justify-center gap-2 text-center"
+                            "relative block cursor-pointer",
+                            "h-[140px] sm:h-[160px] md:h-[180px] rounded-xl",
+                            "border-2 border-dashed transition-all duration-300",
+                            "flex flex-col items-center justify-center gap-2 sm:gap-3",
+                            hasImage
+                              ? "border-transparent bg-slate-50/50"
+                              : cn(
+                                  "border-slate-200 bg-gradient-to-br from-slate-50 to-slate-100/80",
+                                  "hover:border-[var(--primary)]/40 hover:bg-[var(--primary)]/[0.02]",
+                                  "group-hover/card:border-[var(--primary)]/30"
+                                )
                           )}
                         >
                           <input
                             type="file"
                             className="hidden"
-                            accept="image/*,.pdf"
+                            accept="image/*"
                             onChange={(e) =>
                               onPickChoiceFile(i, e.target.files?.[0] ?? null)
                             }
                           />
 
                           {c.preview ? (
-                            <img
-                              src={c.preview}
-                              alt="choice preview"
-                              className="max-h-[140px] max-w-[90%] object-contain"
-                            />
+                            <div className="relative w-full h-full flex items-center justify-center p-3">
+                              <img
+                                src={c.preview}
+                                alt="choice preview"
+                                className="max-h-full max-w-full object-contain rounded-lg shadow-sm transition-transform duration-300 group-hover/card:scale-[1.02]"
+                              />
+                              {/* Hover overlay */}
+                              <div
+                                className={cn(
+                                  "absolute inset-3 rounded-lg bg-black/40 backdrop-blur-[2px]",
+                                  "flex items-center justify-center",
+                                  "opacity-0 group-hover/card:opacity-100",
+                                  "transition-opacity duration-300"
+                                )}
+                              >
+                                <div
+                                  className={cn(
+                                    "px-4 py-2 rounded-full",
+                                    "bg-white/90 backdrop-blur",
+                                    "text-sm font-medium text-slate-700",
+                                    "flex items-center gap-2",
+                                    "transform scale-95 group-hover/card:scale-100",
+                                    "transition-transform duration-300"
+                                  )}
+                                >
+                                  <Upload className="w-4 h-4" />
+                                  {t("change-image")}
+                                </div>
+                              </div>
+                            </div>
                           ) : (
                             <>
-                              <div className="text-4xl">📤</div>
-                              <div className="text-base text-muted-foreground">
-                                {t("upload-title")}
+                              <div
+                                className={cn(
+                                  "w-12 h-12 sm:w-14 sm:h-14 rounded-2xl",
+                                  "bg-white border border-black/[0.06]",
+                                  "shadow-sm",
+                                  "flex items-center justify-center",
+                                  "transition-all duration-300",
+                                  "group-hover/card:scale-105 group-hover/card:shadow-md"
+                                )}
+                              >
+                                <ImageIcon className="w-5 h-5 sm:w-6 sm:h-6 text-slate-400 group-hover/card:text-[var(--primary)] transition-colors duration-200" />
                               </div>
-                              <div className="text-sm text-muted-foreground">
-                                {t("upload-hint")}
+                              <div className="text-center px-4">
+                                <div className="text-sm sm:text-base font-medium text-slate-600">
+                                  {t("upload-title")}
+                                </div>
+                                <div className="mt-1 text-xs sm:text-sm text-slate-400">
+                                  {t("upload-hint")}
+                                </div>
                               </div>
                             </>
                           )}
                         </label>
-                      </div>
 
-                      {/* Choice text */}
-                      <div className="mt-4">
+                        {/* Choice text (optional) */}
                         <Input
                           value={c.text}
                           onChange={(e) =>
                             updateChoice(i, { text: e.target.value })
                           }
-                          placeholder={t("choice-text-placeholder", {
-                            n: i + 1
-                          })}
-                          className="h-14 text-lg"
+                          placeholder={t("choice-text-placeholder", { n: i + 1 })}
+                          className={cn(
+                            "h-10 sm:h-11 text-sm sm:text-base",
+                            "rounded-lg border-black/[0.06] bg-slate-50/50",
+                            "focus-visible:bg-white focus-visible:border-[var(--primary)]/30",
+                            "focus-visible:ring-2 focus-visible:ring-[var(--primary)]/20",
+                            "transition-all duration-200"
+                          )}
                         />
                       </div>
                     </div>
@@ -277,17 +437,19 @@ export default function QuestionSlideEditorModal({
             </div>
 
             {/* Explanation */}
-            <div className="space-y-2">
-              <div className="text-xl font-medium">
+            <div className="space-y-2 sm:space-y-3">
+              <label className="text-sm sm:text-base font-semibold text-slate-700">
                 {t("explanation-title")}
-              </div>
-
+              </label>
               <textarea
                 className={cn(
-                  "w-full rounded-xl border border-base-gray bg-white px-5 py-4 text-lg",
-                  "focus-visible:border-secondary focus-visible:ring-2 focus-visible:ring-secondary/30 outline-none"
+                  "w-full rounded-xl border border-black/[0.08] bg-white",
+                  "px-4 sm:px-5 py-3 sm:py-4 text-sm sm:text-base md:text-lg",
+                  "shadow-[0_1px_2px_rgba(0,0,0,0.04)]",
+                  "focus-visible:border-[var(--primary)]/30 focus-visible:ring-2 focus-visible:ring-[var(--primary)]/20",
+                  "outline-none transition-all duration-200 resize-none"
                 )}
-                rows={6}
+                rows={4}
                 value={explanation}
                 onChange={(e) => setExplanation(e.target.value)}
                 placeholder={t("explanation-placeholder")}
@@ -297,26 +459,46 @@ export default function QuestionSlideEditorModal({
         </div>
 
         {/* Footer */}
-        <div className="border-t border-base-gray px-10 py-6 flex items-center justify-between">
-          <Button
-            type="button"
-            className="h-14 px-10 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xl"
-            onClick={onDelete}
-            disabled={!onDelete}
-          >
-            <Trash2 className="h-5 w-5 mr-2" />
-            {t("delete")}
-          </Button>
+        <div
+          className={cn(
+            "border-t border-black/[0.06] bg-white",
+            "px-4 sm:px-6 md:px-10 py-4 sm:py-5",
+            "flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-3 sm:gap-4"
+          )}
+        >
+          {onDelete && (
+            <Button
+              type="button"
+              variant="ghost"
+              className={cn(
+                "h-10 sm:h-11 md:h-12 px-4 sm:px-6 rounded-xl",
+                "text-red-600 hover:text-red-700 hover:bg-red-50",
+                "text-sm sm:text-base font-medium",
+                "transition-all duration-200"
+              )}
+              onClick={onDelete}
+            >
+              <Trash2 className="h-4 w-4 sm:h-5 sm:w-5 me-2" />
+              {t("delete")}
+            </Button>
+          )}
 
           <Button
             type="button"
-            className="h-14 px-16 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-2xl"
+            className={cn(
+              "h-10 sm:h-11 md:h-12 px-8 sm:px-12 rounded-xl",
+              "bg-[var(--primary)] hover:bg-[var(--primary)]/90",
+              "text-white text-sm sm:text-base md:text-lg font-semibold",
+              "shadow-[0_1px_2px_rgba(0,0,0,0.1),0_4px_12px_rgba(0,0,0,0.1)]",
+              "hover:shadow-[0_4px_16px_rgba(0,0,0,0.15)]",
+              "transition-all duration-300",
+              "disabled:opacity-50 disabled:cursor-not-allowed",
+              !onDelete && "w-full sm:w-auto sm:ms-auto"
+            )}
             onClick={handleSave}
             disabled={!canSave || saving}
           >
-            <span className="inline-flex w-6 justify-center">
-              {saving ? <Spinner className="h-5 w-5" /> : null}
-            </span>
+            {saving && <Spinner className="h-4 w-4 sm:h-5 sm:w-5 me-2" />}
             {saving ? t("saving") : t("save")}
           </Button>
         </div>

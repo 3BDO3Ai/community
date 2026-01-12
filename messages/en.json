@@ -462,13 +462,16 @@
       "text-slide-2-images-title": "Text Slide - 2\nImages",
       "text-slide-2-images-sub": "Question + Subtitle + 2\nimages side by side",
       "text-slide-1-image-title": "Text Slide - 1\nImage",
-      "text-slide-1-image-sub": "Question + Subtitle on\nleft, 1 image on right"
+      "text-slide-1-image-sub": "Question + Subtitle on\nleft, 1 image on right",
+      "tap-to-select": "Tab to select"
     },
     "text-slide-editor-modal": {
       "title": "Title",
       "title-placeholder": "Write title here",
+      "title-required": "Title is required",
       "subtitle": "Subtitle",
       "subtitle-placeholder": "Write subtitle title here",
+      "subtitle-required": "Subtitle is required",
       "upload-hint": "Click to upload or drag and drop Image",
       "upload-formats": "PNG, JPG, PDF up to 10MB",
       "image-subtitle-placeholder": "Sub title",
@@ -476,31 +479,41 @@
       "save": "Save",
       "slide-saved": "Slide saved",
       "save-failed": "Failed to save slide",
-      "upload-all-images": "Please upload all required images before saving."
+      "upload-all-images": "Please upload all required images before saving.",
+      "images": "Images",
+      "image": "Image",
+      "upload": "Upload",
+      "change-image": "Change Image"
     },
     "video-slide-editor-modal": {
       "title": "Title",
       "title-placeholder": "Write title here",
+      "title-required": "Title is required",
       "youtube-url": "YouTube Video URL",
       "youtube-url-placeholder": "https://www.youtube.com/watch?v=...",
       "youtube-url-hint": "Enter the full YouTube video URL",
+      "youtube-url-required": "Valid YouTube URL is required",
       "subtitle": "Subtitle",
       "subtitle-placeholder": "Write subtitle here",
+      "subtitle-required": "Subtitle is required",
       "transcription": "Video Transcription",
       "transcription-placeholder": "Enter video transcription here",
       "transcription-hint": "Provide a text transcription of the video content",
+      "transcription-required": "Transcription is required",
       "delete": "Delete",
-      "save": "Save"
+      "save": "Save",
+      "upload": "Upload"
     },
     "question-slide-editor-modal": {
       "question-title": "Question Title",
       "question-title-placeholder": "What is BUA means?",
+      "title-required": "Question title is required",
       "choices-title": "Choices (Select correct answer)",
       "choice-label": "Choice {n}",
       "choice-correct": "(Correct)",
-      "upload-title": "Click to upload image (optional)",
+      "upload-title": "Click to upload image",
       "upload-hint": "PNG, JPG up to 2MB",
-      "choice-text-placeholder": "Choice {n} text",
+      "choice-text-placeholder": "Choice {n} text (optional)",
       "explanation-title": "Explanation (shown when answer is wrong)",
       "explanation-placeholder": "Explain why this is the correct answer...",
       "delete": "Delete",
@@ -508,7 +521,13 @@
       "saving": "Saving...",
       "saved": "Question saved",
       "failed": "Failed to save question",
-      "img-too-large": "Image must be <= 2MB"
+      "img-too-large": "Image must be <= 2MB",
+      "images-required": "All choice images are required",
+      "explanation-required": "Explanation is required",
+      "image-uploaded": "Uploaded",
+      "image-required-badge": "Required",
+      "change-image": "Change Image",
+      "tap-to-select-correct": "Click on a choice to mark it as correct"
     }
   }
 }

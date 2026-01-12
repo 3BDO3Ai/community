@@ -1,7 +1,20 @@
 "use client"
 
 import * as React from "react"
-import { X, Plus, Pin, Clock, ChevronDown, BookOpen } from "lucide-react"
+import {
+  X,
+  Plus,
+  Pin,
+  Clock,
+  ChevronDown,
+  BookOpenCheck,
+  ClipboardList,
+  Trash2,
+  Images,
+  MessageCircleQuestionMark,
+  Clapperboard,
+  Inbox
+} from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
@@ -15,7 +28,6 @@ import {
   DialogTitle
 } from "@/components/ui/dialog"
 
-import Spinner from "@/components/ui/Spinner-1"
 import useTaskContent from "@/hooks/instructor/useTaskContent"
 import { useLocale, useTranslations } from "next-intl"
 import TextSlideTypeModal, { TextSlideTemplate } from "./text-slide-type-modal"
@@ -28,6 +40,7 @@ import QuestionSlideEditorModal from "./question-slide-editor-modal"
 import { useMutation } from "@tanstack/react-query"
 import { saveTaskContent } from "@/services/instructor/task-content.api"
 import { toast } from "sonner"
+import { Spinner } from "@/components/ui/spinner"
 
 type Slide = {
   id?: number
@@ -522,7 +535,14 @@ export default function TaskDetailsModal({
 
   const saveMutation = useMutation({
     mutationFn: (payload: any) => saveTaskContent(courseId!, taskId!, payload),
-    onSuccess: (res) => toast.success(res?.message ?? "Task saved"),
+    onSuccess: (res) => {
+      if (res.success) {
+        toast.success(res?.message ?? "Task saved")
+        onOpenChange(false)
+      } else {
+        toast.error(res.message)
+      }
+    },
     onError: (e: any) =>
       toast.error(e?.response?.data?.message ?? e?.message ?? "Save failed")
   })
@@ -532,6 +552,69 @@ export default function TaskDetailsModal({
     const payload = buildSavePayload(milestones)
     saveMutation.mutate(payload)
   }
+
+  // Validation: check if all required data is present
+  const isFormValid = React.useMemo(() => {
+    // Task title is required
+    if (!title.trim()) return false
+
+    // At least one non-empty goal is required
+    const hasAtLeastOneGoal = goals.some((g) => g.trim().length > 0)
+    if (!hasAtLeastOneGoal) return false
+
+    // Validate each milestone
+    for (const m of milestones) {
+      // Milestone title is required
+      if (!m.milestoneTitle?.trim()) return false
+
+      // Milestone description is required
+      if (!m.description?.trim()) return false
+
+      // Each milestone must have at least one video slide
+      const videoCount = m.slides.filter((s) =>
+        s.slide_type?.startsWith("video")
+      ).length
+      if (videoCount < 1) return false
+
+      // Validate each slide in the milestone
+      for (const slide of m.slides) {
+        // Image slides: title and all images required
+        if (
+          slide.slide_type === "image_1" ||
+          slide.slide_type === "image_2" ||
+          slide.slide_type === "image_3"
+        ) {
+          if (!slide.title?.trim()) return false
+          if (!slide.image_1) return false
+          if (
+            (slide.slide_type === "image_2" || slide.slide_type === "image_3") &&
+            !slide.image_2
+          )
+            return false
+          if (slide.slide_type === "image_3" && !slide.image_3) return false
+        }
+
+        // Video slides: title, video_url, subtitle required (transcription optional)
+        if (slide.slide_type?.startsWith("video")) {
+          if (!slide.title?.trim()) return false
+          if (!slide.video_url?.trim()) return false
+          if (!(slide as any).subtitle?.trim()) return false
+        }
+
+        // Question slides: question_title, all choice images, explanation required
+        if (slide.slide_type === "question") {
+          if (!slide.question_title?.trim()) return false
+          if (!slide.explanation?.trim()) return false
+          const choices = slide.choices ?? []
+          if (choices.length < 3) return false
+          const allChoicesHaveImages = choices.every((c: any) => c?.image)
+          if (!allChoicesHaveImages) return false
+        }
+      }
+    }
+
+    return true
+  }, [title, goals, milestones])
 
   return (
     <>
@@ -625,9 +708,10 @@ export default function TaskDetailsModal({
           <DialogHeader className="px-3 sm:px-6 pt-3 sm:pt-5 pb-2 sm:pb-3 border-b border-b-base-gray shadow-xs">
             <div className="flex items-center justify-between gap-2 sm:gap-3">
               <DialogTitle className="flex items-center gap-1.5 sm:gap-2 text-sm sm:text-lg font-semibold min-w-0">
-                <BookOpen className="h-4 w-4 sm:h-5 sm:w-5 shrink-0" />
+                <BookOpenCheck className="h-4 w-4 sm:h-5 sm:w-5 shrink-0" />
                 <span className="truncate">
-                  {t("topic")}: <span className="font-semibold">{topicTitle}</span>
+                  {t("topic")}:{" "}
+                  <span className="font-semibold">{topicTitle}</span>
                 </span>
               </DialogTitle>
 
@@ -662,15 +746,21 @@ export default function TaskDetailsModal({
               {/* Task Information */}
               <Card className="shadow-sm bg-white">
                 <CardContent className="p-3 sm:p-5 space-y-3 sm:space-y-4">
-                  <div className="flex items-center gap-2 text-primary font-semibold">
-                    <span className="text-xs sm:text-sm">📝</span>
-                    <span className="text-sm sm:text-base">{t("task-information")}</span>
+                  <div className="flex items-center gap-2 text-secondary font-semibold">
+                    <span className="text-xs sm:text-sm">
+                      <ClipboardList />
+                    </span>
+                    <span className="text-sm sm:text-base">
+                      {t("task-information")}
+                    </span>
                   </div>
 
-                  <Separator className="bg-primary h-[2px]" />
+                  <Separator className="bg-secondary h-[2px]" />
 
                   <div className="space-y-2">
-                    <div className="text-xs sm:text-sm font-medium">{t("task-title")}:</div>
+                    <div className="text-xs sm:text-sm font-medium">
+                      {t("task-title")}:
+                    </div>
                     <Input
                       value={title}
                       onChange={(e) => setTitle(e.target.value)}
@@ -680,7 +770,9 @@ export default function TaskDetailsModal({
                   </div>
 
                   <div className="space-y-2">
-                    <div className="text-xs sm:text-sm font-medium">{t("goals")}:</div>
+                    <div className="text-xs sm:text-sm font-medium">
+                      {t("goals")}:
+                    </div>
 
                     <div className="space-y-2 sm:space-y-3">
                       {goals.map((g, idx) => (
@@ -688,7 +780,7 @@ export default function TaskDetailsModal({
                           key={idx}
                           className="flex items-center gap-2 sm:gap-3 rounded-lg p-2 sm:p-3 bg-muted/10"
                         >
-                          <div className="w-6 sm:w-8 text-primary font-semibold text-xs sm:text-sm text-center shrink-0">
+                          <div className="w-6 sm:w-8 text-secondary font-semibold text-xs sm:text-sm text-center shrink-0">
                             {idx + 1}.
                           </div>
 
@@ -701,12 +793,19 @@ export default function TaskDetailsModal({
 
                           <Button
                             type="button"
-                            variant="outline"
-                            className="h-8 w-8 sm:h-9 sm:w-9 px-0 shrink-0"
+                            variant="ghost"
+                            className={cn(
+                              "h-9 w-9 sm:h-10 sm:w-10",
+                              "rounded-lg",
+                              "text-muted-foreground hover:text-destructive hover:bg-destructive/10"
+                            )}
                             onClick={() => removeGoal(idx)}
                             aria-label="Remove goal"
                           >
-                            <X className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-destructive" />
+                            <Trash2
+                              color="red"
+                              className="h-4 w-4 sm:h-5 sm:w-5"
+                            />
                           </Button>
                         </div>
                       ))}
@@ -717,8 +816,17 @@ export default function TaskDetailsModal({
                       variant="outline"
                       onClick={addGoal}
                       className={cn(
-                        "w-full h-10 sm:h-12 border-dashed border-2 text-sm sm:text-base",
-                        "text-primary hover:text-primary"
+                        "w-full h-10 sm:h-12",
+                        "rounded-xl",
+                        "border-2 border-dashed border-secondary",
+                        "bg-white",
+                        "px-4",
+                        "text-sm sm:text-base font-semibold",
+                        "text-secondary",
+                        "transition-colors duration-150",
+                        "hover:bg-secondary-alt hover:text-white",
+                        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/30",
+                        "disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:bg-white disabled:hover:text-secondary"
                       )}
                     >
                       <Plus className="h-3.5 w-3.5 sm:h-4 sm:w-4 me-1.5 sm:me-2" />
@@ -732,10 +840,12 @@ export default function TaskDetailsModal({
               <Card className="shadow-sm bg-white">
                 <CardContent className="p-3 sm:p-5 space-y-3 sm:space-y-4">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <Pin className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-orange-500" />
-                    <div className="font-semibold text-orange-500 text-sm sm:text-base">
+                    <Pin className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-secondary" />
+                    <div className="font-semibold text-secondary text-sm sm:text-base">
                       {t("milestones")}{" "}
-                      <span className="font-medium text-xs sm:text-sm">{t("milestones-default")}</span>
+                      <span className="font-medium text-xs sm:text-sm">
+                        {t("milestones-default")}
+                      </span>
                     </div>
                   </div>
 
@@ -743,7 +853,7 @@ export default function TaskDetailsModal({
                     {milestones.map((m) => t(m.title)).join(", ")}
                   </div>
 
-                  <Separator className="bg-orange-500 h-[2px]" />
+                  <Separator className="bg-secondary h-[2px]" />
 
                   <div className="space-y-2 sm:space-y-3">
                     {milestones.map((m, idx) => {
@@ -789,23 +899,24 @@ export default function TaskDetailsModal({
           </div>
 
           {/* Footer */}
-          <div className="border-t bg-white px-3 sm:px-6 py-3 sm:py-4 flex flex-col-reverse sm:flex-row justify-end gap-2 sm:gap-3">
+          <div className="bg-white px-3 sm:px-6 py-3 sm:py-4 flex flex-col-reverse sm:flex-row justify-end gap-2 sm:gap-3">
             <Button
               type="button"
-              variant="outline"
-              onClick={() => onOpenChange(false)}
-              className="w-full sm:w-auto text-sm sm:text-base h-9 sm:h-10"
-            >
-              {t("close")}
-            </Button>
-
-            <Button
-              type="button"
-              className="w-full sm:w-auto bg-orange-500 hover:bg-orange-600 text-white px-4 sm:px-8 text-sm sm:text-base h-9 sm:h-10"
+              className={cn(
+                "h-10 sm:h-11 md:h-12 px-8 sm:px-12 rounded-xl",
+                "bg-[var(--primary)] hover:bg-[var(--primary)]/90",
+                "text-white text-sm sm:text-base md:text-lg font-semibold",
+                "shadow-[0_1px_2px_rgba(0,0,0,0.1),0_4px_12px_rgba(0,0,0,0.1)]",
+                "hover:shadow-[0_4px_16px_rgba(0,0,0,0.15)]",
+                "transition-all duration-300",
+                "disabled:opacity-50"
+              )}
               onClick={onSaveTask}
-              disabled={saveMutation.isPending}
+              disabled={saveMutation.isPending || !isFormValid}
             >
-              {saveMutation.isPending ? <Spinner /> : null}
+              {saveMutation.isPending && (
+                <Spinner className="h-4 w-4 sm:h-5 sm:w-5 me-2" />
+              )}
               {t("save")}
             </Button>
           </div>
@@ -866,21 +977,22 @@ function MilestonePanel({
 
   return (
     <div className="rounded-xl sm:rounded-2xl border border-base-gray bg-white overflow-hidden">
-      {/* Header */}
       <button
         type="button"
         onClick={onToggle}
-        className="w-full flex items-center justify-between gap-2 sm:gap-3 px-3 sm:px-6 py-3 sm:py-5 text-left bg-white"
+        className="w-full flex items-center justify-between gap-2 sm:gap-3 px-3 sm:px-6 py-3 sm:py-5 text-left bg-white cursor-pointer"
       >
-        <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-6 min-w-0 flex-1">
-          <div className="text-base sm:text-2xl font-semibold truncate">
-            {t(milestone.label)}
-          </div>
+        <div className="flex flex-col items-start sm:flex-row sm:items-center gap-1 sm:gap-6 min-w-0 flex-1">
+          <div className="text-sm truncate">{t(milestone.label)}</div>
 
           <div className="flex items-center gap-1.5 sm:gap-2 rounded-md border border-base-gray bg-white px-2 sm:px-3 py-1 sm:py-2 text-xs sm:text-sm text-muted-foreground">
             <Clock className="h-3 w-3 sm:h-4 sm:w-4" />
-            <span className="text-foreground">{formatDuration(seconds, t("min"), t("sec"))}</span>
-            <span className="italic text-[10px] sm:text-xs hidden xs:inline">{t("auto-calc")}</span>
+            <span className="text-foreground">
+              {formatDuration(seconds, t("min"), t("sec"))}
+            </span>
+            <span className="italic text-[10px] sm:text-xs hidden xs:inline">
+              {t("auto-calc")}
+            </span>
           </div>
         </div>
 
@@ -898,7 +1010,9 @@ function MilestonePanel({
             {/* Editable milestone info */}
             <div className="grid gap-3 sm:gap-4 sm:grid-cols-12 mb-4 sm:mb-6">
               <div className="sm:col-span-12 space-y-1.5 sm:space-y-2">
-                <div className="text-xs sm:text-sm font-medium">{t("milestone-title")}</div>
+                <div className="text-xs sm:text-sm font-medium">
+                  {t("milestone-title")}
+                </div>
                 <Input
                   value={milestone.milestoneTitle}
                   onChange={(e) => onUpdate({ milestoneTitle: e.target.value })}
@@ -908,7 +1022,9 @@ function MilestonePanel({
               </div>
 
               <div className="sm:col-span-12 space-y-1.5 sm:space-y-2">
-                <div className="text-xs sm:text-sm font-medium">{t("description")}</div>
+                <div className="text-xs sm:text-sm font-medium">
+                  {t("description")}
+                </div>
                 <textarea
                   className={cn(
                     "w-full rounded-md border border-base-gray bg-white px-2 sm:px-3 py-2 text-xs sm:text-sm",
@@ -922,76 +1038,125 @@ function MilestonePanel({
               </div>
             </div>
 
-            {/* Slides area */}
             {milestone.slides.length ? (
               <div className="space-y-2 sm:space-y-4">
-                {milestone.slides.map((s, idx) => (
-                  <button
-                    key={s.id ?? `${s.slide_type}-${idx}`}
-                    type="button"
-                    onClick={() => onEditSlide(milestone.key, idx, s)}
-                    className={cn(
-                      "w-full rounded-xl sm:rounded-2xl border-2 border-blue-600 bg-white px-3 sm:px-6 py-3 sm:py-6",
-                      "flex items-center justify-between gap-2 sm:gap-4",
-                      "text-left",
-                      "hover:bg-blue-50/30 transition-colors",
-                      "focus:outline-none focus-visible:ring-2 focus-visible:ring-secondary/30"
-                    )}
-                  >
-                    <div className="flex items-center gap-2 sm:gap-5 min-w-0">
-                      <div className="h-10 w-10 sm:h-14 sm:w-14 rounded-xl sm:rounded-2xl bg-muted/20 grid place-items-center text-xl sm:text-3xl shrink-0">
-                        📄
-                      </div>
+                {milestone.slides.map((s, idx) => {
+                  console.log(s)
 
-                      <div className="min-w-0">
-                        <div className="text-sm sm:text-xl font-semibold truncate">
-                          {s.title || t("untitled")}
-                        </div>
-                        <div className="text-xs sm:text-sm text-muted-foreground">
-                          {slideLabel(s.slide_type)}
-                        </div>
-                      </div>
-                    </div>
-
-                    <Button
+                  return (
+                    <button
+                      key={s.id ?? `${s.slide_type}-${idx}`}
                       type="button"
-                      variant="outline"
-                      className="h-10 w-10 sm:h-14 sm:w-24 rounded-lg sm:rounded-xl border-base-gray shrink-0"
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        onUpdate({
-                          slides: milestone.slides.filter((_, i) => i !== idx)
-                        } as any)
-                      }}
+                      onClick={() => onEditSlide(milestone.key, idx, s)}
+                      className={cn(
+                        "w-full rounded-xl border border-base-gray bg-white",
+                        "px-4 py-3 sm:px-5 sm:py-4",
+                        "text-left transition-all",
+                        "hover:border-secondary/40 hover:shadow-sm hover:bg-muted/20",
+                        "focus:outline-none focus-visible:ring-2 focus-visible:ring-secondary/30"
+                      )}
                     >
-                      🗑️
-                    </Button>
-                  </button>
-                ))}
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div
+                            className={cn(
+                              "h-10 w-10 shrink-0 rounded-xl",
+                              "bg-secondary/10 text-secondary",
+                              "grid place-items-center"
+                            )}
+                          >
+                            {s.slide_type.includes("image") ? (
+                              <Images className="h-5 w-5" />
+                            ) : s.slide_type.includes("video") ? (
+                              <Clapperboard className="h-5 w-5" />
+                            ) : s.slide_type.includes("question") ? (
+                              <MessageCircleQuestionMark className="h-5 w-5" />
+                            ) : null}
+                          </div>
+
+                          <div className="min-w-0">
+                            <div className="truncate text-sm sm:text-base font-semibold text-secondary-foreground/80">
+                              {s.title || s.question_title || t("untitled")}
+                            </div>
+
+                            <div className="hidden sm:block mt-1">
+                              <span className="inline-flex rounded-md border border-base-gray bg-white px-2 py-0.5 text-xs text-muted-foreground">
+                                {slideLabel(s.slide_type)}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          className={cn(
+                            "h-9 w-9 shrink-0 rounded-lg",
+                            "text-muted-foreground hover:text-destructive hover:bg-destructive/10"
+                          )}
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            onUpdate({
+                              slides: milestone.slides.filter(
+                                (_, i) => i !== idx
+                              )
+                            } as any)
+                          }}
+                          aria-label="Delete slide"
+                        >
+                          <Trash2 color="red" className="h-4 w-4" />
+                        </Button>
+                      </div>
+
+                      <div className="sm:hidden mt-2">
+                        <span className="inline-flex rounded-md border border-base-gray bg-white px-2 py-0.5 text-xs text-muted-foreground">
+                          {slideLabel(s.slide_type)}
+                        </span>
+                      </div>
+                    </button>
+                  )
+                })}
               </div>
             ) : (
               <div className="h-[160px] sm:h-[220px] rounded-xl bg-white flex flex-col items-center justify-center gap-2 sm:gap-3 text-center px-4">
-                <div className="text-3xl sm:text-4xl opacity-40">📄</div>
-                <div className="text-sm sm:text-lg text-muted-foreground">
+                <div className="">
+                  <Inbox size={40} className="text-secondary-foreground" />
+                </div>
+                <div className="text-sm sm:text-lg text-secondary-foreground">
                   {t(def.emptyTextKey)}
                 </div>
               </div>
             )}
 
             {/* Buttons row */}
-            <div className="mt-6 sm:mt-10 grid grid-cols-1 gap-2 sm:gap-4 md:grid-cols-3">
+            <div className="mt-6 sm:mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-3">
               <Button
                 type="button"
                 disabled={textDisabled}
                 onClick={() => onRequestAddTextSlide(milestone.key)}
                 className={cn(
-                  "h-11 sm:h-14 justify-center text-xs sm:text-base font-semibold text-white",
-                  textDisabled
-                    ? "bg-blue-600/40 cursor-not-allowed hover:bg-blue-600/40"
-                    : "bg-blue-600 hover:bg-blue-700"
+                  "w-full h-11 sm:h-12 lg:h-14 px-4",
+                  "rounded-xl font-semibold text-xs sm:text-sm lg:text-base",
+                  "shadow-sm transition",
+                  "bg-[var(--primary)] text-[var(--primary-foreground)]",
+                  "hover:brightness-95 active:brightness-90",
+                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/10",
+                  "disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:brightness-100"
                 )}
               >
-                📄 {t(def.leftButtonLabelKey)} ({counts.text}/{def.leftButtonMax})
+                <span className="flex w-full items-center justify-between gap-3 min-w-0">
+                  <span className="flex items-center gap-2 min-w-0">
+                    <span className="shrink-0">
+                      <Images className="h-5 w-5" />
+                    </span>
+                    <span className="truncate">
+                      {t(def.leftButtonLabelKey)}
+                    </span>
+                  </span>
+                  <span className="shrink-0 rounded-lg bg-white/15 px-2 py-0.5 text-[11px] sm:text-xs tabular-nums">
+                    {counts.text}/{def.leftButtonMax}
+                  </span>
+                </span>
               </Button>
 
               <Button
@@ -1000,14 +1165,36 @@ function MilestonePanel({
                 disabled={videoDisabled}
                 onClick={() => onRequestAddVideoSlide(milestone.key)}
                 className={cn(
-                  "h-11 sm:h-14 justify-center text-xs sm:text-base font-semibold border-base-gray",
-                  videoDisabled && "opacity-60 cursor-not-allowed"
+                  "w-full h-11 sm:h-12 lg:h-14 px-4",
+                  "rounded-xl font-semibold text-xs sm:text-sm lg:text-base",
+                  "border-black/10 bg-white shadow-sm transition",
+                  "hover:border-black/15 hover:bg-black/[0.02]",
+                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/10",
+                  "disabled:opacity-50 disabled:cursor-not-allowed"
                 )}
               >
-                <span className="truncate">
-                  🎥 {t("add-video-slide")} ({counts.video}/{def.videoMax})
+                <span className="flex w-full items-center justify-between gap-3 min-w-0">
+                  <span className="flex items-center gap-2 min-w-0">
+                    <span className="shrink-0">
+                      <Clapperboard className="h-5 w-5" />
+                    </span>
+                    <span className="truncate">{t("add-video-slide")}</span>
+
+                    <span
+                      className={cn(
+                        "hidden sm:inline-flex shrink-0 items-center",
+                        "rounded-full px-2 py-0.5 text-[11px] font-semibold",
+                        "bg-[var(--secondary)] text-[var(--secondary-foreground)]"
+                      )}
+                    >
+                      {t("required")}
+                    </span>
+                  </span>
+
+                  <span className="shrink-0 rounded-lg bg-black/5 px-2 py-0.5 text-[11px] sm:text-xs tabular-nums">
+                    {counts.video}/{def.videoMax}
+                  </span>
                 </span>
-                <span className="ms-1 sm:ms-2 font-semibold hidden sm:inline">{t("required")}</span>
               </Button>
 
               <Button
@@ -1015,13 +1202,26 @@ function MilestonePanel({
                 disabled={questionDisabled}
                 onClick={() => onRequestAddQuestionSlide(milestone.key)}
                 className={cn(
-                  "h-11 sm:h-14 justify-center text-xs sm:text-base font-semibold text-white",
-                  questionDisabled
-                    ? "bg-orange-500/40 cursor-not-allowed hover:bg-orange-500/40"
-                    : "bg-orange-500 hover:bg-orange-600"
+                  "w-full h-11 sm:h-12 lg:h-14 px-4",
+                  "rounded-xl font-semibold text-xs sm:text-sm lg:text-base",
+                  "shadow-sm transition",
+                  "bg-[var(--secondary)] text-[var(--primary-foreground)]",
+                  "hover:bg-[var(--secondary-alt)] active:brightness-95",
+                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/10",
+                  "disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-[var(--secondary)]"
                 )}
               >
-                ❓ {t("add-question-slide")} ({counts.question}/{def.questionMax})
+                <span className="flex w-full items-center justify-between gap-3 min-w-0">
+                  <span className="flex items-center gap-2 min-w-0">
+                    <span className="shrink-0">
+                      <MessageCircleQuestionMark className="h-5 w-5" />
+                    </span>
+                    <span className="truncate">{t("add-question-slide")}</span>
+                  </span>
+                  <span className="shrink-0 rounded-lg bg-white/15 px-2 py-0.5 text-[11px] sm:text-xs tabular-nums">
+                    {counts.question}/{def.questionMax}
+                  </span>
+                </span>
               </Button>
             </div>
           </div>

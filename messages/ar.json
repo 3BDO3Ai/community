@@ -463,13 +463,16 @@
       "text-slide-2-images-title": "شريحة نصية - 2\nصور",
       "text-slide-2-images-sub": "سؤال + عنوان فرعي + 2\nصور جنباً إلى جنب",
       "text-slide-1-image-title": "شريحة نصية - 1\nصورة",
-      "text-slide-1-image-sub": "سؤال + عنوان فرعي على\nاليسار، صورة واحدة على اليمين"
+      "text-slide-1-image-sub": "سؤال + عنوان فرعي على\nاليسار، صورة واحدة على اليمين",
+      "tap-to-select": "انقر للاختيار"
     },
     "text-slide-editor-modal": {
       "title": "العنوان",
       "title-placeholder": "اكتب العنوان هنا",
+      "title-required": "العنوان مطلوب",
       "subtitle": "العنوان الفرعي",
       "subtitle-placeholder": "اكتب العنوان الفرعي هنا",
+      "subtitle-required": "العنوان الفرعي مطلوب",
       "upload-hint": "انقر للرفع أو اسحب وأفلت الصورة",
       "upload-formats": "PNG، JPG، PDF حتى 10 ميجابايت",
       "image-subtitle-placeholder": "العنوان الفرعي",
@@ -477,31 +480,41 @@
       "save": "حفظ",
       "slide-saved": "تم حفظ الشريحة",
       "save-failed": "فشل في حفظ الشريحة",
-      "upload-all-images": "يرجى رفع جميع الصور المطلوبة قبل الحفظ."
+      "upload-all-images": "يرجى رفع جميع الصور المطلوبة قبل الحفظ.",
+      "images": "الصور",
+      "image": "صورة",
+      "upload": "تحميل",
+      "change-image": "تغيير الصورة"
     },
     "video-slide-editor-modal": {
       "title": "العنوان",
       "title-placeholder": "اكتب العنوان هنا",
+      "title-required": "العنوان مطلوب",
       "youtube-url": "رابط فيديو يوتيوب",
       "youtube-url-placeholder": "https://www.youtube.com/watch?v=...",
       "youtube-url-hint": "أدخل رابط فيديو يوتيوب الكامل",
+      "youtube-url-required": "رابط يوتيوب صالح مطلوب",
       "subtitle": "العنوان الفرعي",
       "subtitle-placeholder": "اكتب العنوان الفرعي هنا",
+      "subtitle-required": "العنوان الفرعي مطلوب",
       "transcription": "نص الفيديو",
       "transcription-placeholder": "أدخل نص الفيديو هنا",
       "transcription-hint": "قدم نصاً مكتوباً لمحتوى الفيديو",
+      "transcription-required": "نص الفيديو مطلوب",
       "delete": "حذف",
-      "save": "حفظ"
+      "save": "حفظ",
+      "upload": "تحميل"
     },
     "question-slide-editor-modal": {
       "question-title": "عنوان السؤال",
       "question-title-placeholder": "ما معنى BUA؟",
+      "title-required": "عنوان السؤال مطلوب",
       "choices-title": "الاختيارات (اختر الإجابة الصحيحة)",
       "choice-label": "اختيار {n}",
       "choice-correct": "(صحيح)",
-      "upload-title": "اضغط لرفع صورة (اختياري)",
+      "upload-title": "اضغط لرفع صورة",
       "upload-hint": "PNG, JPG حتى 2MB",
-      "choice-text-placeholder": "نص الاختيار {n}",
+      "choice-text-placeholder": "نص الاختيار {n} (اختياري)",
       "explanation-title": "الشرح (يظهر عند اختيار إجابة خاطئة)",
       "explanation-placeholder": "اشرح لماذا هذه هي الإجابة الصحيحة...",
       "delete": "حذف",
@@ -509,7 +522,13 @@
       "saving": "جارٍ الحفظ...",
       "saved": "تم حفظ السؤال",
       "failed": "فشل حفظ السؤال",
-      "img-too-large": "يجب ألا يزيد حجم الصورة عن 2MB"
+      "img-too-large": "يجب ألا يزيد حجم الصورة عن 2MB",
+      "images-required": "جميع صور الاختيارات مطلوبة",
+      "explanation-required": "الشرح مطلوب",
+      "image-uploaded": "تم الرفع",
+      "image-required-badge": "مطلوب",
+      "change-image": "تغيير الصورة",
+      "tap-to-select-correct": "اضغط على الاختيار لتحديده كإجابة صحيحة"
     }
   }
 }

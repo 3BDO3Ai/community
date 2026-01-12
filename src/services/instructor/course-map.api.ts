@@ -18,3 +18,14 @@ export const getCourseMap = async (courseId: number | string) => {
   )
   return res.data.data
 }
+
+export const updateCourseMap = async (
+  courseId: number | string,
+  payload: CreateCourseMapDto
+) => {
+  const res = await api.put<CourseMapApiResponse>(
+    `/instructor/course-map/${courseId}/update`,
+    payload
+  )
+  return res
+}

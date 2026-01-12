@@ -364,6 +364,7 @@
     "students": "Students",
     "finance": "Finance",
     "pre-articulation-map": "Pre-Articulation Map",
+    "edit-course": "Edit Course",
     "courses-page": {
       "courses": "Courses",
       "create-new-course": "Create New Course",
@@ -376,6 +377,7 @@
       "course-name-placeholder": "e.g : Introduction to vacuum technology",
       "course-value-placeholder": "Value (1-10)",
       "save-map": "Save Map",
+      "update-map": "Update Map",
       "select-articulation-maps": "Select Articulation Maps",
       "price": "Price",
       "category": "Category"

@@ -149,27 +149,41 @@ export default function TopicSection({
       <CardContent className="p-4">
         <Collapsible open={open} onOpenChange={setOpen}>
           <div className="flex items-center justify-between gap-3">
-            <CollapsibleTrigger asChild>
-              <button
-                type="button"
-                className="flex min-w-0 items-center gap-2 text-left"
-              >
-                {open ? (
-                  <ChevronUp className="h-4 w-4 shrink-0" />
-                ) : (
-                  <ChevronDown className="h-4 w-4 shrink-0" />
-                )}
+            <div className="flex min-w-0 items-center gap-2 flex-1">
+              <CollapsibleTrigger asChild>
+                <button type="button" className="shrink-0">
+                  {open ? (
+                    <ChevronUp className="h-4 w-4" />
+                  ) : (
+                    <ChevronDown className="h-4 w-4" />
+                  )}
+                </button>
+              </CollapsibleTrigger>
 
-                <div className="min-w-0">
-                  <div className="truncate font-semibold text-sm">
-                    {topic?.name ?? "Topic"}
-                    <span className="ml-2 font-normal text-sm text-secondary-foreground">
-                      ({tasksCount} {tAddTopic("tasks")})
-                    </span>
-                  </div>
-                </div>
-              </button>
-            </CollapsibleTrigger>
+              <div className="flex-1 min-w-0">
+                <Controller
+                  control={control}
+                  name={`topics.${topicIndex}.name`}
+                  render={({ field }) => (
+                    <div className="flex items-center gap-2">
+                      <Input
+                        {...field}
+                        placeholder={tAddTopic("topic-name-placeholder")}
+                        className={cn(
+                          "h-8 text-sm font-semibold",
+                          "border-transparent bg-transparent",
+                          "hover:border-secondary-foreground hover:bg-white",
+                          "focus:border-black focus:bg-white focus:ring-1 focus:ring-black"
+                        )}
+                      />
+                      <span className="shrink-0 text-sm text-secondary-foreground">
+                        ({tasksCount} {tAddTopic("tasks")})
+                      </span>
+                    </div>
+                  )}
+                />
+              </div>
+            </div>
 
             <Button
               type="button"
@@ -330,14 +344,27 @@ export default function TopicSection({
                     <CardContent className="p-4 space-y-4">
                       {/* Header */}
                       <div className="flex items-start justify-between gap-3">
-                        <div className="flex min-w-0 items-center gap-2">
+                        <div className="flex min-w-0 items-center gap-2 flex-1">
                           <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-primary/15 bg-primary/5">
                             <FileText className="h-5 w-5 text-primary" />
                           </div>
 
-                          <div className="min-w-0 truncate font-semibold text-primary">
-                            {task.name}
-                          </div>
+                          <Controller
+                            control={control}
+                            name={`${taskPath}.name`}
+                            render={({ field }) => (
+                              <Input
+                                {...field}
+                                placeholder={tAddTopic("task-name-placeholder")}
+                                className={cn(
+                                  "h-8 text-sm font-semibold text-primary flex-1",
+                                  "border-transparent bg-transparent",
+                                  "hover:border-secondary-foreground hover:bg-white",
+                                  "focus:border-black focus:bg-white focus:ring-1 focus:ring-black"
+                                )}
+                              />
+                            )}
+                          />
                         </div>
 
                         <Button

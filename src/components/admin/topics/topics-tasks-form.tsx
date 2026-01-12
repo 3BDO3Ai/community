@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { useFieldArray, type UseFormReturn } from "react-hook-form"
+import { Controller, useFieldArray, type UseFormReturn } from "react-hook-form"
 import { Card, CardContent } from "@/components/ui/Card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -28,12 +28,15 @@ export function blockNonIntKeys(e: React.KeyboardEvent<HTMLInputElement>) {
 type TopicErrorKey = "required-field" | "value-must-be-integer"
 
 export default function TopicsTasksForm({
-  form
+  form,
+  showCourseName = false
 }: {
   form: UseFormReturn<CourseMapFormValues>
+  showCourseName?: boolean
 }) {
   const { control, handleSubmit } = form
   const tAddTopic = useTranslations("adminInstructorShell.add-topic")
+  const tCoursesPage = useTranslations("adminInstructorShell.courses-page")
 
   const topicsFA = useFieldArray({ control, name: "topics" })
 
@@ -61,6 +64,36 @@ export default function TopicsTasksForm({
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="w-full space-y-4">
+      {/* Course Name - only shown on edit */}
+      {showCourseName && (
+        <Card className="rounded-2xl">
+          <CardContent className="p-4">
+            <div className="space-y-2">
+              <div className="text-sm font-semibold">
+                {tCoursesPage("course-name")}
+              </div>
+              <Controller
+                control={control}
+                name="name"
+                render={({ field }) => (
+                  <Input
+                    {...field}
+                    placeholder={tCoursesPage("course-name-placeholder")}
+                    className={cn(
+                      "text-md placeholder:text-secondary-foreground",
+                      "border-secondary-foreground",
+                      "focus:border-black focus:ring-2 focus:ring-black focus:ring-offset-0",
+                      "focus-visible:border-black focus-visible:ring-1 focus-visible:ring-black focus-visible:ring-offset-0"
+                    )}
+                  />
+                )}
+              />
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Add New Topic */}
       <Card className="rounded-2xl">
         <CardContent className="p-4">
           <div className="grid gap-3 sm:grid-cols-12 sm:items-end">

@@ -14,6 +14,8 @@ export const useInstructorCourses = ({
     queryKey: ["instructor-courses", page, pageSize],
     queryFn: () => getInstructorCourses({ page, pageSize }),
     placeholderData: keepPreviousData,
-    staleTime: 30_000
+    refetchOnMount: "always",
+    staleTime: 0,
+    refetchOnWindowFocus: true
   })
 }

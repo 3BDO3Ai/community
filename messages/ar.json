@@ -365,6 +365,7 @@
     "students": "الطلاب",
     "finance": "المالية",
     "pre-articulation-map": "خريطة التشكيل",
+    "edit-course": "تعديل الدورة",
     "courses-page": {
       "courses": "الدورات",
       "create-new-course": "إنشاء دورة جديدة",
@@ -377,6 +378,7 @@
       "course-name-placeholder": "على سبيل المثال: مقدمة في تكنولوجيا الفراغ",
       "course-value-placeholder": "القيمة (1-10)",
       "save-map": "حفظ الخريطة",
+      "update-map": "تحديث الخريطة",
       "select-articulation-maps": "حدد خرائط التشكيل",
       "price": "السعر",
       "category": "القسم"

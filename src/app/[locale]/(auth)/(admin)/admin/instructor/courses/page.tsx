@@ -22,6 +22,7 @@ import Spinner from "@/components/ui/Spinner-1"
 import { useLocale } from "next-intl"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { cn } from "@/lib/utils"
 
 type CourseRow = {
   id: number
@@ -35,6 +36,7 @@ type CourseRow = {
 export default function Page() {
   const locale = useLocale()
   const dir = locale === "ar" ? "rtl" : "ltr"
+
   const [page, setPage] = React.useState(1)
   const [pageSize, setPageSize] = React.useState(10)
 
@@ -47,19 +49,14 @@ export default function Page() {
   const query = useInstructorCourses({
     page,
     pageSize
-    // status: filters.status,
-    // category: filters.category
-    // q: filters.q,
-    // from: filters.createdAt?.from,
-    // to: filters.createdAt?.to
   })
 
   const courses: CourseRow[] = query.data?.data?.courses ?? []
   const total = query.data?.data?.pagination?.total ?? 0
-  const loading = query.isLoading || query.isFetching
 
-  const tableLoading =
-    query.isLoading || query.isFetching || (!query.data && !query.isError)
+  const initialLoading = query.isLoading && courses.length === 0
+
+  const tableLoading = query.isFetching && !initialLoading
 
   const columns: DataTableColumn<CourseRow>[] = React.useMemo(
     () => [
@@ -110,11 +107,7 @@ export default function Page() {
     <>
       <AdminPageHeader title="courses" actions={<CoursesHeaderActions />} />
 
-      {loading ? (
-        <div className="flex items-center justify-center py-4 w-full h-[calc(100vh-150px)] bg-white rounded-md shadow-md">
-          <Spinner />
-        </div>
-      ) : (
+      <div className="relative">
         <ResponsiveDataTable<CourseRow>
           data={courses}
           columns={columns}
@@ -122,15 +115,22 @@ export default function Page() {
           getRowId={(r) => r.id}
           direction={dir}
           actionsHeader=""
-          // actionsMenuLabel="Course actions"
           actionsTriggerAriaLabel="Open course actions"
           rowActions={rowActions}
           showRowNumbers={false}
           toolbar={
             <>
               <div className="relative w-[320px]">
-                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                <Input className="h-10 pl-9" placeholder="Search" />
+                <Search
+                  className={cn(
+                    "absolute top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground",
+                    locale === "ar" ? "right-3" : "left-3"
+                  )}
+                />
+                <Input
+                  className={cn("h-10", locale === "ar" ? "pr-9" : "pl-9")}
+                  placeholder="Search"
+                />
               </div>
 
               <Button variant="outline" className="h-10 gap-2">
@@ -164,7 +164,19 @@ export default function Page() {
             manual: true
           }}
         />
-      )}
+
+        {initialLoading && (
+          <div className="absolute inset-0 z-10 grid place-items-center rounded-md bg-white/70 backdrop-blur-sm">
+            <Spinner />
+          </div>
+        )}
+
+        {query.isError && !initialLoading && (
+          <div className="mt-3 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+            Failed to load courses. Please try again.
+          </div>
+        )}
+      </div>
     </>
   )
 }

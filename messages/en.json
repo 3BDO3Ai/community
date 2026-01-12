@@ -415,7 +415,8 @@
     "table": {
       "edit": "Edit",
       "view-map": "View Map",
-      "delete": "Delete"
+      "delete": "Delete",
+      "preview": "Preview"
     },
     "task-details-modal": {
       "topic": "Topic",

@@ -416,7 +416,8 @@
     "table": {
       "edit": "تعديل",
       "view-map": "مشاهدة",
-      "delete": "مسح"
+      "delete": "مسح",
+      "preview": "معاينة"
     },
     "task-details-modal": {
       "topic": "الموضوع",

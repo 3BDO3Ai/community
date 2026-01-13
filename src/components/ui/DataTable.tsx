@@ -10,12 +10,18 @@ import {
   TableCell,
   TableHead,
   TableHeader,
-  TableRow,
+  TableRow
 } from "@/components/ui/table"
 
 import type MetaInterface from "@/types/MetaInterface"
 import { Typography } from "./typography"
-import { TableColumn } from "@/app/[locale]/(dashboard)/(instructor)/instructor-dashboard/users/columns"
+
+export interface TableColumn {
+  key: string
+  label: string
+  sortable?: boolean
+  render?: (row: any) => React.ReactNode
+}
 
 interface DataTableProps {
   data: any[]
@@ -44,7 +50,7 @@ export const DataTable: React.FC<DataTableProps> = ({
     last_page = 1,
     from = 0,
     to = 0,
-    total = 0,
+    total = 0
   } = meta || {}
 
   const [currentPage, setCurrentPage] = React.useState(current_page)
@@ -98,73 +104,71 @@ export const DataTable: React.FC<DataTableProps> = ({
           onChange={(e) => setSearchValue(e.target.value)}
           className="w-full max-w-sm px-3 py-2 border border-gray-200 rounded-md text-sm outline-none focus:ring-2 focus:ring-primary"
         />
-        {AddBtn? AddBtn : null}
+        {AddBtn ? AddBtn : null}
       </div>
 
       {/* ========================
          TABLE
       ======================== */}
-<div className="relative rounded-md border border-gray-100 overflow-hidden">
-  <Table>
-    <TableHeader>
-      <TableRow>
-        {columns.map((col) => (
-          <TableHead key={col.key} className="text-center">
-            <button
-              type="button"
-              className={`flex items-center gap-1 w-full justify-center ${
-                col.sortable ? "cursor-pointer" : ""
-              }`}
-              onClick={() => col.sortable && onChange({ sortBy: col.key })}
-            >
-              <Typography variant="p">{col.label}</Typography>
-              {col.sortable && <span className="text-xs">⇅</span>}
-            </button>
-          </TableHead>
-        ))}
-      </TableRow>
-    </TableHeader>
+      <div className="relative rounded-md border border-gray-100 overflow-hidden">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              {columns.map((col) => (
+                <TableHead key={col.key} className="text-center">
+                  <button
+                    type="button"
+                    className={`flex items-center gap-1 w-full justify-center ${
+                      col.sortable ? "cursor-pointer" : ""
+                    }`}
+                    onClick={() =>
+                      col.sortable && onChange({ sortBy: col.key })
+                    }
+                  >
+                    <Typography variant="p">{col.label}</Typography>
+                    {col.sortable && <span className="text-xs">⇅</span>}
+                  </button>
+                </TableHead>
+              ))}
+            </TableRow>
+          </TableHeader>
 
-    {/* BODY */}
-    <TableBody className="relative">
-      {data.length > 0 ? (
-        data.map((row, i) => (
-          <TableRow key={i}>
-            {columns.map((col) => (
-              <TableCell key={col.key} className="text-center">
-                {col.render ? col.render(row) : row[col.key]}
-              </TableCell>
-            ))}
-          </TableRow>
-        ))
-      ) : (
-        !isRefetching && (
-          <TableRow>
-            <TableCell colSpan={columns.length} className="text-center">
-              <Typography variant="p">No results.</Typography>
-            </TableCell>
-          </TableRow>
-        )
-      )}
+          {/* BODY */}
+          <TableBody className="relative">
+            {data.length > 0
+              ? data.map((row, i) => (
+                  <TableRow key={i}>
+                    {columns.map((col) => (
+                      <TableCell key={col.key} className="text-center">
+                        {col.render ? col.render(row) : row[col.key]}
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                ))
+              : !isRefetching && (
+                  <TableRow>
+                    <TableCell colSpan={columns.length} className="text-center">
+                      <Typography variant="p">No results.</Typography>
+                    </TableCell>
+                  </TableRow>
+                )}
 
-      {/* ✅ BODY OVERLAY LOADER */}
-      {isRefetching && (
-        <TableRow className="absolute inset-0 z-10">
-          <TableCell
-            colSpan={columns.length}
-            className="bg-white/70 text-center align-middle"
-          >
-            <div className="py-10">
-              <Typography variant="p">Loading...</Typography>
-            </div>
-          </TableCell>
-        </TableRow>
-      )}
-    </TableBody>
-  </Table>
-</div>
-
-
+            {/* ✅ BODY OVERLAY LOADER */}
+            {isRefetching && (
+              <TableRow className="absolute inset-0 z-10">
+                <TableCell
+                  colSpan={columns.length}
+                  className="bg-white/70 text-center align-middle"
+                >
+                  <div className="py-10">
+                    <Typography variant="p">Loading...</Typography>
+                  </div>
+                </TableCell>
+              </TableRow>
+            )}
+          </TableBody>
+        </Table>
+      </div>
 
       {/* ========================
          PAGINATION

@@ -4,7 +4,7 @@ import { Menu } from "lucide-react"
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { useTranslations } from "next-intl"
-import { useRouter } from '@/i18n/routing'
+import { useRouter } from "@/i18n/routing"
 
 import Image from "next/image"
 import MobileMenu from "./MobileMenu"
@@ -22,7 +22,7 @@ export const navItems = [
   { key: "careers", to: "/careers" }
 ]
 export default function Header() {
-    const router = useRouter()
+  const router = useRouter()
   const [open, setOpen] = useState(false)
   const [openDialog, setOpenDialog] = useState(false)
   const { isAuthenticated } = useAuth()
@@ -50,7 +50,9 @@ export default function Header() {
               <Button variant="outline" onClick={() => setOpenDialog(true)}>
                 {t("titleLogin")}
               </Button>
-              <Button onClick={()=>  router.push('/signup')}>{t("titleRegister")}</Button>
+              <Button onClick={() => router.push("/signup")}>
+                {t("titleRegister")}
+              </Button>
             </>
           )}
         </div>

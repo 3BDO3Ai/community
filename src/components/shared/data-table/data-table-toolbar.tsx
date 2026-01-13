@@ -1,6 +1,6 @@
 "use client"
 
-import  Input  from "@/components/ui/input"
+import { Input } from "@/components/ui/input"
 
 export function DataTableToolbar({
   onSearch,
@@ -11,7 +11,7 @@ export function DataTableToolbar({
     <Input
       placeholder="Search..."
       className="max-w-sm"
-      onChange={(e) => onSearch(e.target.value)}
+      onChange={(e: React.ChangeEvent<HTMLInputElement>) => onSearch(e.target.value)}
     />
   )
 }

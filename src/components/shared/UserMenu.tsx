@@ -8,14 +8,13 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { LogOut, User } from "lucide-react"
-import Cookies from "js-cookie"
 import { useRouter } from "@/i18n/routing"
 import { useLogout } from "@/hooks/auth/useLogout"
 
 export default function UserMenu() {
   const { mutate: logout } = useLogout()
   const router = useRouter()
-  const role = localStorage.getItem('userRole')
+  const role = localStorage.getItem("userRole")
 
   const handleLogout = () => {
     logout()
@@ -40,17 +39,16 @@ export default function UserMenu() {
         </DropdownMenuItem>
         <DropdownMenuItem
           onClick={() => {
-            if(role === 'teacher'){
-              router.push('/instructor-dashboard/courses')
-            }
-            else{
-              router.push('/student-dashboard/courses')
+            if (role === "teacher") {
+              router.push("/admin/instructor")
+            } else {
+              router.push("/student/instructor")
             }
           }}
           className="cursor-pointer"
         >
           <User className="w-4 h-4 mr-2" />
-           Dashboard
+          Dashboard
         </DropdownMenuItem>
 
         <DropdownMenuItem

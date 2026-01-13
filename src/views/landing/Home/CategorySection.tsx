@@ -1,11 +1,7 @@
-import React from 'react'
-
 import { FaArrowRight } from 'react-icons/fa';
 import Image from 'next/image';
-
 import { motion } from 'framer-motion';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import CategoryTabs from '@/components/Landing/category-tabs/CategoryTabs';
 export default function CategorySection({categories}: {categories: any[]}) {

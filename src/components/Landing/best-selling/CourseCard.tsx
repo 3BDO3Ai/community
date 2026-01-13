@@ -6,14 +6,36 @@ import CourseCardImage from './CourseCardImage';
 import CourseCardFooter from './CourseCardFooter';
 import { useTranslations } from 'next-intl';
 
+interface CourseCardProps {
+  course: BestSellingCourse | Partial<BestSellingCourse>;
+  index?: number;
+  isLoading?: boolean;
+}
+
 export default function CourseCard({
   course,
-  index,
-}: {
-  course: BestSellingCourse;
-  index: number;
-}) {
+  index = 0,
+  isLoading = false,
+}: CourseCardProps) {
   const t = useTranslations('bestsellingCourses');
+
+  if (isLoading) {
+    return (
+      <div className="flex flex-col rounded-xl border border-gray-200 bg-white p-4 h-full animate-pulse">
+        <div className="flex gap-4">
+          <div className="w-20 h-20 bg-gray-200 rounded-lg" />
+          <div className="flex-1 space-y-2">
+            <div className="h-4 bg-gray-200 rounded w-3/4" />
+            <div className="h-4 bg-gray-200 rounded w-1/2" />
+          </div>
+        </div>
+        <div className="mt-4 space-y-2">
+          <div className="h-3 bg-gray-200 rounded" />
+          <div className="h-3 bg-gray-200 rounded w-5/6" />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <motion.article
@@ -25,7 +47,7 @@ export default function CourseCard({
     >
       {/* Header */}
       <div className="flex gap-4">
-        <CourseCardImage course={course} />
+        <CourseCardImage course={course as BestSellingCourse} />
 
         <div className="flex-1 min-w-0">
           <h3 className="text-base font-semibold truncate">
@@ -51,7 +73,7 @@ export default function CourseCard({
       </p>
 
       {/* Footer */}
-      <CourseCardFooter course={course} />
+      <CourseCardFooter course={course as BestSellingCourse} />
     </motion.article>
   );
 }

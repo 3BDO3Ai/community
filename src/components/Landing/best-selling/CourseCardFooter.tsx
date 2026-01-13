@@ -1,4 +1,3 @@
-import Image from "next/image"
 import { BestSellingCourse } from "@/types/BestSellingCourse"
 import { useTranslations } from "next-intl"
 import { Award, Timer, Users } from "lucide-react"

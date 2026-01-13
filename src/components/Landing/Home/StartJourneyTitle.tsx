@@ -1,7 +1,6 @@
 import React from 'react'
 
 import { motion } from "framer-motion"
-import Image from "next/image"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 
@@ -77,7 +76,7 @@ export default function StartJourneyTitle() {
               visible: { opacity: 1, y: 0 }
             }}
           >
-            <Button asChild fullWidth className="md:w-56">
+            <Button asChild className="w-full sm:w-auto md:w-56">
               <Link href="/en/courses">Start Now</Link>
             </Button>
           </motion.div>

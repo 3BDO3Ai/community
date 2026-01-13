@@ -7,12 +7,10 @@ import { FaArrowRight } from 'react-icons/fa'
 
 interface Props {
   categories: any[]
-  title?: string
 }
 
 export default function CategoryCoursesSection({
   categories,
-  title = 'Explore Delveng',
 }: Props) {
   const validCategories = categories.filter(
     (cat) => cat.courses?.length > 0

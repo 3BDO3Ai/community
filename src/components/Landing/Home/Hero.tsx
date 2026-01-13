@@ -53,11 +53,11 @@ export default function Hero() {
                 className="mt-12 flex flex-col sm:flex-row gap-3 sm:gap-4
               justify-center md:justify-start"
               >
-                <Button fullWidth className="md:w-56">
+                <Button className="w-full sm:w-auto md:w-56">
                   {t("getStartedCTA")}
                 </Button>
 
-                <Button variant="outlineWhite" fullWidth className="md:w-56">
+                <Button variant="outline" className="w-full sm:w-auto md:w-56 border-white text-white hover:bg-white hover:text-black">
                   {t("exploreCoursesCTA")}
                 </Button>
               </div>

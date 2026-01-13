@@ -10,23 +10,39 @@ import Step3Category from './Steps/Step3Category'
 import Step4Courses from './Steps/Step4Courses'
 import Stepper from '@/components/ui/stepper'
 
-const STEPS = [
+type StepComponent = React.ComponentType<{ onNext: () => void }>
+
+const STEPS: StepComponent[] = [
   Step1Account,
   Step2Survey,
   Step3Category,
-  Step4Courses,
+  // Step4Courses requires additional props, handled separately
 ]
 
 export default function SignupContainer() {
   const form = useSignupForm()
-  const { step, next } = useSignupSteps(STEPS.length)
+  const { step, next } = useSignupSteps(STEPS.length + 1)
+  const formData = form.watch()
+  const surveyAnswers = form.watch('answers') || null
+
+  // Handle Step4Courses separately since it needs different props
+  if (step === 3) {
+    return (
+      <FormProvider {...form}>
+        <section className="min-h-screen flex flex-col items-center py-10 gap-8">
+          <Stepper current={step} total={STEPS.length + 1} />
+          <Step4Courses formData={formData} surveyAnswers={surveyAnswers} />
+        </section>
+      </FormProvider>
+    )
+  }
 
   const CurrentStep = STEPS[step]
 
   return (
     <FormProvider {...form}>
       <section className="min-h-screen flex flex-col items-center py-10 gap-8">
-        <Stepper current={step} total={STEPS.length} />
+        <Stepper current={step} total={STEPS.length + 1} />
         <CurrentStep onNext={next} />
       </section>
     </FormProvider>

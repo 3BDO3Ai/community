@@ -1,7 +1,6 @@
 'use client'
 
 import Image from 'next/image'
-import { useEffect } from 'react'
 import { useFormContext } from 'react-hook-form'
 import { useSurveyQuery } from '@/hooks/landing/useSurvey'
 import {Button} from '@/components/ui/button'

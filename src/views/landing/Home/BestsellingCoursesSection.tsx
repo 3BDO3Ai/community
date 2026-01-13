@@ -2,7 +2,7 @@
 
 import { motion } from 'framer-motion';
 import Image from 'next/image';
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import CourseCard from '@/components/Landing/best-selling/CourseCard';
 
 export default function BestsellingCoursesSection({ courses }: { courses: any[] }) {

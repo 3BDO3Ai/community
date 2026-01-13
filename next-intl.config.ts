@@ -1,6 +1,4 @@
-import { defineConfig } from 'next-intl/config';
-
-export default defineConfig({
-  locales: ['en', 'ar'],
-  defaultLocale: 'en',
-});
+export default {
+  locales: ["en", "ar"],
+  defaultLocale: "en"
+}

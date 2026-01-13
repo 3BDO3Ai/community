@@ -1,5 +1,10 @@
 "use client"
 
+import * as React from "react"
+import { useParams, usePathname } from "next/navigation"
+
+import { NavMain } from "@/components/nav-main"
+import { NavUser } from "@/components/nav-user"
 import {
   Sidebar,
   SidebarContent,
@@ -7,36 +12,63 @@ import {
   SidebarHeader,
   SidebarRail
 } from "@/components/ui/sidebar"
-import Image from "next/image"
-import { NavMain } from "@/components/nav-main"
-import { NavUser } from "@/components/nav-user"
 
-import { SidebarData } from "@/types/sidebar"
-import { useSelector } from "react-redux"
+import type { LucideIcon } from "lucide-react"
 
-type AppSidebarProps = {
-  data: SidebarData
+export type AppNavItem = {
+  key: string
+  label: string
+  href: (locale: string) => string
+  icon?: LucideIcon
 }
 
-export function AppSidebar({ data }: AppSidebarProps) {
-  const user = useSelector((state: any) => state.auth.user)
-console.log(user)
+type AppSidebarProps = React.ComponentProps<typeof Sidebar> & {
+  navItems: AppNavItem[]
+  teams?: any[] // replace with your real Team type if you have it
+  user?: any // replace with your real User type if you have it
+}
+
+export function AppSidebar({
+  side,
+  navItems,
+  teams,
+  user,
+  ...props
+}: AppSidebarProps) {
+  const pathname = usePathname()
+  const params = useParams<{ locale: string }>()
+  const locale = params?.locale ?? "en"
+
+  const items = React.useMemo(
+    () =>
+      navItems.map((x) => {
+        const url = x.href(locale)
+        const isActive = pathname === url || pathname.startsWith(url + "/")
+
+        return {
+          title: x.label,
+          url,
+          icon: x.icon,
+          isActive
+        }
+      }),
+    [navItems, locale, pathname]
+  )
+
   return (
-    <Sidebar collapsible="icon">
+    <Sidebar className="border-none" side={side} collapsible="icon" {...props}>
       <SidebarHeader>
-        <div className="relative flex justify-center">
-          <Image src="/images/logo.png" alt="Logo" width={150} height={150} />
-        </div>
+        {/* keep or remove depending on your admin needs */}
+        {/* <TeamSwitcher teams={teams} /> */}
       </SidebarHeader>
 
       <SidebarContent>
-        <NavMain items={data.navMain} />
+        <NavMain items={items} />
       </SidebarContent>
 
       <SidebarFooter>
         <NavUser user={user} />
       </SidebarFooter>
-
       <SidebarRail />
     </Sidebar>
   )

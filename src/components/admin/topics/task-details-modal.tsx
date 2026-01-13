@@ -587,7 +587,8 @@ export default function TaskDetailsModal({
           if (!slide.title?.trim()) return false
           if (!slide.image_1) return false
           if (
-            (slide.slide_type === "image_2" || slide.slide_type === "image_3") &&
+            (slide.slide_type === "image_2" ||
+              slide.slide_type === "image_3") &&
             !slide.image_2
           )
             return false

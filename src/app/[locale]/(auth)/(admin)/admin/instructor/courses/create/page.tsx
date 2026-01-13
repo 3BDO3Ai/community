@@ -93,6 +93,7 @@ export default function Page() {
 
         <div className="w-full rounded-lg bg-white">
           <CourseStructurePreview
+            editable={false}
             courseName={defaultName || tAddTopic("untitled-course")}
             topics={topics}
           />

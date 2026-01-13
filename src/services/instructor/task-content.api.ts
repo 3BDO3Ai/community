@@ -21,3 +21,10 @@ export async function saveTaskContent(
   )
   return res.data
 }
+
+export async function getTaskContent(courseId: number, taskId: number) {
+  const res = await api.get(
+    `/instructor/course-map/${courseId}/task/${taskId}/content`
+  )
+  return res.data
+}

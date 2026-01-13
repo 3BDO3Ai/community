@@ -14,8 +14,7 @@ import {
   ExternalLink,
   Search,
   SlidersHorizontal,
-  ArrowUpDown,
-  Eye
+  ArrowUpDown
 } from "lucide-react"
 import CoursesHeaderActions from "@/components/admin/shared/courses-header-actions"
 import { AdminPageHeader } from "@/components/admin/shared/admin-page-header"
@@ -92,11 +91,6 @@ export default function Page() {
         label: "view-map",
         icon: <ExternalLink className="h-4 w-4" />,
         href: `/${locale}/admin/instructor/courses/${row.id}/map`
-      },
-      {
-        label: "preview",
-        icon: <Eye className="h-4 w-4" />,
-        href: `/${locale}/admin/instructor/courses/${row.id}/preview`
       },
       {
         label: "delete",

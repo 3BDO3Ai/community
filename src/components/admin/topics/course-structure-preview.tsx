@@ -7,7 +7,14 @@ import {
   CollapsibleContent,
   CollapsibleTrigger
 } from "@/components/ui/collapsible"
-import { BookOpen, ChevronDown, FileText, Folder, Info } from "lucide-react"
+import {
+  BookOpen,
+  ChevronDown,
+  Eye,
+  FileText,
+  Folder,
+  Info
+} from "lucide-react"
 import { useLocale, useTranslations } from "next-intl"
 import { Card, CardContent } from "@/components/ui/Card"
 import {
@@ -16,6 +23,9 @@ import {
   TopicLevel
 } from "@/types/admin/courses/coursesTypes"
 import TaskDetailsModal from "./task-details-modal"
+import { Button } from "@/components/ui/button"
+import { useParams, useRouter } from "next/navigation"
+import nProgress from "nprogress"
 
 function Pill({
   children,
@@ -69,17 +79,18 @@ export function CourseStructurePreview({
   topics,
   defaultOpen = true,
   className,
-  courseId
+  editable
 }: {
-  courseId?: number
   courseName: string
   topics: CourseMapFormTopic[]
   defaultOpen?: boolean
   className?: string
+  editable: boolean
 }) {
   const tAddTopic = useTranslations("adminInstructorShell.add-topic")
   const [taskDetailsOpen, setTaskDetailsOpen] = React.useState(false)
   const locale = useLocale()
+  const { courseId } = useParams()
   const [selected, setSelected] = React.useState<{
     topicTitle: string
     task: CourseMapFormTask
@@ -112,7 +123,7 @@ export function CourseStructurePreview({
         onOpenChange={setTaskDetailsOpen}
         dir={locale === "ar" ? "rtl" : "ltr"}
         topicTitle={selected?.topicTitle ?? ""}
-        courseId={courseId}
+        courseId={courseId ? Number(courseId) : undefined}
         taskId={selected?.task?.id}
         initialTaskTitle={selected?.task?.name ?? ""}
       />
@@ -144,6 +155,7 @@ export function CourseStructurePreview({
           {topics.length ? (
             topics.map((topic, topicIndex) => (
               <TopicNode
+                editable={editable}
                 key={`${topic.name}-${topicIndex}`}
                 topic={topic}
                 topicIndex={topicIndex}
@@ -178,11 +190,13 @@ function TopicNode({
   topic,
   topicIndex,
   defaultOpen,
-  onTaskClick
+  onTaskClick,
+  editable
 }: {
   topic: CourseMapFormTopic
   topicIndex: number
   defaultOpen: boolean
+  editable: boolean
   onTaskClick: (args: {
     topicTitle: string
     task: CourseMapFormTask
@@ -197,6 +211,10 @@ function TopicNode({
   }, [topic.tasks])
 
   const tasksCount = topic.tasks?.length ?? 0
+  const router = useRouter()
+  const locale = useLocale()
+
+  const { courseId } = useParams()
 
   return (
     <Collapsible defaultOpen={defaultOpen}>
@@ -238,60 +256,76 @@ function TopicNode({
 
         <CollapsibleContent className="mt-3">
           <div className="relative ms-3 space-y-2 ps-4">
-            {topic.tasks?.map((task: CourseMapFormTask, taskIndex: number) => (
-              <button
-                key={`${task.name}-${taskIndex}`}
-                type="button"
-                onClick={() =>
-                  onTaskClick({
-                    topicTitle: topic.name,
-                    task,
-                    taskIndex,
-                    topicIndex
-                  })
-                }
-                className={cn(
-                  "relative w-full text-left cursor-pointer",
-                  "rounded-xl bg-white px-3 py-2",
-                  "transition-colors hover:bg-base-gray",
-                  "focus:outline-none focus-visible:ring-2 focus-visible:ring-secondary/30"
-                )}
-              >
-                <span
+            {topic.tasks?.map((task: CourseMapFormTask, taskIndex: number) => {
+              console.log({ task })
+
+              return (
+                <button
+                  key={`${task.name}-${taskIndex}`}
+                  type="button"
+                  onClick={() => {
+                    if (editable) {
+                      onTaskClick({
+                        topicTitle: topic.name,
+                        task,
+                        taskIndex,
+                        topicIndex
+                      })
+                    } else {
+                      nProgress.start()
+                      router.push(
+                        `/${locale}/admin/instructor/courses/${courseId}/${task.id}/preview`
+                      )
+                    }
+                  }}
                   className={cn(
-                    "absolute -start-[15px] top-2 bottom-2 w-[3px] rounded-full",
-                    levelMarkerClass(task.level)
+                    "cursor-pointer hover:bg-base-gray focus:outline-none focus-visible:ring-2 focus-visible:ring-secondary/30",
+                    "relative w-full text-left",
+                    "rounded-xl bg-white px-3 py-2",
+                    "transition-colors"
                   )}
-                />
+                >
+                  <span
+                    className={cn(
+                      "absolute -start-[15px] top-2 bottom-2 w-[3px] rounded-full",
+                      levelMarkerClass(task.level)
+                    )}
+                  />
 
-                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                  <div className="flex min-w-0 items-center gap-2">
-                    <div className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#E7F1FF]">
-                      <FileText className="h-4 w-4 text-[#0B3C91]" />
+                  <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="flex min-w-0 items-center gap-2">
+                      <div className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#E7F1FF]">
+                        <FileText className="h-4 w-4 text-[#0B3C91]" />
+                      </div>
+
+                      <div className="min-w-0 truncate font-semibold text-[#0B3C91]">
+                        {task.name}
+                      </div>
                     </div>
 
-                    <div className="min-w-0 truncate font-semibold text-[#0B3C91]">
-                      {task.name}
-                    </div>
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-2 sm:justify-end">
-                    <Pill className="border-transparent bg-[#E7F1FF] text-[#0B3C91]">
-                      {tAddTopic("value")}: {task.value}
-                    </Pill>
-
-                    <Pill
-                      className={cn(
-                        "justify-center sm:min-w-[92px]",
-                        levelPillClass(task.level)
+                    <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+                      {editable && (
+                        <Button className="">
+                          <Eye className="h-4 w-4" />
+                        </Button>
                       )}
-                    >
-                      {tAddTopic(task.level ?? "-")}
-                    </Pill>
+                      <Pill className="border-transparent bg-[#E7F1FF] text-[#0B3C91]">
+                        {tAddTopic("value")}: {task.value}
+                      </Pill>
+
+                      <Pill
+                        className={cn(
+                          "justify-center sm:min-w-[92px]",
+                          levelPillClass(task.level)
+                        )}
+                      >
+                        {tAddTopic(task.level ?? "-")}
+                      </Pill>
+                    </div>
                   </div>
-                </div>
-              </button>
-            ))}
+                </button>
+              )
+            })}
           </div>
         </CollapsibleContent>
       </div>

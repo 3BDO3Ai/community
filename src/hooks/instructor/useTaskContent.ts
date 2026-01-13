@@ -9,6 +9,8 @@ export default function useTaskContent(
   return useQuery({
     queryKey: ["task-content", courseId ?? "no-course", taskId ?? "no-task"],
     enabled: enabled && !!courseId && !!taskId,
-    queryFn: () => getTaskInfo(courseId!, taskId!)
+    queryFn: () => getTaskInfo(courseId!, taskId!),
+    staleTime: 0,
+    refetchOnMount: "always"
   })
 }

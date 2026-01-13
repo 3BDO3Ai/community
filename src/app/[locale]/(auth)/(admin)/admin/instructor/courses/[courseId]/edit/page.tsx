@@ -33,11 +33,9 @@ export default function Page() {
     mode: "onChange"
   })
 
-  // Populate form when data is loaded
   React.useEffect(() => {
     if (!courseData) return
 
-    // Handle both { course: {...} } and direct course object
     const course = (courseData as any)?.course ?? courseData
 
     if (!course?.name) return
@@ -71,7 +69,8 @@ export default function Page() {
       name: "topics"
     }) ?? []
 
-  const courseName = (courseData as any)?.course?.name ?? (courseData as any)?.name ?? ""
+  const courseName =
+    (courseData as any)?.course?.name ?? (courseData as any)?.name ?? ""
 
   const updateMap = useUpdateCourseMap(courseId, locale)
 
@@ -99,7 +98,10 @@ export default function Page() {
         name: values.name?.trim() || courseName,
         value: computedCourseValue,
         price: Number(values.price) || 0,
-        category_id: values.category_id ?? (courseData as any)?.course?.category_id ?? (courseData as any)?.category_id,
+        category_id:
+          values.category_id ??
+          (courseData as any)?.course?.category_id ??
+          (courseData as any)?.category_id,
         topics: toApiTopics(topicsWithComputedValue)
       }
     }
@@ -156,6 +158,7 @@ export default function Page() {
 
         <div className="w-full rounded-lg bg-white">
           <CourseStructurePreview
+            editable={false}
             courseName={courseName || tAddTopic("untitled-course")}
             topics={topics}
           />

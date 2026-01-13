@@ -54,7 +54,7 @@ export default function Page() {
         </div>
       ) : (
         <CourseStructurePreview
-          courseId={+courseId}
+          editable={true}
           courseName={data?.course.name || tAddTopic("untitled-course")}
           topics={topics}
         />

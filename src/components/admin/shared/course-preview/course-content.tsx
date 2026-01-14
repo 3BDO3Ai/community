@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { useTranslations } from "next-intl"
 import { Button } from "@/components/ui/button"
 import {
   ChevronLeft,
@@ -20,16 +21,8 @@ function getSlideTypeIcon(slideType: string) {
   return null
 }
 
-function getSlideTypeLabel(slideType: string) {
-  if (slideType === "image_1") return "Image Slide"
-  if (slideType === "image_2") return "2 Images"
-  if (slideType === "image_3") return "3 Images"
-  if (slideType.startsWith("video")) return "Video"
-  if (slideType === "question") return "Question"
-  return slideType
-}
-
 export default function CourseContent() {
+  const t = useTranslations("taskPreview")
   const {
     currentMilestone,
     currentSlide,
@@ -40,12 +33,24 @@ export default function CourseContent() {
     canGoPrev
   } = useTaskPreview()
 
+  const getSlideTypeLabel = React.useCallback(
+    (slideType: string) => {
+      if (slideType === "image_1") return t("imageSlide")
+      if (slideType === "image_2") return t("twoImages")
+      if (slideType === "image_3") return t("threeImages")
+      if (slideType.startsWith("video")) return t("video")
+      if (slideType === "question") return t("question")
+      return slideType
+    },
+    [t]
+  )
+
   if (!currentMilestone || !currentSlide) {
     return (
       <div className="flex-1 flex items-center justify-center px-8 py-8">
         <div className="text-center text-slate-500">
-          <p className="text-lg font-medium">No content available</p>
-          <p className="text-sm">Please load task data to view content</p>
+          <p className="text-lg font-medium">{t("noContentAvailable")}</p>
+          <p className="text-sm">{t("loadTaskData")}</p>
         </div>
       </div>
     )
@@ -88,8 +93,8 @@ export default function CourseContent() {
             "disabled:opacity-50"
           )}
         >
-          <ChevronLeft className="mr-2 h-4 w-4" />
-          Previous
+          <ChevronLeft className="me-2 h-4 w-4" />
+          {t("previous")}
         </Button>
 
         <div className="hidden sm:flex items-center gap-1.5">
@@ -120,8 +125,8 @@ export default function CourseContent() {
             "disabled:opacity-50"
           )}
         >
-          {canGoNext ? "Next" : "Complete"}
-          <ChevronRight className="ml-2 h-4 w-4" />
+          {canGoNext ? t("next") : t("complete")}
+          <ChevronRight className="ms-2 h-4 w-4" />
         </Button>
       </div>
     </div>

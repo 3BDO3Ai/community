@@ -532,5 +532,36 @@
       "change-image": "Change Image",
       "tap-to-select-correct": "Click on a choice to mark it as correct"
     }
+  },
+  "taskPreview": {
+    "failedToLoad": "Failed to load task",
+    "tryAgainLater": "Please try again later",
+    "taskPreview": "Task Preview",
+    "milestones": "Milestones",
+    "milestone": "Milestone",
+    "level": "Level",
+    "inProgress": "In Progress",
+    "completed": "Completed",
+    "slide": "Slide",
+    "expandSidebar": "Expand sidebar",
+    "collapseSidebar": "Collapse sidebar",
+    "finishLine": "Finish Line",
+    "completeAllMilestones": "Complete all milestones",
+    "noMilestonesAvailable": "No milestones available",
+    "journeyProgress": "Journey Progress",
+    "slides": "slides",
+    "noContentAvailable": "No content available",
+    "loadTaskData": "Please load task data to view content",
+    "imageSlide": "Image Slide",
+    "twoImages": "2 Images",
+    "threeImages": "3 Images",
+    "video": "Video",
+    "question": "Question",
+    "previous": "Previous",
+    "next": "Next",
+    "complete": "Complete",
+    "keepGoing": "Keep going! You're making great progress.",
+    "congratulations": "Congratulations! You've completed this task.",
+    "noVideoUrl": "No video URL provided"
   }
 }

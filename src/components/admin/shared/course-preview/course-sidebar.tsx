@@ -1,8 +1,10 @@
 "use client"
 
 import * as React from "react"
+import { useTranslations } from "next-intl"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Card, CardContent } from "@/components/ui/Card"
+import { useSidebar } from "@/components/ui/sidebar"
 import { cn } from "@/lib/utils"
 import {
   Images,
@@ -12,7 +14,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Lock,
-  Star,
   Flag
 } from "lucide-react"
 import { useTaskPreview, Milestone, Slide } from "./task-preview-context"
@@ -53,6 +54,8 @@ function MilestoneCard({
   isLocked: boolean
   collapsed: boolean
 }) {
+  const t = useTranslations("taskPreview")
+
   if (collapsed) {
     return (
       <div
@@ -97,7 +100,7 @@ function MilestoneCard({
                 : "text-slate-400"
           )}
         >
-          Level {milestoneIndex + 1}
+          {t("level")} {milestoneIndex + 1}
         </div>
         <div
           className={cn(
@@ -118,7 +121,7 @@ function MilestoneCard({
               <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
             </span>
             <span className="text-xs font-semibold text-primary">
-              In Progress
+              {t("inProgress")}
             </span>
           </div>
         )}
@@ -126,7 +129,7 @@ function MilestoneCard({
           <div className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1">
             <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
             <span className="text-xs font-semibold text-emerald-600">
-              Completed
+              {t("completed")}
             </span>
           </div>
         )}
@@ -152,6 +155,7 @@ function SlideNode({
   collapsed: boolean
   onClick: () => void
 }) {
+  const t = useTranslations("taskPreview")
   const Icon = getSlideIcon(slide.slide_type)
 
   const isLocked = status === "locked"
@@ -245,7 +249,9 @@ function SlideNode({
             isLocked && "text-slate-300"
           )}
         >
-          {slide.title || slide.question_title || `Slide ${slideIndex + 1}`}
+          {slide.title ||
+            slide.question_title ||
+            `${t("slide")} ${slideIndex + 1}`}
         </span>
       </button>
     </div>
@@ -275,6 +281,7 @@ function ConnectorLine({
 }
 
 export default function CourseSidebar() {
+  const t = useTranslations("taskPreview")
   const {
     data,
     totalProgress,
@@ -286,6 +293,27 @@ export default function CourseSidebar() {
     setSidebarCollapsed
   } = useTaskPreview()
 
+  const {
+    open: adminSidebarOpen,
+    openMobile: adminSidebarOpenMobile,
+    setOpen: setAdminSidebarOpen,
+    setOpenMobile: setAdminSidebarOpenMobile,
+    isMobile
+  } = useSidebar()
+
+  React.useEffect(() => {
+    const adminIsOpen = isMobile ? adminSidebarOpenMobile : adminSidebarOpen
+    if (adminIsOpen && !collapsed) {
+      setSidebarCollapsed(true)
+    }
+  }, [
+    adminSidebarOpen,
+    adminSidebarOpenMobile,
+    isMobile,
+    collapsed,
+    setSidebarCollapsed
+  ])
+
   const milestones = data?.milestones ?? []
   const totalSlides = milestones.reduce((acc, m) => acc + m.slides.length, 0)
 
@@ -294,6 +322,25 @@ export default function CourseSidebar() {
     completedSlides += milestones[i]?.slides.length ?? 0
   }
   completedSlides += currentSlideIndex
+
+  const handleToggleSidebar = React.useCallback(() => {
+    const newCollapsed = !collapsed
+    setSidebarCollapsed(newCollapsed)
+
+    if (!newCollapsed) {
+      if (isMobile) {
+        setAdminSidebarOpenMobile(false)
+      } else {
+        setAdminSidebarOpen(false)
+      }
+    }
+  }, [
+    collapsed,
+    setSidebarCollapsed,
+    isMobile,
+    setAdminSidebarOpen,
+    setAdminSidebarOpenMobile
+  ])
 
   const handleSlideClick = (milestoneIndex: number, slideIndex: number) => {
     if (milestoneIndex !== currentMilestoneIndex) {
@@ -351,13 +398,13 @@ export default function CourseSidebar() {
 
           <button
             type="button"
-            onClick={() => setSidebarCollapsed(!collapsed)}
+            onClick={handleToggleSidebar}
             className={cn(
               "grid h-10 w-10 place-items-center rounded-xl",
               "bg-white border border-slate-200",
               "transition-all hover:bg-slate-50 hover:shadow-sm"
             )}
-            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            aria-label={collapsed ? t("expandSidebar") : t("collapseSidebar")}
           >
             {collapsed ? (
               <ChevronLeft className="h-5 w-5 text-slate-600" />
@@ -369,10 +416,10 @@ export default function CourseSidebar() {
           {!collapsed && (
             <div className="text-end">
               <div className="text-sm font-bold text-slate-800">
-                Task Preview
+                {t("taskPreview")}
               </div>
               <div className="text-xs text-muted-foreground">
-                {milestones.length} Milestones
+                {milestones.length} {t("milestones")}
               </div>
             </div>
           )}
@@ -503,10 +550,10 @@ export default function CourseSidebar() {
                             {!collapsed && (
                               <div>
                                 <div className="text-sm font-bold text-amber-700">
-                                  Finish Line
+                                  {t("finishLine")}
                                 </div>
                                 <div className="text-xs text-amber-600/70">
-                                  Complete all milestones
+                                  {t("completeAllMilestones")}
                                 </div>
                               </div>
                             )}
@@ -519,7 +566,7 @@ export default function CourseSidebar() {
               </div>
             ) : (
               <div className="text-center text-slate-400 py-8">
-                <p className="text-sm">No milestones available</p>
+                <p className="text-sm">{t("noMilestonesAvailable")}</p>
               </div>
             )}
           </div>
@@ -547,9 +594,9 @@ export default function CourseSidebar() {
           ) : (
             <>
               <div className="flex items-center justify-between text-xs">
-                <span className="text-slate-500">Journey Progress</span>
+                <span className="text-slate-500">{t("journeyProgress")}</span>
                 <span className="font-semibold text-primary">
-                  {completedSlides}/{totalSlides} slides
+                  {completedSlides}/{totalSlides} {t("slides")}
                 </span>
               </div>
               <div className="mt-2 h-2 rounded-full bg-slate-100 overflow-hidden">

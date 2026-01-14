@@ -19,7 +19,7 @@ function PreviewContent() {
   const courseId = params.courseId ? Number(params.courseId) : undefined
   const taskId = params.taskId ? Number(params.taskId) : undefined
 
-  const { setData } = useTaskPreview()
+  const { setData, sidebarCollapsed } = useTaskPreview()
 
   const query = useQuery({
     queryKey: ["task-preview-content", courseId, taskId],
@@ -60,29 +60,28 @@ function PreviewContent() {
   return (
     <div
       className={cn(
-        "min-h-screen",
-        "bg-gradient-to-br from-slate-50 via-white to-slate-100/50"
+        "min-h-screen transition-all duration-300",
+        "bg-gradient-to-br from-slate-50 via-white to-slate-100/50",
+        sidebarCollapsed ? "pe-[80px]" : "pe-[380px]"
       )}
     >
-      <div className="mx-auto flex min-h-screen w-full max-w-[1400px]">
-        {/* Main Content Area */}
-        <div
-          className={cn(
-            "flex-1 flex flex-col",
-            "bg-white",
-            "shadow-[0_0_50px_-12px_rgba(0,0,0,0.12)]",
-            "transition-all duration-300"
-          )}
-        >
-          <ProgressBar />
-          <div className="flex-1 overflow-y-auto">
-            <CourseContent />
-          </div>
+      {/* Main Content Area */}
+      <div
+        className={cn(
+          "flex flex-col min-h-screen",
+          "bg-white",
+          "shadow-[0_0_50px_-12px_rgba(0,0,0,0.12)]",
+          "transition-all duration-300"
+        )}
+      >
+        <ProgressBar />
+        <div className="flex-1 overflow-y-auto">
+          <CourseContent />
         </div>
-
-        {/* Sidebar */}
-        <CourseSidebar />
       </div>
+
+      {/* Sidebar - Fixed Position */}
+      <CourseSidebar />
     </div>
   )
 }

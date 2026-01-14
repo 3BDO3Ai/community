@@ -226,7 +226,7 @@ export default function AdminInstructorShell({
 
         <main className="flex-1 overflow-auto p-2">{children}</main>
 
-        <footer className="mt-auto sticky bottom-0 z-50 bg-background/80 backdrop-blur p-2">
+        <footer className="mt-auto sticky bottom-0 z-50 px-2 pb-2">
           <div className="text-xs text-muted-foreground bg-white shadow-md rounded-lg p-2 text-center">
             © {new Date().getFullYear()} - Delveng. All rights reserved
           </div>

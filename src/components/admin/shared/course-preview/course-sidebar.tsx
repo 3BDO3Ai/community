@@ -2,233 +2,274 @@
 
 import * as React from "react"
 import { ScrollArea } from "@/components/ui/scroll-area"
+import { Card, CardContent } from "@/components/ui/Card"
 import { cn } from "@/lib/utils"
 import {
-  Star,
   Images,
   PlayCircle,
   HelpCircle,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  Lock,
+  Star,
   Flag
 } from "lucide-react"
 import { useTaskPreview, Milestone, Slide } from "./task-preview-context"
 
+type SlideStatus = "active" | "available" | "locked" | "done"
+
 function getSlideIcon(slideType: string) {
-  if (slideType.startsWith("image")) return Images
   if (slideType.startsWith("video")) return PlayCircle
   if (slideType === "question") return HelpCircle
   return Images
+}
+
+function getSlideStatus(
+  milestoneIndex: number,
+  slideIndex: number,
+  currentMilestoneIndex: number,
+  currentSlideIndex: number
+): SlideStatus {
+  if (milestoneIndex < currentMilestoneIndex) return "done"
+  if (milestoneIndex > currentMilestoneIndex) return "locked"
+  if (slideIndex < currentSlideIndex) return "done"
+  if (slideIndex === currentSlideIndex) return "active"
+  return "available"
+}
+
+function MilestoneCard({
+  milestone,
+  milestoneIndex,
+  isActive,
+  isCompleted,
+  isLocked,
+  collapsed
+}: {
+  milestone: Milestone
+  milestoneIndex: number
+  isActive: boolean
+  isCompleted: boolean
+  isLocked: boolean
+  collapsed: boolean
+}) {
+  if (collapsed) {
+    return (
+      <div
+        className={cn(
+          "mx-auto grid h-12 w-12 place-items-center rounded-xl transition-all",
+          isActive
+            ? "bg-gradient-to-br from-primary to-primary/80 text-white shadow-lg shadow-primary/25"
+            : isCompleted
+              ? "bg-gradient-to-br from-emerald-500 to-emerald-600 text-white shadow-md"
+              : "bg-slate-100 text-slate-400 border-2 border-dashed border-slate-200"
+        )}
+      >
+        {isCompleted ? (
+          <CheckCircle2 className="h-5 w-5" />
+        ) : (
+          <span className="text-sm font-bold">{milestoneIndex + 1}</span>
+        )}
+      </div>
+    )
+  }
+
+  return (
+    <Card
+      className={cn(
+        "mx-auto w-full max-w-[280px] rounded-2xl border-2 bg-white transition-all duration-300",
+        isActive
+          ? "border-primary shadow-[0_6px_0_0_rgba(var(--primary-rgb),0.4)]"
+          : isCompleted
+            ? "border-emerald-400 shadow-[0_6px_0_0_rgba(16,185,129,0.4)]"
+            : "border-slate-200 shadow-[0_6px_0_0_rgba(148,163,184,0.3)]",
+        isLocked && "opacity-60"
+      )}
+    >
+      <CardContent className="px-5 py-4 text-center">
+        <div
+          className={cn(
+            "text-[10px] font-bold uppercase tracking-widest",
+            isActive
+              ? "text-primary"
+              : isCompleted
+                ? "text-emerald-600"
+                : "text-slate-400"
+          )}
+        >
+          Level {milestoneIndex + 1}
+        </div>
+        <div
+          className={cn(
+            "mt-1.5 text-lg font-bold capitalize",
+            isActive
+              ? "text-slate-900"
+              : isCompleted
+                ? "text-emerald-700"
+                : "text-slate-500"
+          )}
+        >
+          {milestone.title}
+        </div>
+        {isActive && (
+          <div className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1">
+            <span className="relative flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
+            </span>
+            <span className="text-xs font-semibold text-primary">
+              In Progress
+            </span>
+          </div>
+        )}
+        {isCompleted && (
+          <div className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1">
+            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
+            <span className="text-xs font-semibold text-emerald-600">
+              Completed
+            </span>
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  )
 }
 
 function SlideNode({
   slide,
   slideIndex,
   milestoneIndex,
-  isLast,
-  collapsed
+  side,
+  status,
+  collapsed,
+  onClick
 }: {
   slide: Slide
   slideIndex: number
   milestoneIndex: number
-  isLast: boolean
+  side: "left" | "middle" | "right"
+  status: SlideStatus
   collapsed: boolean
+  onClick: () => void
 }) {
-  const {
-    currentMilestoneIndex,
-    currentSlideIndex,
-    setCurrentMilestone,
-    setCurrentSlide
-  } = useTaskPreview()
-
-  const isActive =
-    currentMilestoneIndex === milestoneIndex && currentSlideIndex === slideIndex
-  const isCompleted =
-    milestoneIndex < currentMilestoneIndex ||
-    (milestoneIndex === currentMilestoneIndex && slideIndex < currentSlideIndex)
-
   const Icon = getSlideIcon(slide.slide_type)
 
-  const handleClick = () => {
-    if (milestoneIndex !== currentMilestoneIndex) {
-      setCurrentMilestone(milestoneIndex)
-    }
-    setCurrentSlide(slideIndex)
+  const isLocked = status === "locked"
+  const isActive = status === "active"
+  const isDone = status === "done"
+
+  if (collapsed) {
+    return (
+      <div className="flex justify-center">
+        <button
+          type="button"
+          disabled={isLocked}
+          onClick={onClick}
+          className={cn(
+            "relative grid h-10 w-10 place-items-center rounded-full transition-all duration-200",
+            isActive
+              ? "bg-primary text-white shadow-lg shadow-primary/30 ring-4 ring-primary/20"
+              : isDone
+                ? "bg-emerald-500 text-white"
+                : "bg-slate-200 text-slate-400",
+            isLocked && "cursor-not-allowed opacity-50"
+          )}
+        >
+          {isLocked ? (
+            <Lock className="h-4 w-4" />
+          ) : isDone && !isActive ? (
+            <CheckCircle2 className="h-4 w-4" />
+          ) : (
+            <Icon className="h-4 w-4" />
+          )}
+        </button>
+      </div>
+    )
   }
 
-  return (
-    <div className="relative flex items-start gap-3">
-      {/* Connector line */}
-      {!isLast && (
-        <div
-          className={cn(
-            "absolute top-10 left-[18px] w-0.5 h-[calc(100%+8px)]",
-            isCompleted ? "bg-green-300" : "bg-slate-200"
-          )}
-        />
-      )}
+  const wrapperClass =
+    side === "left"
+      ? "justify-start ps-6"
+      : side === "right"
+        ? "justify-end pe-6"
+        : "justify-center"
 
+  const flexDirection = side === "right" ? "flex-row-reverse" : "flex-row"
+
+  return (
+    <div className={cn("flex w-full items-center", wrapperClass)}>
       <button
         type="button"
-        onClick={handleClick}
+        disabled={isLocked}
+        onClick={onClick}
         className={cn(
-          "relative z-10 grid shrink-0 place-items-center rounded-full transition-all duration-200",
-          "h-9 w-9",
-          isActive
-            ? "bg-primary text-white shadow-lg shadow-primary/30 ring-4 ring-primary/20"
-            : isCompleted
-              ? "bg-green-500 text-white"
-              : "bg-slate-200 text-slate-500 hover:bg-slate-300"
+          "group flex items-center gap-3 transition-all duration-200",
+          flexDirection,
+          isLocked && "cursor-not-allowed"
         )}
       >
-        {isCompleted && !isActive ? (
-          <CheckCircle2 className="h-4 w-4" />
-        ) : (
-          <Icon className="h-4 w-4" />
-        )}
-        {isActive && (
-          <span className="absolute inset-0 rounded-full bg-primary animate-ping opacity-20" />
-        )}
-      </button>
+        <span
+          className={cn(
+            "relative grid h-14 w-14 place-items-center rounded-full border-2 transition-all duration-300",
+            isActive
+              ? "border-primary/30 bg-gradient-to-br from-primary to-primary/80 text-white shadow-[0_6px_0_0_rgba(var(--primary-rgb),0.3)]"
+              : isDone
+                ? "border-emerald-300 bg-gradient-to-br from-emerald-500 to-emerald-600 text-white shadow-[0_6px_0_0_rgba(16,185,129,0.3)]"
+                : "border-slate-200 bg-slate-100 text-slate-400 shadow-[0_6px_0_0_rgba(148,163,184,0.3)]",
+            isLocked && "opacity-50",
+            !isLocked &&
+              !isActive &&
+              "group-hover:scale-105 group-hover:shadow-lg"
+          )}
+        >
+          {isLocked ? (
+            <Lock className="h-5 w-5" />
+          ) : isDone && !isActive ? (
+            <CheckCircle2 className="h-5 w-5" />
+          ) : (
+            <Icon className="h-5 w-5" />
+          )}
+          {isActive && (
+            <span className="absolute inset-0 rounded-full bg-primary animate-ping opacity-20" />
+          )}
+        </span>
 
-      {!collapsed && (
-        <div className="flex-1 min-w-0 pt-1.5 pb-4">
-          <span
-            className={cn(
-              "block text-sm font-medium truncate",
-              isActive
-                ? "text-primary"
-                : isCompleted
-                  ? "text-green-700"
-                  : "text-slate-600"
-            )}
-          >
-            {slide.title || slide.question_title || `Slide ${slideIndex + 1}`}
-          </span>
-          {isActive && <span className="text-xs text-primary/70">Current</span>}
-        </div>
-      )}
+        <span
+          className={cn(
+            "text-sm font-semibold transition-colors",
+            isActive
+              ? "text-slate-900"
+              : isDone
+                ? "text-emerald-700"
+                : "text-slate-400",
+            isLocked && "text-slate-300"
+          )}
+        >
+          {slide.title || slide.question_title || `Slide ${slideIndex + 1}`}
+        </span>
+      </button>
     </div>
   )
 }
 
-function MilestoneSection({
-  milestone,
-  milestoneIndex,
+function ConnectorLine({
+  fromStatus,
   collapsed
 }: {
-  milestone: Milestone
-  milestoneIndex: number
+  fromStatus: SlideStatus
   collapsed: boolean
 }) {
-  const { currentMilestoneIndex } = useTaskPreview()
-
-  const isActive = currentMilestoneIndex === milestoneIndex
-  const isCompleted = milestoneIndex < currentMilestoneIndex
-
-  const [expanded, setExpanded] = React.useState(isActive)
-
-  React.useEffect(() => {
-    if (isActive) setExpanded(true)
-  }, [isActive])
+  const isDone = fromStatus === "done"
 
   return (
-    <div className="relative">
-      <button
-        type="button"
-        onClick={() => {
-          if (!isActive && !isCompleted) return
-          setExpanded(!expanded)
-        }}
-        className={cn(
-          "relative z-10 flex items-center gap-3 w-full text-left",
-          "transition-all duration-200",
-          collapsed ? "justify-center" : ""
-        )}
-      >
-        <div
-          className={cn(
-            "grid shrink-0 place-items-center rounded-xl transition-all",
-            collapsed ? "h-10 w-10" : "h-11 w-11",
-            isActive
-              ? "bg-gradient-to-br from-primary to-primary/80 text-white shadow-lg shadow-primary/25"
-              : isCompleted
-                ? "bg-gradient-to-br from-green-500 to-green-600 text-white shadow-md"
-                : "bg-slate-100 text-slate-400 border-2 border-dashed border-slate-200"
-          )}
-        >
-          {isCompleted ? (
-            <CheckCircle2 className="h-5 w-5" />
-          ) : (
-            <span className="text-sm font-bold">{milestoneIndex + 1}</span>
-          )}
-        </div>
-
-        {!collapsed && (
-          <div className="flex-1 min-w-0">
-            <div
-              className={cn(
-                "text-xs font-medium uppercase tracking-wider",
-                isActive
-                  ? "text-primary"
-                  : isCompleted
-                    ? "text-green-600"
-                    : "text-slate-400"
-              )}
-            >
-              Milestone {milestoneIndex + 1}
-            </div>
-            <div
-              className={cn(
-                "text-base font-semibold truncate capitalize",
-                isActive
-                  ? "text-slate-900"
-                  : isCompleted
-                    ? "text-green-700"
-                    : "text-slate-500"
-              )}
-            >
-              {milestone.title}
-            </div>
-          </div>
-        )}
-
-        {!collapsed && (isActive || isCompleted) && (
-          <ChevronRight
-            className={cn(
-              "h-4 w-4 text-slate-400 transition-transform duration-200",
-              expanded && "rotate-90"
-            )}
-          />
-        )}
-      </button>
-
-      {expanded && !collapsed && (
-        <div className="mt-4 ml-5 pl-5 border-l-2 border-slate-100">
-          {milestone.slides.map((slide, idx) => (
-            <SlideNode
-              key={idx}
-              slide={slide}
-              slideIndex={idx}
-              milestoneIndex={milestoneIndex}
-              isLast={idx === milestone.slides.length - 1}
-              collapsed={collapsed}
-            />
-          ))}
-        </div>
-      )}
-
+    <div className={cn("flex justify-center", collapsed ? "my-1" : "my-3")}>
       <div
-        className={cn("my-4", collapsed ? "flex justify-center" : "ml-[21px]")}
-      >
-        <div
-          className={cn(
-            "w-0.5 h-6",
-            isCompleted ? "bg-green-300" : "bg-slate-200"
-          )}
-        />
-      </div>
+        className={cn(
+          "w-0.5 transition-colors duration-300",
+          collapsed ? "h-0" : "h-6",
+          isDone ? "bg-emerald-300" : "bg-slate-200"
+        )}
+      />
     </div>
   )
 }
@@ -239,6 +280,8 @@ export default function CourseSidebar() {
     totalProgress,
     currentMilestoneIndex,
     currentSlideIndex,
+    setCurrentMilestone,
+    setCurrentSlide,
     sidebarCollapsed: collapsed,
     setSidebarCollapsed
   } = useTaskPreview()
@@ -252,12 +295,20 @@ export default function CourseSidebar() {
   }
   completedSlides += currentSlideIndex
 
+  const handleSlideClick = (milestoneIndex: number, slideIndex: number) => {
+    if (milestoneIndex !== currentMilestoneIndex) {
+      setCurrentMilestone(milestoneIndex)
+    }
+    setCurrentSlide(slideIndex)
+  }
+
   return (
     <aside
       className={cn(
-        "flex flex-col transition-all duration-300 ease-in-out",
-        "bg-gradient-to-b from-slate-50 to-white",
-        "border-l border-slate-100",
+        "flex flex-col transition-all duration-300 ease-in-out my-4 rounded-lg",
+        "fixed end-0 top-[52px] h-[calc(100dvh-120px)]",
+        "bg-gradient-to-b from-slate-50/80 to-white",
+        "border-s border-slate-100",
         collapsed ? "w-[80px]" : "w-[380px]"
       )}
     >
@@ -304,7 +355,7 @@ export default function CourseSidebar() {
         </button>
 
         {!collapsed && (
-          <div className="text-right">
+          <div className="text-end">
             <div className="text-sm font-bold text-slate-800">Task Preview</div>
             <div className="text-xs text-muted-foreground">
               {milestones.length} Milestones
@@ -313,11 +364,11 @@ export default function CourseSidebar() {
         )}
       </div>
 
-      <ScrollArea className="flex-1">
+      <ScrollArea className="flex-1 min-h-0">
         <div className={cn("py-6", collapsed ? "px-2" : "px-5")}>
           {!collapsed && (
-            <div className="mb-6">
-              <h3 className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
+            <div className="mb-8 text-center">
+              <h3 className="text-xs font-bold text-slate-400 uppercase tracking-widest">
                 Your Journey
               </h3>
               <p className="text-xs text-slate-500 mt-1">
@@ -327,46 +378,128 @@ export default function CourseSidebar() {
           )}
 
           {milestones.length > 0 ? (
-            <div className="space-y-0">
-              {milestones.map((milestone, idx) => (
-                <React.Fragment key={idx}>
-                  <MilestoneSection
-                    milestone={milestone}
-                    milestoneIndex={idx}
-                    collapsed={collapsed}
-                  />
-                  {idx === milestones.length - 1 && (
-                    <div
-                      className={cn(
-                        "flex items-center gap-3",
-                        collapsed ? "justify-center" : ""
-                      )}
-                    >
-                      <div
-                        className={cn(
-                          "grid shrink-0 place-items-center rounded-xl",
-                          collapsed ? "h-10 w-10" : "h-11 w-11",
-                          "bg-gradient-to-br from-amber-100 to-amber-200",
-                          "border-2 border-amber-300 border-dashed",
-                          "text-amber-600"
-                        )}
-                      >
-                        <Flag className="h-5 w-5" />
-                      </div>
-                      {!collapsed && (
-                        <div>
-                          <div className="text-sm font-semibold text-amber-700">
-                            Finish Line
-                          </div>
-                          <div className="text-xs text-amber-600/70">
-                            Complete all milestones
-                          </div>
-                        </div>
-                      )}
+            <div className="space-y-6">
+              {milestones.map((milestone, mIdx) => {
+                const isMilestoneActive = currentMilestoneIndex === mIdx
+                const isMilestoneCompleted = mIdx < currentMilestoneIndex
+                const isMilestoneLocked = mIdx > currentMilestoneIndex
+
+                let milestoneZigzag = 0
+
+                return (
+                  <div key={mIdx} className="space-y-4">
+                    <MilestoneCard
+                      milestone={milestone}
+                      milestoneIndex={mIdx}
+                      isActive={isMilestoneActive}
+                      isCompleted={isMilestoneCompleted}
+                      isLocked={isMilestoneLocked}
+                      collapsed={collapsed}
+                    />
+
+                    {milestone.slides.length > 0 && (
+                      <ConnectorLine
+                        fromStatus={isMilestoneCompleted ? "done" : "locked"}
+                        collapsed={!collapsed}
+                      />
+                    )}
+
+                    <div className="space-y-1">
+                      {milestone.slides.map((slide, sIdx) => {
+                        const status = getSlideStatus(
+                          mIdx,
+                          sIdx,
+                          currentMilestoneIndex,
+                          currentSlideIndex
+                        )
+
+                        const position = milestoneZigzag % 4
+                        const side: "left" | "middle" | "right" =
+                          position === 0
+                            ? "left"
+                            : position === 1
+                              ? "middle"
+                              : position === 2
+                                ? "right"
+                                : "middle"
+
+                        milestoneZigzag += 1
+                        const isLastSlide = sIdx === milestone.slides.length - 1
+
+                        return (
+                          <React.Fragment key={sIdx}>
+                            <SlideNode
+                              slide={slide}
+                              slideIndex={sIdx}
+                              milestoneIndex={mIdx}
+                              side={side}
+                              status={status}
+                              collapsed={collapsed}
+                              onClick={() => handleSlideClick(mIdx, sIdx)}
+                            />
+                            {!isLastSlide && (
+                              <ConnectorLine
+                                fromStatus={status}
+                                collapsed={!collapsed}
+                              />
+                            )}
+                          </React.Fragment>
+                        )
+                      })}
                     </div>
-                  )}
-                </React.Fragment>
-              ))}
+
+                    {mIdx < milestones.length - 1 && (
+                      <ConnectorLine
+                        fromStatus={isMilestoneCompleted ? "done" : "locked"}
+                        collapsed={!collapsed}
+                      />
+                    )}
+
+                    {mIdx === milestones.length - 1 && (
+                      <>
+                        <ConnectorLine
+                          fromStatus={
+                            currentMilestoneIndex > mIdx ||
+                            (currentMilestoneIndex === mIdx &&
+                              currentSlideIndex === milestone.slides.length - 1)
+                              ? "done"
+                              : "locked"
+                          }
+                          collapsed={!collapsed}
+                        />
+                        <div
+                          className={cn(
+                            "flex items-center gap-3",
+                            collapsed ? "justify-center" : "justify-center"
+                          )}
+                        >
+                          <div
+                            className={cn(
+                              "grid shrink-0 place-items-center rounded-2xl transition-all",
+                              collapsed ? "h-12 w-12" : "h-14 w-14",
+                              "bg-gradient-to-br from-amber-100 to-amber-200",
+                              "border-2 border-amber-300 border-dashed",
+                              "text-amber-600 shadow-[0_6px_0_0_rgba(217,119,6,0.2)]"
+                            )}
+                          >
+                            <Flag className="h-5 w-5" />
+                          </div>
+                          {!collapsed && (
+                            <div>
+                              <div className="text-sm font-bold text-amber-700">
+                                Finish Line
+                              </div>
+                              <div className="text-xs text-amber-600/70">
+                                Complete all milestones
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      </>
+                    )}
+                  </div>
+                )
+              })}
             </div>
           ) : (
             <div className="text-center text-slate-400 py-8">

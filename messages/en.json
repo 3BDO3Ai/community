@@ -348,6 +348,7 @@
     "Number": "Number",
     "Actions": "Actions",
     "table-content": "Table Content"
+
   },
   "switch": "Switch language",
   "sidebar": {
@@ -532,5 +533,61 @@
       "change-image": "Change Image",
       "tap-to-select-correct": "Click on a choice to mark it as correct"
     }
+  },
+  "about": {
+    "section": {
+      "word1": "ABOUT",
+      "word2": "US",
+      "description": "Delveng is a leading provider of innovative engineering education, bridging the gap between academic knowledge and real-world application through interactive learning experiences."
+    },
+    "cards": [
+      {
+        "title": {
+          "word1": "Our",
+          "word2": "Mission"
+        },
+        "description": "To be at the forefront of engineering education, driving innovation through practical learning and real-life projects."
+      },
+      {
+        "title": {
+          "word1": "Our",
+          "word2": "Vision"
+        },
+        "description": "Guided by innovation, integrity, and excellence to deliver world-class engineering education."
+      },
+      {
+        "title": {
+          "word1": "Our",
+          "word2": "Values"
+        },
+        "description": "Empowering learners with skills, knowledge, and hands-on experience to excel professionally."
+      },
+      {
+        "title": {
+          "word1": "Join",
+          "word2": "Us"
+        },
+        "description": "Be part of shaping the future of engineering education with Delveng."
+      }
+    ]
+  },
+       "benefits": {
+    "items": [
+      {
+        "id": 1,
+        "title": "Flexible Learning Schedule",
+        "description": "Fit your coursework around your existing commitments and obligations."
+      },
+      {
+        "id": 2,
+        "title": "Expert Instructors",
+        "description": "Learn from industry professionals with real-world experience."
+      },
+      {
+        "id": 3,
+        "title": "Hands-on Projects",
+        "description": "Gain practical experience through real-life engineering projects."
+      }
+    ]
   }
 }

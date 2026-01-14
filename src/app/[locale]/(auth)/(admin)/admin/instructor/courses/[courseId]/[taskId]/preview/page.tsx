@@ -13,13 +13,15 @@ import { cn } from "@/lib/utils"
 import { Spinner } from "@/components/ui/spinner"
 import { getTaskContent } from "@/services/instructor/task-content.api"
 import { useQuery } from "@tanstack/react-query"
+import { PanelRightOpen } from "lucide-react"
+import { Button } from "@/components/ui/button"
 
 function PreviewContent() {
   const params = useParams()
   const courseId = params.courseId ? Number(params.courseId) : undefined
   const taskId = params.taskId ? Number(params.taskId) : undefined
 
-  const { setData, sidebarCollapsed } = useTaskPreview()
+  const { setData, sidebarCollapsed, setSidebarCollapsed } = useTaskPreview()
 
   const query = useQuery({
     queryKey: ["task-preview-content", courseId, taskId],
@@ -62,9 +64,25 @@ function PreviewContent() {
       className={cn(
         "min-h-screen transition-all duration-300",
         "bg-gradient-to-br from-slate-50 via-white to-slate-100/50",
-        sidebarCollapsed ? "pe-[80px]" : "pe-[380px]"
+        "lg:pe-[80px]",
+        !sidebarCollapsed && "lg:pe-[380px]"
       )}
     >
+      <Button
+        variant="ghost"
+        size="default"
+        onClick={() => setSidebarCollapsed(false)}
+        className={cn(
+          "fixed end-0 z-30 lg:hidden",
+          "h-8 w-8 rounded-sm shadow-lg",
+          "bg-base-gray text-black border-0",
+          "hover:bg-primary/90 hover:text-white",
+          !sidebarCollapsed && "hidden"
+        )}
+      >
+        <PanelRightOpen className="h-5 w-5" />
+      </Button>
+
       {/* Main Content Area */}
       <div
         className={cn(

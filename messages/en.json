@@ -568,6 +568,13 @@
     "complete": "Complete",
     "keepGoing": "Keep going! You're making great progress.",
     "congratulations": "Congratulations! You've completed this task.",
-    "noVideoUrl": "No video URL provided"
+    "noVideoUrl": "No video URL provided",
+    "question-slide": {
+      "submit-answer": "Submit Answer",
+      "correct": "Correct!",
+      "incorrect": "Incorrect, try again.",
+      "question": "Question",
+      "try-again": "Try Again"
+    }
   }
 }

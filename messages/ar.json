@@ -570,6 +570,13 @@
     "complete": "إكمال",
     "keepGoing": "استمر! أنت تحرز تقدماً رائعاً.",
     "congratulations": "تهانينا! لقد أكملت هذه المهمة.",
-    "noVideoUrl": "لا يوجد رابط فيديو"
+    "noVideoUrl": "لا يوجد رابط فيديو",
+    "question-slide": {
+      "submit-answer": "إرسال الإجابة",
+      "correct": "صحيح!",
+      "incorrect": "غير صحيح، حاول مرة أخرى.",
+      "question": "سؤال",
+      "try-again": "حاول مرة أخرى"
+    }
   }
 }

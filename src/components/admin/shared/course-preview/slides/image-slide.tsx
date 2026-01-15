@@ -45,7 +45,7 @@ export default function ImageSlide({ slide }: Props) {
   return (
     <div className="flex flex-col h-full">
       <div className="mb-6">
-        <h2 className="text-2xl md:text-3xl font-bold text-slate-900">
+        <h2 className="text-2xl md:text-3xl font-bold text-secondary">
           {slide.title}
         </h2>
       </div>
@@ -60,7 +60,7 @@ export default function ImageSlide({ slide }: Props) {
               "shadow-sm"
             )}
           >
-            <div className="relative aspect-[4/3] bg-slate-100">
+            <div className="relative aspect-4/3 bg-slate-100">
               <Image
                 src={img.url}
                 alt={img.description || `Image ${idx + 1}`}

@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { useTranslations } from "next-intl"
+import { useLocale, useTranslations } from "next-intl"
 import { Button } from "@/components/ui/button"
 import {
   ChevronLeft,
@@ -13,6 +13,7 @@ import {
 import { cn } from "@/lib/utils"
 import { useTaskPreview } from "./task-preview-context"
 import SlideRenderer from "./slides/slide-renderer"
+import { SafeHtml } from "@/lib/safeHtml"
 
 function getSlideTypeIcon(slideType: string) {
   if (slideType.startsWith("image")) return <Images className="h-4 w-4" />
@@ -55,8 +56,11 @@ export default function CourseContent() {
       </div>
     )
   }
+  console.log(currentSlide)
 
   const totalSlidesInMilestone = currentMilestone.slides.length
+  const locale = useLocale()
+  const isRTL = locale === "ar"
 
   return (
     <div className="flex-1 flex flex-col px-8 py-8">
@@ -71,7 +75,7 @@ export default function CourseContent() {
               {currentSlideIndex + 1} / {totalSlidesInMilestone}
             </span>
           </div>
-          <h1 className="text-lg font-semibold text-slate-500">
+          <h1 className="text-lg font-semibold text-black md:text-4xl">
             {currentMilestone.title}
           </h1>
         </div>
@@ -81,7 +85,12 @@ export default function CourseContent() {
         <SlideRenderer slide={currentSlide} />
       </div>
 
+      {/* <div className="mt-5">{currentSlide.explanation}</div> */}
+      <div className="mt-5">
+        <SafeHtml html={currentSlide.description} />
+      </div>
       <div className="mt-8 flex items-center justify-between">
+        {/* Previous */}
         <Button
           variant="outline"
           onClick={goToPrevSlide}
@@ -93,8 +102,17 @@ export default function CourseContent() {
             "disabled:opacity-50"
           )}
         >
-          <ChevronLeft className="me-2 h-4 w-4" />
-          {t("previous")}
+          {isRTL ? (
+            <>
+              <ChevronRight className="ms-2 h-4 w-4" />
+              {t("previous")}
+            </>
+          ) : (
+            <>
+              <ChevronLeft className="me-2 h-4 w-4" />
+              {t("previous")}
+            </>
+          )}
         </Button>
 
         <div className="hidden sm:flex items-center gap-1.5">
@@ -113,6 +131,7 @@ export default function CourseContent() {
           ))}
         </div>
 
+        {/* Next / Complete */}
         <Button
           onClick={goToNextSlide}
           disabled={!canGoNext}
@@ -125,8 +144,17 @@ export default function CourseContent() {
             "disabled:opacity-50"
           )}
         >
-          {canGoNext ? t("next") : t("complete")}
-          <ChevronRight className="ms-2 h-4 w-4" />
+          {isRTL ? (
+            <>
+              {canGoNext ? t("next") : t("complete")}
+              <ChevronLeft className="me-2 h-4 w-4" />
+            </>
+          ) : (
+            <>
+              {canGoNext ? t("next") : t("complete")}
+              <ChevronRight className="ms-2 h-4 w-4" />
+            </>
+          )}
         </Button>
       </div>
     </div>

@@ -91,45 +91,45 @@ const MILESTONE_DEFS: Array<{
     titleKey: "foundation",
     emptyTextKey: "no-slides-yet",
     leftButtonLabelKey: "add-text-slide",
-    leftButtonMax: 10,
+    leftButtonMax: 1,
     videoMax: 1,
-    questionMax: 5
+    questionMax: 1
   },
   {
     key: "input_collection",
     titleKey: "input-collection",
     emptyTextKey: "input-slides-hint",
     leftButtonLabelKey: "add-input-slide",
-    leftButtonMax: 10,
+    leftButtonMax: 1,
     videoMax: 1,
-    questionMax: 5
+    questionMax: 1
   },
   {
     key: "task_processing",
     titleKey: "task-processing",
     emptyTextKey: "no-slides-yet",
     leftButtonLabelKey: "add-text-slide",
-    leftButtonMax: 10,
+    leftButtonMax: 1,
     videoMax: 1,
-    questionMax: 5
+    questionMax: 1
   },
   {
     key: "the_task",
     titleKey: "the-task",
     emptyTextKey: "no-slides-yet",
     leftButtonLabelKey: "add-text-slide",
-    leftButtonMax: 10,
+    leftButtonMax: 1,
     videoMax: 1,
-    questionMax: 5
+    questionMax: 1
   },
   {
     key: "practice",
     titleKey: "practice",
     emptyTextKey: "no-slides-yet",
     leftButtonLabelKey: "add-text-slide",
-    leftButtonMax: 10,
+    leftButtonMax: 1,
     videoMax: 1,
-    questionMax: 5
+    questionMax: 1
   }
 ]
 
@@ -219,22 +219,22 @@ function toSlidePayload(slide: ApiSlide) {
   const t = slide.slide_type
 
   if (t === "image_1" || t === "image_2" || t === "image_3") {
-    const captions = (slide as any).captions ?? []
     const payload: any = {
       title: slide.title ?? "",
+      description: slide.description ?? "",
       slide_type: t,
       image_1: slide.image_1 ?? null,
-      image_1_description: captions?.[0] ?? ""
+      image_1_description: slide.image_1_description ?? ""
     }
 
     if (t === "image_2" || t === "image_3") {
       payload.image_2 = slide.image_2 ?? null
-      payload.image_2_description = captions?.[1] ?? ""
+      payload.image_2_description = slide.image_2_description ?? ""
     }
 
     if (t === "image_3") {
       payload.image_3 = slide.image_3 ?? null
-      payload.image_3_description = captions?.[2] ?? ""
+      payload.image_3_description = slide.image_3_description ?? ""
     }
 
     return payload
@@ -244,7 +244,9 @@ function toSlidePayload(slide: ApiSlide) {
     return {
       title: slide.title ?? "",
       slide_type: t,
-      video_url: slide.video_url ?? ""
+      video_url: slide.video_url ?? "",
+      description: slide.description ?? "",
+      video_transcription: (slide as any).video_transcription ?? ""
     }
   }
 
@@ -265,8 +267,14 @@ function toSlidePayload(slide: ApiSlide) {
   return { title: slide.title ?? "", slide_type: t }
 }
 
-function buildSavePayload(milestones: UiMilestone[]) {
+function buildSavePayload(
+  title: string,
+  goals: string[],
+  milestones: UiMilestone[]
+) {
   return {
+    name: title.trim(),
+    goals: goals.filter((g) => g.trim().length > 0),
     milestones: milestones.map((m) => ({
       title: (m.milestoneTitle?.trim() || m.label).trim(),
       description: m.description ?? "",
@@ -402,15 +410,19 @@ export default function TaskDetailsModal({
 
     const needed = t === "image_3" ? 3 : t === "image_2" ? 2 : 1
     const urls = [slide.image_1, slide.image_2, slide.image_3]
-    const captions = (slide as any).captions ?? []
-    const subtitle = (slide as any).subtitle ?? ""
+    const descriptions = [
+      slide.image_1_description,
+      slide.image_2_description,
+      slide.image_3_description
+    ]
+    const description = slide.description ?? ""
 
     return {
       title: slide.title ?? "",
-      subtitle,
+      description,
       template: t,
       slots: Array.from({ length: needed }).map((_, i) => ({
-        subtitle: captions[i] ?? "",
+        subtitle: descriptions[i] ?? "",
         url: urls[i] ?? "",
         preview: urls[i] ?? ""
       }))
@@ -419,6 +431,7 @@ export default function TaskDetailsModal({
 
   const onSaveTextSlide = (slide: ApiSlide) => {
     if (!activeMilestoneKey) return
+    console.log({ slide })
 
     setMilestones((prev) =>
       prev.map((m) => {
@@ -506,6 +519,14 @@ export default function TaskDetailsModal({
     const apiTask = (query.data as any)?.data?.task
     setTitle(String(apiTask?.name ?? initialTaskTitle ?? ""))
 
+    // Load goals from API response
+    const apiGoals = apiTask?.goals
+    if (Array.isArray(apiGoals) && apiGoals.length > 0) {
+      setGoals(apiGoals.map((g: any) => String(g ?? "")))
+    } else if (initialGoals?.length) {
+      setGoals(initialGoals.slice())
+    }
+
     setMilestones((prev) => buildMilestonesFromApi(apiTask?.milestones, prev))
   }, [
     open,
@@ -513,7 +534,8 @@ export default function TaskDetailsModal({
     taskId,
     query.dataUpdatedAt,
     query.data,
-    initialTaskTitle
+    initialTaskTitle,
+    initialGoals
   ])
 
   const onChangeRef = React.useRef(onChange)
@@ -549,73 +571,9 @@ export default function TaskDetailsModal({
 
   const onSaveTask = () => {
     if (!courseId || !taskId) return
-    const payload = buildSavePayload(milestones)
+    const payload = buildSavePayload(title, goals, milestones)
     saveMutation.mutate(payload)
   }
-
-  // Validation: check if all required data is present
-  const isFormValid = React.useMemo(() => {
-    // Task title is required
-    if (!title.trim()) return false
-
-    // At least one non-empty goal is required
-    const hasAtLeastOneGoal = goals.some((g) => g.trim().length > 0)
-    if (!hasAtLeastOneGoal) return false
-
-    // Validate each milestone
-    for (const m of milestones) {
-      // Milestone title is required
-      if (!m.milestoneTitle?.trim()) return false
-
-      // Milestone description is required
-      if (!m.description?.trim()) return false
-
-      // Each milestone must have at least one video slide
-      const videoCount = m.slides.filter((s) =>
-        s.slide_type?.startsWith("video")
-      ).length
-      if (videoCount < 1) return false
-
-      // Validate each slide in the milestone
-      for (const slide of m.slides) {
-        // Image slides: title and all images required
-        if (
-          slide.slide_type === "image_1" ||
-          slide.slide_type === "image_2" ||
-          slide.slide_type === "image_3"
-        ) {
-          if (!slide.title?.trim()) return false
-          if (!slide.image_1) return false
-          if (
-            (slide.slide_type === "image_2" ||
-              slide.slide_type === "image_3") &&
-            !slide.image_2
-          )
-            return false
-          if (slide.slide_type === "image_3" && !slide.image_3) return false
-        }
-
-        // Video slides: title, video_url, subtitle required (transcription optional)
-        if (slide.slide_type?.startsWith("video")) {
-          if (!slide.title?.trim()) return false
-          if (!slide.video_url?.trim()) return false
-          if (!(slide as any).subtitle?.trim()) return false
-        }
-
-        // Question slides: question_title, all choice images, explanation required
-        if (slide.slide_type === "question") {
-          if (!slide.question_title?.trim()) return false
-          if (!slide.explanation?.trim()) return false
-          const choices = slide.choices ?? []
-          if (choices.length < 3) return false
-          const allChoicesHaveImages = choices.every((c: any) => c?.image)
-          if (!allChoicesHaveImages) return false
-        }
-      }
-    }
-
-    return true
-  }, [title, goals, milestones])
 
   return (
     <>
@@ -913,7 +871,7 @@ export default function TaskDetailsModal({
                 "disabled:opacity-50"
               )}
               onClick={onSaveTask}
-              disabled={saveMutation.isPending || !isFormValid}
+              // disabled={saveMutation.isPending || !isFormValid}
             >
               {saveMutation.isPending && (
                 <Spinner className="h-4 w-4 sm:h-5 sm:w-5 me-2" />
@@ -1042,8 +1000,6 @@ function MilestonePanel({
             {milestone.slides.length ? (
               <div className="space-y-2 sm:space-y-4">
                 {milestone.slides.map((s, idx) => {
-                  console.log(s)
-
                   return (
                     <button
                       key={s.id ?? `${s.slide_type}-${idx}`}
@@ -1075,7 +1031,7 @@ function MilestonePanel({
                             ) : null}
                           </div>
 
-                          <div className="min-w-0">
+                          <div className="min-w-0 flex flex-col items-start">
                             <div className="truncate text-sm sm:text-base font-semibold text-secondary-foreground/80">
                               {s.title || s.question_title || t("untitled")}
                             </div>
@@ -1180,16 +1136,6 @@ function MilestonePanel({
                       <Clapperboard className="h-5 w-5" />
                     </span>
                     <span className="truncate">{t("add-video-slide")}</span>
-
-                    <span
-                      className={cn(
-                        "hidden sm:inline-flex shrink-0 items-center",
-                        "rounded-full px-2 py-0.5 text-[11px] font-semibold",
-                        "bg-[var(--secondary)] text-[var(--secondary-foreground)]"
-                      )}
-                    >
-                      {t("required")}
-                    </span>
                   </span>
 
                   <span className="shrink-0 rounded-lg bg-black/5 px-2 py-0.5 text-[11px] sm:text-xs tabular-nums">

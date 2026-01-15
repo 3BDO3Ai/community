@@ -1,7 +1,14 @@
 "use client"
 
 import * as React from "react"
-import { X, Trash2, HelpCircle, Upload, CheckCircle2, ImageIcon } from "lucide-react"
+import {
+  X,
+  Trash2,
+  HelpCircle,
+  Upload,
+  CheckCircle2,
+  ImageIcon
+} from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -122,10 +129,10 @@ export default function QuestionSlideEditorModal({
       return
     }
 
-    if (!hasAllImages) {
-      toast.error(t("images-required"))
-      return
-    }
+    // if (!hasAllImages) {
+    //   toast.error(t("images-required"))
+    //   return
+    // }
 
     if (!explanation.trim()) {
       toast.error(t("explanation-required"))
@@ -420,7 +427,9 @@ export default function QuestionSlideEditorModal({
                           onChange={(e) =>
                             updateChoice(i, { text: e.target.value })
                           }
-                          placeholder={t("choice-text-placeholder", { n: i + 1 })}
+                          placeholder={t("choice-text-placeholder", {
+                            n: i + 1
+                          })}
                           className={cn(
                             "h-10 sm:h-11 text-sm sm:text-base",
                             "rounded-lg border-black/[0.06] bg-slate-50/50",
@@ -496,7 +505,7 @@ export default function QuestionSlideEditorModal({
               !onDelete && "w-full sm:w-auto sm:ms-auto"
             )}
             onClick={handleSave}
-            disabled={!canSave || saving}
+            // disabled={!canSave || saving}
           >
             {saving && <Spinner className="h-4 w-4 sm:h-5 sm:w-5 me-2" />}
             {saving ? t("saving") : t("save")}

@@ -17,6 +17,8 @@ export type Slide = {
     | "video_1"
     | "video_2"
     | "question"
+    | "goals"
+  goals?: string[]
   order?: number
   image_1?: string | null
   image_1_description?: string | null
@@ -30,6 +32,7 @@ export type Slide = {
   choices?: SlideChoice[] | null
   correct_choice?: number | null
   explanation?: string | null
+  description?: string | null
 }
 
 export type Milestone = {
@@ -44,11 +47,14 @@ export type Milestone = {
 
 export type TaskPreviewData = {
   milestones: Milestone[]
+  goals?: string[]
+  taskName?: string
 }
 
 type TaskPreviewContextValue = {
   data: TaskPreviewData | null
   setData: (data: TaskPreviewData) => void
+  milestones: Milestone[]
   currentMilestoneIndex: number
   currentSlideIndex: number
   setCurrentMilestone: (index: number) => void
@@ -86,10 +92,37 @@ export function TaskPreviewProvider({
   const [currentSlideIndex, setCurrentSlideIndex] = React.useState(0)
   const [sidebarCollapsed, setSidebarCollapsed] = React.useState(false)
 
-  const currentMilestone = data?.milestones?.[currentMilestoneIndex] ?? null
-  const currentSlide = currentMilestone?.slides?.[currentSlideIndex] ?? null
+  const milestones = React.useMemo(() => {
+    const originalMilestones = data?.milestones ?? []
+    const goals = data?.goals ?? []
 
-  const milestones = data?.milestones ?? []
+    if (goals.length > 0) {
+      const goalsSlide: Slide = {
+        id: -1,
+        title: data?.taskName || "Goals",
+        slide_type: "goals",
+        goals: goals,
+        order: 1
+      }
+
+      const goalsMilestone: Milestone = {
+        id: -1,
+        title: "Goals",
+        description: "Learning objectives for this task",
+        study_time: 60,
+        milestone_type: "goals",
+        order: 0,
+        slides: [goalsSlide]
+      }
+
+      return [goalsMilestone, ...originalMilestones]
+    }
+
+    return originalMilestones
+  }, [data])
+
+  const currentMilestone = milestones[currentMilestoneIndex] ?? null
+  const currentSlide = currentMilestone?.slides?.[currentSlideIndex] ?? null
 
   const totalSlides = React.useMemo(() => {
     return milestones.reduce((acc, m) => acc + (m.slides?.length ?? 0), 0)
@@ -154,6 +187,7 @@ export function TaskPreviewProvider({
   const value: TaskPreviewContextValue = {
     data,
     setData,
+    milestones,
     currentMilestoneIndex,
     currentSlideIndex,
     setCurrentMilestone,

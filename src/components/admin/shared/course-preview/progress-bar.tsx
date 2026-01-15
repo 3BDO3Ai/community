@@ -1,5 +1,6 @@
 "use client"
 
+import { useTranslations } from "next-intl"
 import { Progress } from "@/components/ui/progress"
 import { cn } from "@/lib/utils"
 import { Trophy } from "lucide-react"
@@ -7,6 +8,7 @@ import * as React from "react"
 import { useTaskPreview } from "./task-preview-context"
 
 export default function ProgressBar() {
+  const t = useTranslations("taskPreview")
   const { data, totalProgress, currentMilestoneIndex } = useTaskPreview()
 
   const milestones = data?.milestones ?? []
@@ -39,13 +41,11 @@ export default function ProgressBar() {
                 {totalProgress}%
               </span>
               <span className="text-sm font-medium text-muted-foreground">
-                Complete
+                {t("complete")}
               </span>
             </div>
             <p className="text-xs text-muted-foreground/70">
-              {totalProgress < 100
-                ? "Keep going! You're making great progress."
-                : "Congratulations! You've completed this task."}
+              {totalProgress < 100 ? t("keepGoing") : t("congratulations")}
             </p>
           </div>
         </div>
@@ -53,7 +53,7 @@ export default function ProgressBar() {
         <div className="hidden sm:flex items-center gap-2 text-xs text-muted-foreground">
           <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 font-medium">
             <span className="h-2 w-2 rounded-full bg-green-500" />
-            {currentMilestoneIndex + 1} of {totalMilestones} milestones
+            {currentMilestoneIndex + 1} / {totalMilestones} {t("milestones")}
           </span>
         </div>
       </div>

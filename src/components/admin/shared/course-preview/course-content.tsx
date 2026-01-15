@@ -1,35 +1,31 @@
 "use client"
 
 import * as React from "react"
+import { useLocale, useTranslations } from "next-intl"
 import { Button } from "@/components/ui/button"
 import {
   ChevronLeft,
   ChevronRight,
   Images,
   PlayCircle,
-  HelpCircle
+  HelpCircle,
+  Target
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useTaskPreview } from "./task-preview-context"
 import SlideRenderer from "./slides/slide-renderer"
+import { SafeHtml } from "@/lib/safeHtml"
 
 function getSlideTypeIcon(slideType: string) {
+  if (slideType === "goals") return <Target className="h-4 w-4" />
   if (slideType.startsWith("image")) return <Images className="h-4 w-4" />
   if (slideType.startsWith("video")) return <PlayCircle className="h-4 w-4" />
   if (slideType === "question") return <HelpCircle className="h-4 w-4" />
   return null
 }
 
-function getSlideTypeLabel(slideType: string) {
-  if (slideType === "image_1") return "Image Slide"
-  if (slideType === "image_2") return "2 Images"
-  if (slideType === "image_3") return "3 Images"
-  if (slideType.startsWith("video")) return "Video"
-  if (slideType === "question") return "Question"
-  return slideType
-}
-
 export default function CourseContent() {
+  const t = useTranslations("taskPreview")
   const {
     currentMilestone,
     currentSlide,
@@ -40,17 +36,37 @@ export default function CourseContent() {
     canGoPrev
   } = useTaskPreview()
 
+  const getSlideTypeLabel = React.useCallback(
+    (slideType: string) => {
+      if (slideType === "goals") return t("goals")
+      if (slideType === "image_1") return t("imageSlide")
+      if (slideType === "image_2") return t("twoImages")
+      if (slideType === "image_3") return t("threeImages")
+      if (slideType.startsWith("video")) return t("video")
+      if (slideType === "question") return t("question")
+      return slideType
+    },
+    [t]
+  )
+
+  const locale = useLocale()
+  const isRTL = locale === "ar"
+
   if (!currentMilestone || !currentSlide) {
     return (
       <div className="flex-1 flex items-center justify-center px-8 py-8">
         <div className="text-center text-slate-500">
-          <p className="text-lg font-medium">No content available</p>
-          <p className="text-sm">Please load task data to view content</p>
+          <p className="text-lg font-medium">{t("noContentAvailable")}</p>
+          <p className="text-sm">{t("loadTaskData")}</p>
         </div>
       </div>
     )
   }
 
+  const isGoalsMilestone = currentMilestone.milestone_type === "goals"
+  const milestoneTitle = isGoalsMilestone
+    ? t("goalsMilestoneTitle")
+    : currentMilestone.title
   const totalSlidesInMilestone = currentMilestone.slides.length
 
   return (
@@ -66,8 +82,8 @@ export default function CourseContent() {
               {currentSlideIndex + 1} / {totalSlidesInMilestone}
             </span>
           </div>
-          <h1 className="text-lg font-semibold text-slate-500">
-            {currentMilestone.title}
+          <h1 className="text-lg font-semibold text-black md:text-4xl">
+            {milestoneTitle}
           </h1>
         </div>
       </div>
@@ -76,6 +92,9 @@ export default function CourseContent() {
         <SlideRenderer slide={currentSlide} />
       </div>
 
+      <div className="mt-5">
+        <SafeHtml html={currentSlide.description} />
+      </div>
       <div className="mt-8 flex items-center justify-between">
         <Button
           variant="outline"
@@ -88,8 +107,17 @@ export default function CourseContent() {
             "disabled:opacity-50"
           )}
         >
-          <ChevronLeft className="mr-2 h-4 w-4" />
-          Previous
+          {isRTL ? (
+            <>
+              <ChevronRight className="ms-2 h-4 w-4" />
+              {t("previous")}
+            </>
+          ) : (
+            <>
+              <ChevronLeft className="me-2 h-4 w-4" />
+              {t("previous")}
+            </>
+          )}
         </Button>
 
         <div className="hidden sm:flex items-center gap-1.5">
@@ -120,8 +148,17 @@ export default function CourseContent() {
             "disabled:opacity-50"
           )}
         >
-          {canGoNext ? "Next" : "Complete"}
-          <ChevronRight className="ml-2 h-4 w-4" />
+          {isRTL ? (
+            <>
+              {canGoNext ? t("next") : t("complete")}
+              <ChevronLeft className="me-2 h-4 w-4" />
+            </>
+          ) : (
+            <>
+              {canGoNext ? t("next") : t("complete")}
+              <ChevronRight className="ms-2 h-4 w-4" />
+            </>
+          )}
         </Button>
       </div>
     </div>

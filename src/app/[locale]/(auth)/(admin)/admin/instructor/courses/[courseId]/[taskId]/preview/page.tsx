@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { useParams } from "next/navigation"
+import { useTranslations } from "next-intl"
 import CourseContent from "@/components/admin/shared/course-preview/course-content"
 import CourseSidebar from "@/components/admin/shared/course-preview/course-sidebar"
 import ProgressBar from "@/components/admin/shared/course-preview/progress-bar"
@@ -13,13 +14,36 @@ import { cn } from "@/lib/utils"
 import { Spinner } from "@/components/ui/spinner"
 import { getTaskContent } from "@/services/instructor/task-content.api"
 import { useQuery } from "@tanstack/react-query"
+import { PanelRightOpen } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { useSidebar } from "@/components/ui/sidebar"
 
 function PreviewContent() {
   const params = useParams()
   const courseId = params.courseId ? Number(params.courseId) : undefined
   const taskId = params.taskId ? Number(params.taskId) : undefined
+  const t = useTranslations("taskPreview")
 
-  const { setData } = useTaskPreview()
+  const { setData, sidebarCollapsed, setSidebarCollapsed } = useTaskPreview()
+  const {
+    setOpen: setAdminSidebarOpen,
+    setOpenMobile: setAdminSidebarOpenMobile,
+    isMobile
+  } = useSidebar()
+
+  const handleOpenMilestoneSidebar = React.useCallback(() => {
+    setSidebarCollapsed(false)
+    if (isMobile) {
+      setAdminSidebarOpenMobile(false)
+    } else {
+      setAdminSidebarOpen(false)
+    }
+  }, [
+    setSidebarCollapsed,
+    isMobile,
+    setAdminSidebarOpen,
+    setAdminSidebarOpenMobile
+  ])
 
   const query = useQuery({
     queryKey: ["task-preview-content", courseId, taskId],
@@ -32,7 +56,11 @@ function PreviewContent() {
   React.useEffect(() => {
     const task = query.data?.data?.task
     if (task?.milestones) {
-      setData({ milestones: task.milestones })
+      setData({
+        milestones: task.milestones,
+        goals: task.goals ?? [],
+        taskName: task.name ?? ""
+      })
     }
   }, [query.data, setData])
 
@@ -49,9 +77,9 @@ function PreviewContent() {
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
           <p className="text-lg font-medium text-slate-900">
-            Failed to load task
+            {t("failedToLoad")}
           </p>
-          <p className="text-sm text-slate-500">Please try again later</p>
+          <p className="text-sm text-slate-500">{t("tryAgainLater")}</p>
         </div>
       </div>
     )
@@ -60,27 +88,40 @@ function PreviewContent() {
   return (
     <div
       className={cn(
-        "min-h-screen",
-        "bg-gradient-to-br from-slate-50 via-white to-slate-100/50"
+        "min-h-screen transition-all duration-300 mx-auto",
+        "bg-gradient-to-br from-slate-50 via-white to-slate-100/50",
+        "lg:pe-[80px]",
+        !sidebarCollapsed && "lg:pe-[380px]"
       )}
     >
-      <div className="mx-auto flex min-h-screen w-full max-w-[1400px]">
-        {/* Main Content Area */}
-        <div
-          className={cn(
-            "flex-1 flex flex-col",
-            "bg-white",
-            "shadow-[0_0_50px_-12px_rgba(0,0,0,0.12)]",
-            "transition-all duration-300"
-          )}
-        >
-          <ProgressBar />
-          <div className="flex-1 overflow-y-auto">
-            <CourseContent />
-          </div>
-        </div>
+      <Button
+        variant="ghost"
+        size="default"
+        onClick={handleOpenMilestoneSidebar}
+        className={cn(
+          "fixed end-0 z-30 lg:hidden",
+          "h-8 w-8 rounded-sm shadow-lg",
+          "bg-base-gray text-black border-0",
+          "hover:bg-primary/90 hover:text-white",
+          !sidebarCollapsed && "hidden"
+        )}
+      >
+        <PanelRightOpen className="h-5 w-5" />
+      </Button>
 
-        {/* Sidebar */}
+      {/* Main Content Area */}
+      <div
+        className={cn(
+          "flex flex-col min-h-screen",
+          "bg-white",
+          "shadow-[0_0_50px_-12px_rgba(0,0,0,0.12)]",
+          "transition-all duration-300"
+        )}
+      >
+        <ProgressBar />
+        <div className="flex-1 overflow-y-auto">
+          <CourseContent />
+        </div>
         <CourseSidebar />
       </div>
     </div>

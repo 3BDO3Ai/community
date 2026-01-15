@@ -6,6 +6,7 @@ import { Slide } from "../task-preview-context"
 import { CheckCircle2, XCircle, HelpCircle } from "lucide-react"
 import Image from "next/image"
 import { Button } from "@/components/ui/button"
+import { useTranslations } from "next-intl"
 
 type Props = {
   slide: Slide
@@ -36,17 +37,11 @@ export default function QuestionSlide({ slide }: Props) {
   }
 
   const isCorrect = selectedChoice === correctChoice
-
+  const t = useTranslations("taskPreview.question-slide")
   return (
     <div className="flex flex-col h-full">
       <div className="mb-6">
-        <div className="flex items-center gap-3 mb-2">
-          <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center">
-            <HelpCircle className="h-5 w-5 text-primary" />
-          </div>
-          <span className="text-sm font-medium text-primary">Question</span>
-        </div>
-        <h2 className="text-2xl md:text-3xl font-bold text-slate-900">
+        <h2 className="text-2xl md:text-3xl font-bold text-secondary">
           {slide.question_title || slide.title}
         </h2>
       </div>
@@ -133,12 +128,16 @@ export default function QuestionSlide({ slide }: Props) {
             {isCorrect ? (
               <>
                 <CheckCircle2 className="h-5 w-5 text-green-600" />
-                <span className="font-semibold text-green-700">Correct!</span>
+                <span className="font-semibold text-green-700">
+                  {t("correct")}
+                </span>
               </>
             ) : (
               <>
                 <XCircle className="h-5 w-5 text-red-600" />
-                <span className="font-semibold text-red-700">Incorrect</span>
+                <span className="font-semibold text-red-700">
+                  {t("incorrect")}
+                </span>
               </>
             )}
           </div>
@@ -159,7 +158,7 @@ export default function QuestionSlide({ slide }: Props) {
               "text-white font-semibold"
             )}
           >
-            Submit Answer
+            {t("submit-answer")}
           </Button>
         ) : (
           <Button
@@ -167,7 +166,7 @@ export default function QuestionSlide({ slide }: Props) {
             variant="outline"
             className="px-8 h-12 rounded-xl font-semibold"
           >
-            Try Again
+            {t("try-again")}
           </Button>
         )}
       </div>

@@ -91,45 +91,45 @@ const MILESTONE_DEFS: Array<{
     titleKey: "foundation",
     emptyTextKey: "no-slides-yet",
     leftButtonLabelKey: "add-text-slide",
-    leftButtonMax: 10,
+    leftButtonMax: 1,
     videoMax: 1,
-    questionMax: 5
+    questionMax: 1
   },
   {
     key: "input_collection",
     titleKey: "input-collection",
     emptyTextKey: "input-slides-hint",
     leftButtonLabelKey: "add-input-slide",
-    leftButtonMax: 10,
+    leftButtonMax: 1,
     videoMax: 1,
-    questionMax: 5
+    questionMax: 1
   },
   {
     key: "task_processing",
     titleKey: "task-processing",
     emptyTextKey: "no-slides-yet",
     leftButtonLabelKey: "add-text-slide",
-    leftButtonMax: 10,
+    leftButtonMax: 1,
     videoMax: 1,
-    questionMax: 5
+    questionMax: 1
   },
   {
     key: "the_task",
     titleKey: "the-task",
     emptyTextKey: "no-slides-yet",
     leftButtonLabelKey: "add-text-slide",
-    leftButtonMax: 10,
+    leftButtonMax: 1,
     videoMax: 1,
-    questionMax: 5
+    questionMax: 1
   },
   {
     key: "practice",
     titleKey: "practice",
     emptyTextKey: "no-slides-yet",
     leftButtonLabelKey: "add-text-slide",
-    leftButtonMax: 10,
+    leftButtonMax: 1,
     videoMax: 1,
-    questionMax: 5
+    questionMax: 1
   }
 ]
 
@@ -265,8 +265,14 @@ function toSlidePayload(slide: ApiSlide) {
   return { title: slide.title ?? "", slide_type: t }
 }
 
-function buildSavePayload(milestones: UiMilestone[]) {
+function buildSavePayload(
+  title: string,
+  goals: string[],
+  milestones: UiMilestone[]
+) {
   return {
+    name: title.trim(),
+    goals: goals.filter((g) => g.trim().length > 0),
     milestones: milestones.map((m) => ({
       title: (m.milestoneTitle?.trim() || m.label).trim(),
       description: m.description ?? "",
@@ -510,6 +516,14 @@ export default function TaskDetailsModal({
     const apiTask = (query.data as any)?.data?.task
     setTitle(String(apiTask?.name ?? initialTaskTitle ?? ""))
 
+    // Load goals from API response
+    const apiGoals = apiTask?.goals
+    if (Array.isArray(apiGoals) && apiGoals.length > 0) {
+      setGoals(apiGoals.map((g: any) => String(g ?? "")))
+    } else if (initialGoals?.length) {
+      setGoals(initialGoals.slice())
+    }
+
     setMilestones((prev) => buildMilestonesFromApi(apiTask?.milestones, prev))
   }, [
     open,
@@ -517,7 +531,8 @@ export default function TaskDetailsModal({
     taskId,
     query.dataUpdatedAt,
     query.data,
-    initialTaskTitle
+    initialTaskTitle,
+    initialGoals
   ])
 
   const onChangeRef = React.useRef(onChange)
@@ -553,73 +568,71 @@ export default function TaskDetailsModal({
 
   const onSaveTask = () => {
     if (!courseId || !taskId) return
-    const payload = buildSavePayload(milestones)
+    const payload = buildSavePayload(title, goals, milestones)
     saveMutation.mutate(payload)
   }
 
-  // Validation: check if all required data is present
-  const isFormValid = React.useMemo(() => {
-    // Task title is required
-    if (!title.trim()) return false
+  // const isFormValid = React.useMemo(() => {
+  //   // Task title is required
+  //   if (!title.trim()) return false
 
-    // At least one non-empty goal is required
-    const hasAtLeastOneGoal = goals.some((g) => g.trim().length > 0)
-    if (!hasAtLeastOneGoal) return false
+  //   // At least one non-empty goal is required
+  //   const hasAtLeastOneGoal = goals.some((g) => g.trim().length > 0)
+  //   if (!hasAtLeastOneGoal) return false
 
-    // Validate each milestone
-    for (const m of milestones) {
-      // Milestone title is required
-      if (!m.milestoneTitle?.trim()) return false
+  //   // Validate each milestone
+  //   for (const m of milestones) {
+  //     // Milestone title is required
+  //     if (!m.milestoneTitle?.trim()) return false
 
-      // Milestone description is required
-      if (!m.description?.trim()) return false
+  //     // Milestone description is required
+  //     if (!m.description?.trim()) return false
 
-      // Each milestone must have at least one video slide
-      const videoCount = m.slides.filter((s) =>
-        s.slide_type?.startsWith("video")
-      ).length
-      if (videoCount < 1) return false
+  //     // Validate each slide in the milestone (all slide types are optional, but if added must be complete)
+  //     for (const slide of m.slides) {
+  //       // Image/Reading slides: title, description, and all images with descriptions required
+  //       if (
+  //         slide.slide_type === "image_1" ||
+  //         slide.slide_type === "image_2" ||
+  //         slide.slide_type === "image_3"
+  //       ) {
+  //         if (!slide.title?.trim()) return false
+  //         if (!slide.description?.trim()) return false
+  //         if (!slide.image_1) return false
+  //         if (!slide.image_1_description?.trim()) return false
+  //         if (
+  //           (slide.slide_type === "image_2" ||
+  //             slide.slide_type === "image_3") &&
+  //           (!slide.image_2 || !slide.image_2_description?.trim())
+  //         )
+  //           return false
+  //         if (
+  //           slide.slide_type === "image_3" &&
+  //           (!slide.image_3 || !slide.image_3_description?.trim())
+  //         )
+  //           return false
+  //       }
 
-      // Validate each slide in the milestone
-      for (const slide of m.slides) {
-        // Image slides: title and all images required
-        if (
-          slide.slide_type === "image_1" ||
-          slide.slide_type === "image_2" ||
-          slide.slide_type === "image_3"
-        ) {
-          if (!slide.title?.trim()) return false
-          if (!slide.image_1) return false
-          if (
-            (slide.slide_type === "image_2" ||
-              slide.slide_type === "image_3") &&
-            !slide.image_2
-          )
-            return false
-          if (slide.slide_type === "image_3" && !slide.image_3) return false
-        }
+  //       // Video slides: title, video_url required
+  //       if (slide.slide_type?.startsWith("video")) {
+  //         if (!slide.title?.trim()) return false
+  //         if (!slide.video_url?.trim()) return false
+  //       }
 
-        // Video slides: title, video_url, subtitle required (transcription optional)
-        if (slide.slide_type?.startsWith("video")) {
-          if (!slide.title?.trim()) return false
-          if (!slide.video_url?.trim()) return false
-          if (!(slide as any).subtitle?.trim()) return false
-        }
+  //       // Question slides: question_title, all choice images, explanation required
+  //       if (slide.slide_type === "question") {
+  //         if (!slide.question_title?.trim()) return false
+  //         if (!slide.explanation?.trim()) return false
+  //         const choices = slide.choices ?? []
+  //         if (choices.length < 3) return false
+  //         const allChoicesHaveImages = choices.every((c: any) => c?.image)
+  //         if (!allChoicesHaveImages) return false
+  //       }
+  //     }
+  //   }
 
-        // Question slides: question_title, all choice images, explanation required
-        if (slide.slide_type === "question") {
-          if (!slide.question_title?.trim()) return false
-          if (!slide.explanation?.trim()) return false
-          const choices = slide.choices ?? []
-          if (choices.length < 3) return false
-          const allChoicesHaveImages = choices.every((c: any) => c?.image)
-          if (!allChoicesHaveImages) return false
-        }
-      }
-    }
-
-    return true
-  }, [title, goals, milestones])
+  //   return true
+  // }, [title, goals, milestones])
 
   return (
     <>
@@ -917,7 +930,7 @@ export default function TaskDetailsModal({
                 "disabled:opacity-50"
               )}
               onClick={onSaveTask}
-              disabled={saveMutation.isPending || !isFormValid}
+              // disabled={saveMutation.isPending || !isFormValid}
             >
               {saveMutation.isPending && (
                 <Spinner className="h-4 w-4 sm:h-5 sm:w-5 me-2" />
@@ -1184,16 +1197,6 @@ function MilestonePanel({
                       <Clapperboard className="h-5 w-5" />
                     </span>
                     <span className="truncate">{t("add-video-slide")}</span>
-
-                    <span
-                      className={cn(
-                        "hidden sm:inline-flex shrink-0 items-center",
-                        "rounded-full px-2 py-0.5 text-[11px] font-semibold",
-                        "bg-[var(--secondary)] text-[var(--secondary-foreground)]"
-                      )}
-                    >
-                      {t("required")}
-                    </span>
                   </span>
 
                   <span className="shrink-0 rounded-lg bg-black/5 px-2 py-0.5 text-[11px] sm:text-xs tabular-nums">

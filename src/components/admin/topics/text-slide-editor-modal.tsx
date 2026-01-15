@@ -105,6 +105,7 @@ export default function TextSlideEditorModal({
     //   toast.error(t("upload-all-images"))
     //   return
     // }
+
     const hasAllImagesSubtitles = draft.slots.every((s) => s.subtitle)
     if (!hasAllImagesSubtitles) {
       toast.error(t("upload-all-images-subtitles"))
@@ -143,10 +144,6 @@ export default function TextSlideEditorModal({
           finalUrls[i] = uploadedUrls[u] ?? ""
           u++
         }
-      }
-
-      if (finalUrls.some((x) => !x)) {
-        throw new Error(t("upload-all-images"))
       }
 
       const slide: ApiSlide = {

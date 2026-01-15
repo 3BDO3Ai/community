@@ -79,13 +79,15 @@ export function CourseStructurePreview({
   topics,
   defaultOpen = true,
   className,
-  editable
+  editable,
+  viewOnly
 }: {
   courseName: string
   topics: CourseMapFormTopic[]
   defaultOpen?: boolean
   className?: string
   editable: boolean
+  viewOnly?: boolean
 }) {
   const tAddTopic = useTranslations("adminInstructorShell.add-topic")
   const [taskDetailsOpen, setTaskDetailsOpen] = React.useState(false)
@@ -155,6 +157,7 @@ export function CourseStructurePreview({
           {topics.length ? (
             topics.map((topic, topicIndex) => (
               <TopicNode
+                viewOnly={viewOnly ?? false}
                 editable={editable}
                 key={`${topic.name}-${topicIndex}`}
                 topic={topic}
@@ -191,12 +194,14 @@ function TopicNode({
   topicIndex,
   defaultOpen,
   onTaskClick,
-  editable
+  editable,
+  viewOnly
 }: {
   topic: CourseMapFormTopic
   topicIndex: number
   defaultOpen: boolean
   editable: boolean
+  viewOnly: boolean
   onTaskClick: (args: {
     topicTitle: string
     task: CourseMapFormTask
@@ -259,11 +264,15 @@ function TopicNode({
             {topic.tasks?.map((task: CourseMapFormTask, taskIndex: number) => {
               console.log({ task })
 
+              const isClickable = !viewOnly
+
               return (
-                <button
+                <div
                   key={`${task.name}-${taskIndex}`}
-                  type="button"
+                  role={isClickable ? "button" : undefined}
+                  tabIndex={isClickable ? 0 : undefined}
                   onClick={() => {
+                    if (viewOnly) return
                     if (editable) {
                       onTaskClick({
                         topicTitle: topic.name,
@@ -278,11 +287,34 @@ function TopicNode({
                       )
                     }
                   }}
+                  onKeyDown={(e) => {
+                    if (!isClickable) return
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault()
+                      if (editable) {
+                        onTaskClick({
+                          topicTitle: topic.name,
+                          task,
+                          taskIndex,
+                          topicIndex
+                        })
+                      } else {
+                        nProgress.start()
+                        router.push(
+                          `/${locale}/admin/instructor/courses/${courseId}/${task.id}/preview`
+                        )
+                      }
+                    }
+                  }}
                   className={cn(
-                    "cursor-pointer hover:bg-base-gray focus:outline-none focus-visible:ring-2 focus-visible:ring-secondary/30",
                     "relative w-full text-left",
                     "rounded-xl bg-white px-3 py-2",
-                    "transition-colors"
+                    "transition-colors",
+                    isClickable && [
+                      "cursor-pointer",
+                      "hover:bg-base-gray",
+                      "focus:outline-none focus-visible:ring-2 focus-visible:ring-secondary/30"
+                    ]
                   )}
                 >
                   <span
@@ -305,7 +337,15 @@ function TopicNode({
 
                     <div className="flex flex-wrap items-center gap-2 sm:justify-end">
                       {editable && (
-                        <Button className="">
+                        <Button
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            nProgress.start()
+                            router.push(
+                              `/${locale}/admin/instructor/courses/${courseId}/${task.id}/preview`
+                            )
+                          }}
+                        >
                           <Eye className="h-4 w-4" />
                         </Button>
                       )}
@@ -323,7 +363,7 @@ function TopicNode({
                       </Pill>
                     </div>
                   </div>
-                </button>
+                </div>
               )
             })}
           </div>

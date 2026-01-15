@@ -158,7 +158,7 @@ export default function Page() {
 
         <div className="w-full rounded-lg bg-white">
           <CourseStructurePreview
-            editable={false}
+            editable={true}
             courseName={courseName || tAddTopic("untitled-course")}
             topics={topics}
           />

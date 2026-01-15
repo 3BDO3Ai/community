@@ -483,6 +483,8 @@
       "image-subtitle-placeholder": "العنوان الفرعي",
       "delete": "حذف",
       "save": "حفظ",
+      "description": "الوصف",
+      "description-placeholder": "اكتب وصفًا هنا...",
       "slide-saved": "تم حفظ الشريحة",
       "save-failed": "فشل في حفظ الشريحة",
       "upload-all-images": "يرجى رفع جميع الصور المطلوبة قبل الحفظ.",

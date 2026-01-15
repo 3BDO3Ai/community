@@ -481,6 +481,8 @@
       "image-subtitle-placeholder": "Sub title",
       "delete": "Delete",
       "save": "Save",
+      "description": "Description",
+      "description-placeholder": "Write description here",
       "slide-saved": "Slide saved",
       "save-failed": "Failed to save slide",
       "upload-all-images": "Please upload all required images before saving.",

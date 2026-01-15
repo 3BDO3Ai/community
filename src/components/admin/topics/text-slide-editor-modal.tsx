@@ -278,7 +278,7 @@ export default function TextSlideEditorModal({
             {/* Description Field */}
             <div className="space-y-2 sm:space-y-3">
               <label className="text-sm sm:text-base font-semibold text-slate-700">
-                {t("subtitle")} *
+                {t("description")} *
               </label>
               <textarea
                 className={cn(
@@ -295,7 +295,7 @@ export default function TextSlideEditorModal({
                     p ? { ...p, description: e.target.value } : p
                   )
                 }
-                placeholder={t("subtitle-placeholder")}
+                placeholder={t("description-placeholder")}
                 required
               />
             </div>

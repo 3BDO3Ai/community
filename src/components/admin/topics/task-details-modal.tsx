@@ -244,7 +244,9 @@ function toSlidePayload(slide: ApiSlide) {
     return {
       title: slide.title ?? "",
       slide_type: t,
-      video_url: slide.video_url ?? ""
+      video_url: slide.video_url ?? "",
+      description: slide.description ?? "",
+      video_transcription: (slide as any).video_transcription ?? ""
     }
   }
 
@@ -572,68 +574,6 @@ export default function TaskDetailsModal({
     const payload = buildSavePayload(title, goals, milestones)
     saveMutation.mutate(payload)
   }
-
-  // const isFormValid = React.useMemo(() => {
-  //   // Task title is required
-  //   if (!title.trim()) return false
-
-  //   // At least one non-empty goal is required
-  //   const hasAtLeastOneGoal = goals.some((g) => g.trim().length > 0)
-  //   if (!hasAtLeastOneGoal) return false
-
-  //   // Validate each milestone
-  //   for (const m of milestones) {
-  //     // Milestone title is required
-  //     if (!m.milestoneTitle?.trim()) return false
-
-  //     // Milestone description is required
-  //     if (!m.description?.trim()) return false
-
-  //     // Validate each slide in the milestone (all slide types are optional, but if added must be complete)
-  //     for (const slide of m.slides) {
-  //       // Image/Reading slides: title, description, and all images with descriptions required
-  //       if (
-  //         slide.slide_type === "image_1" ||
-  //         slide.slide_type === "image_2" ||
-  //         slide.slide_type === "image_3"
-  //       ) {
-  //         if (!slide.title?.trim()) return false
-  //         if (!slide.description?.trim()) return false
-  //         if (!slide.image_1) return false
-  //         if (!slide.image_1_description?.trim()) return false
-  //         if (
-  //           (slide.slide_type === "image_2" ||
-  //             slide.slide_type === "image_3") &&
-  //           (!slide.image_2 || !slide.image_2_description?.trim())
-  //         )
-  //           return false
-  //         if (
-  //           slide.slide_type === "image_3" &&
-  //           (!slide.image_3 || !slide.image_3_description?.trim())
-  //         )
-  //           return false
-  //       }
-
-  //       // Video slides: title, video_url required
-  //       if (slide.slide_type?.startsWith("video")) {
-  //         if (!slide.title?.trim()) return false
-  //         if (!slide.video_url?.trim()) return false
-  //       }
-
-  //       // Question slides: question_title, all choice images, explanation required
-  //       if (slide.slide_type === "question") {
-  //         if (!slide.question_title?.trim()) return false
-  //         if (!slide.explanation?.trim()) return false
-  //         const choices = slide.choices ?? []
-  //         if (choices.length < 3) return false
-  //         const allChoicesHaveImages = choices.every((c: any) => c?.image)
-  //         if (!allChoicesHaveImages) return false
-  //       }
-  //     }
-  //   }
-
-  //   return true
-  // }, [title, goals, milestones])
 
   return (
     <>
@@ -1060,8 +1000,6 @@ function MilestonePanel({
             {milestone.slides.length ? (
               <div className="space-y-2 sm:space-y-4">
                 {milestone.slides.map((s, idx) => {
-                  console.log(s)
-
                   return (
                     <button
                       key={s.id ?? `${s.slide_type}-${idx}`}
@@ -1093,7 +1031,7 @@ function MilestonePanel({
                             ) : null}
                           </div>
 
-                          <div className="min-w-0">
+                          <div className="min-w-0 flex flex-col items-start">
                             <div className="truncate text-sm sm:text-base font-semibold text-secondary-foreground/80">
                               {s.title || s.question_title || t("untitled")}
                             </div>

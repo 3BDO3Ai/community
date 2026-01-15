@@ -41,15 +41,7 @@ export default function QuestionSlide({ slide }: Props) {
   return (
     <div className="flex flex-col h-full">
       <div className="mb-6">
-        <div className="flex items-center gap-3 mb-2">
-          <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center">
-            <HelpCircle className="h-5 w-5 text-primary" />
-          </div>
-          <span className="text-sm font-medium text-primary">
-            {t("question")}
-          </span>
-        </div>
-        <h2 className="text-2xl md:text-3xl font-bold text-slate-900">
+        <h2 className="text-2xl md:text-3xl font-bold text-secondary">
           {slide.question_title || slide.title}
         </h2>
       </div>

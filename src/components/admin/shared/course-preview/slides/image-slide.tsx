@@ -51,34 +51,43 @@ export default function ImageSlide({ slide }: Props) {
       </div>
 
       <div className={cn("grid gap-6 flex-1", gridClass)}>
-        {images.map((img, idx) => (
-          <div
-            key={idx}
-            className={cn(
-              "flex flex-col rounded-2xl overflow-hidden",
-              "bg-white border border-slate-200",
-              "shadow-sm"
-            )}
-          >
-            <div className="relative aspect-4/3 bg-slate-100">
-              <Image
-                src={img.url}
-                alt={img.description || `Image ${idx + 1}`}
-                fill
-                className="object-contain p-4"
-                unoptimized
-              />
-            </div>
+        {images.map((img, idx) => {
+          const single = images.length === 1
 
-            {img.description && (
-              <div className="p-4 bg-slate-50 border-t border-slate-100">
-                <p className="text-sm text-slate-600 text-center">
-                  {img.description}
-                </p>
+          return (
+            <div
+              key={idx}
+              className={cn(
+                "flex flex-col rounded-2xl overflow-hidden",
+                "bg-white border border-slate-200 shadow-sm",
+                single && "mx-auto w-full max-w-[420px] sm:max-w-[360px]"
+              )}
+            >
+              <div
+                className={cn(
+                  "relative bg-slate-100",
+                  single ? "aspect-[16/10]" : "aspect-4/3"
+                )}
+              >
+                <Image
+                  src={img.url}
+                  alt={img.description || `Image ${idx + 1}`}
+                  fill
+                  className={cn("object-contain", single ? "p-3" : "p-4")}
+                  unoptimized
+                />
               </div>
-            )}
-          </div>
-        ))}
+
+              {img.description && (
+                <div className="p-4 bg-slate-50 border-t border-slate-100">
+                  <p className="text-sm text-slate-600 text-center">
+                    {img.description}
+                  </p>
+                </div>
+              )}
+            </div>
+          )
+        })}
       </div>
     </div>
   )

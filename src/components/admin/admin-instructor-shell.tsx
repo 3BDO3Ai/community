@@ -89,7 +89,8 @@ const CRUMB_LABELS: Record<string, { en: string; ar: string }> = {
   certification: { en: "Certification", ar: "الشهادات" },
   finance: { en: "Finance", ar: "المالية" },
   create: { en: "Create new course", ar: "إنشاء دورة جديدة" },
-  map: { en: "Map", ar: "الخريطة" }
+  map: { en: "Map", ar: "الخريطة" },
+  preview: { en: "Preview", ar: "المعاينة" }
 }
 
 function getCrumbLabel(seg: string, locale: string) {

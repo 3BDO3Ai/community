@@ -38,7 +38,7 @@ export default function VideoSlide({ slide }: Props) {
   return (
     <div className="flex flex-col h-full">
       <div className="mb-6">
-        <h2 className="text-2xl md:text-3xl font-bold text-slate-900">
+        <h2 className="text-2xl md:text-3xl font-bold text-secondary">
           {slide.title}
         </h2>
       </div>

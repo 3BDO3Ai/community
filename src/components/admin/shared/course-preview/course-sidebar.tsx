@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { useTranslations } from "next-intl"
+import { useLocale, useTranslations } from "next-intl"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Card, CardContent } from "@/components/ui/Card"
 import { useSidebar } from "@/components/ui/sidebar"
@@ -313,7 +313,8 @@ export default function CourseSidebar() {
     collapsed,
     setSidebarCollapsed
   ])
-
+  const locale = useLocale()
+  const isAr = locale === "ar" ? true : false
   const milestones = data?.milestones ?? []
   const totalSlides = milestones.reduce((acc, m) => acc + m.slides.length, 0)
 
@@ -407,6 +408,12 @@ export default function CourseSidebar() {
             aria-label={collapsed ? t("expandSidebar") : t("collapseSidebar")}
           >
             {collapsed ? (
+              isAr ? (
+                <ChevronRight className="h-5 w-5 text-slate-600" />
+              ) : (
+                <ChevronLeft className="h-5 w-5 text-slate-600" />
+              )
+            ) : isAr ? (
               <ChevronLeft className="h-5 w-5 text-slate-600" />
             ) : (
               <ChevronRight className="h-5 w-5 text-slate-600" />
@@ -427,17 +434,6 @@ export default function CourseSidebar() {
 
         <ScrollArea className="flex-1 min-h-0">
           <div className={cn("py-6", collapsed ? "px-2" : "px-5")}>
-            {/* {!collapsed && (
-            <div className="mb-8 text-center">
-              <h3 className="text-xs font-bold text-slate-400 uppercase tracking-widest">
-                Your Journey
-              </h3>
-              <p className="text-xs text-slate-500 mt-1">
-                Complete each milestone to progress
-              </p>
-            </div>
-          )} */}
-
             {milestones.length > 0 ? (
               <div className="space-y-6">
                 {milestones.map((milestone, mIdx) => {

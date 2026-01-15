@@ -52,19 +52,31 @@ export default function VideoSlideEditorModal({
   const [videoUrl, setVideoUrl] = React.useState("")
   const [subtitle, setSubtitle] = React.useState("")
   const [transcription, setTranscription] = React.useState("")
+  console.log({ subtitle, title })
 
   React.useEffect(() => {
     if (!open) return
+
     setTitle(String(initial?.title ?? ""))
-    setVideoUrl(String(initial?.video_url ?? ""))
-    setSubtitle(String((initial as any)?.subtitle ?? ""))
-    setTranscription(String((initial as any)?.transcription ?? ""))
+    setVideoUrl(String((initial as any)?.video_url ?? ""))
+
+    setSubtitle(
+      String((initial as any)?.subtitle ?? (initial as any)?.description ?? "")
+    )
+
+    setTranscription(
+      String(
+        (initial as any)?.transcription ??
+          (initial as any)?.video_transcription ??
+          ""
+      )
+    )
   }, [open, initial])
 
-  const canSave =
-    title.trim().length > 0 &&
-    isValidUrl(videoUrl.trim()) &&
-    subtitle.trim().length > 0
+  // const canSave =
+  //   title.trim().length > 0 &&
+  //   isValidUrl(videoUrl.trim()) &&
+  //   subtitle.trim().length > 0
 
   const handleSave = async () => {
     if (!title.trim()) {
@@ -79,6 +91,11 @@ export default function VideoSlideEditorModal({
       toast.error(t("subtitle-required"))
       return
     }
+    // if (!transcription.trim()) {
+    //   toast.error(t("transcription-required"))
+    //   return
+    // }
+
     try {
       setSaving(true)
 
@@ -87,8 +104,10 @@ export default function VideoSlideEditorModal({
         title: title.trim(),
         slide_type: "video_1",
         video_url: videoUrl.trim(),
-        ...(subtitle.trim() ? { subtitle: subtitle.trim() } : {}),
-        ...(transcription.trim() ? { transcription: transcription.trim() } : {})
+        ...(subtitle.trim() ? { description: subtitle.trim() } : {}),
+        ...(transcription.trim()
+          ? { video_transcription: transcription.trim() }
+          : {})
       } as any
 
       onSave(slide)
@@ -142,12 +161,15 @@ export default function VideoSlideEditorModal({
         </DialogHeader>
 
         {/* Content */}
-        <div className="flex-1 overflow-y-auto px-4 sm:px-6 md:px-10 pb-6 sm:pb-8 md:pb-10">
+        <div
+          className="flex-1 pt-4 overflow-y-auto px-4 sm:px-6 md:px-10 pb-6 sm:pb-8 md:pb-10 bg-[radial-gradient(900px_circle_at_20%_10%,color-mix(in_srgb,var(--primary)_10%,transparent),transparent_60%),radial-gradient(900px_circle_at_85%_90%,color-mix(in_srgb,var(--secondary)_12%,transparent),transparent_55%)]
+        "
+        >
           <div className="space-y-4 sm:space-y-6">
             {/* Title */}
             <div className="space-y-1.5 sm:space-y-2">
               <div className="text-base sm:text-lg md:text-xl font-medium">
-                {t("title")}
+                {t("title")} *
               </div>
               <Input
                 value={title}
@@ -177,7 +199,7 @@ export default function VideoSlideEditorModal({
             {/* Subtitle */}
             <div className="space-y-1.5 sm:space-y-2">
               <div className="text-base sm:text-lg md:text-xl font-medium">
-                {t("subtitle")}
+                {t("subtitle")} *
               </div>
               <textarea
                 className={cn(
@@ -206,9 +228,9 @@ export default function VideoSlideEditorModal({
                 onChange={(e) => setTranscription(e.target.value)}
                 placeholder={t("transcription-placeholder")}
               />
-              <div className="text-xs sm:text-sm text-muted-foreground">
+              {/* <div className="text-xs sm:text-sm text-muted-foreground">
                 {t("transcription-hint")}
-              </div>
+              </div> */}
             </div>
           </div>
         </div>
@@ -251,7 +273,7 @@ export default function VideoSlideEditorModal({
               !onDelete && "w-full sm:w-auto sm:ms-auto"
             )}
             onClick={handleSave}
-            disabled={!canSave || saving}
+            // disabled={!canSave || saving}
           >
             {saving && <Spinner className="h-4 w-4 sm:h-5 sm:w-5 me-2" />}
             {t("save")}

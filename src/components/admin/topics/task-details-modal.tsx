@@ -219,22 +219,22 @@ function toSlidePayload(slide: ApiSlide) {
   const t = slide.slide_type
 
   if (t === "image_1" || t === "image_2" || t === "image_3") {
-    const captions = (slide as any).captions ?? []
     const payload: any = {
       title: slide.title ?? "",
+      description: slide.description ?? "",
       slide_type: t,
       image_1: slide.image_1 ?? null,
-      image_1_description: captions?.[0] ?? ""
+      image_1_description: slide.image_1_description ?? ""
     }
 
     if (t === "image_2" || t === "image_3") {
       payload.image_2 = slide.image_2 ?? null
-      payload.image_2_description = captions?.[1] ?? ""
+      payload.image_2_description = slide.image_2_description ?? ""
     }
 
     if (t === "image_3") {
       payload.image_3 = slide.image_3 ?? null
-      payload.image_3_description = captions?.[2] ?? ""
+      payload.image_3_description = slide.image_3_description ?? ""
     }
 
     return payload
@@ -402,15 +402,19 @@ export default function TaskDetailsModal({
 
     const needed = t === "image_3" ? 3 : t === "image_2" ? 2 : 1
     const urls = [slide.image_1, slide.image_2, slide.image_3]
-    const captions = (slide as any).captions ?? []
-    const subtitle = (slide as any).subtitle ?? ""
+    const descriptions = [
+      slide.image_1_description,
+      slide.image_2_description,
+      slide.image_3_description
+    ]
+    const description = slide.description ?? ""
 
     return {
       title: slide.title ?? "",
-      subtitle,
+      description,
       template: t,
       slots: Array.from({ length: needed }).map((_, i) => ({
-        subtitle: captions[i] ?? "",
+        subtitle: descriptions[i] ?? "",
         url: urls[i] ?? "",
         preview: urls[i] ?? ""
       }))

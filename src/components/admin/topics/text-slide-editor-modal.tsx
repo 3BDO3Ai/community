@@ -25,7 +25,7 @@ type ImageSlot = {
 }
 export type TextSlideDraft = {
   title: string
-  subtitle: string
+  description: string
   template: TextSlideTemplate
   slots: ImageSlot[]
 }
@@ -34,11 +34,13 @@ export type ApiSlide = {
   id?: number
   title?: string
   slide_type: string
-  subtitle?: string
-  captions?: string[]
+  description?: string
   image_1?: string | null
+  image_1_description?: string | null
   image_2?: string | null
+  image_2_description?: string | null
   image_3?: string | null
+  image_3_description?: string | null
   video_url?: string | null
   question_title?: string | null
   choices?: Array<{ text: string; image?: string | null }> | null
@@ -54,7 +56,7 @@ function slotsCount(t: TextSlideTemplate) {
 function makeEmptyDraft(template: TextSlideTemplate): TextSlideDraft {
   return {
     title: "",
-    subtitle: "",
+    description: "",
     template,
     slots: Array.from({ length: slotsCount(template) }).map(() => ({
       subtitle: ""
@@ -83,6 +85,7 @@ export default function TextSlideEditorModal({
 
   const [draft, setDraft] = React.useState<TextSlideDraft | null>(null)
   const [saving, setSaving] = React.useState(false)
+  console.log(draft?.slots)
 
   const handleSave = async () => {
     if (!draft) return
@@ -92,15 +95,19 @@ export default function TextSlideEditorModal({
       toast.error(t("title-required"))
       return
     }
-    if (!draft.subtitle.trim()) {
+    if (!draft.description.trim()) {
       toast.error(t("subtitle-required"))
       return
     }
 
-    // Validate all images are uploaded
-    const hasAllImages = draft.slots.every((s) => s.file || s.url || s.preview)
-    if (!hasAllImages) {
-      toast.error(t("upload-all-images"))
+    // const hasAllImages = draft.slots.every((s) =>  s.url || s.preview)
+    // if (!hasAllImages) {
+    //   toast.error(t("upload-all-images"))
+    //   return
+    // }
+    const hasAllImagesSubtitles = draft.slots.every((s) => s.subtitle)
+    if (!hasAllImagesSubtitles) {
+      toast.error(t("upload-all-images-subtitles"))
       return
     }
 
@@ -144,12 +151,14 @@ export default function TextSlideEditorModal({
 
       const slide: ApiSlide = {
         title: draft.title,
-        subtitle: draft.subtitle,
+        description: draft.description,
         slide_type: draft.template,
         image_1: finalUrls[0] ?? null,
+        image_1_description: draft.slots[0]?.subtitle || null,
         image_2: finalUrls[1] ?? null,
+        image_2_description: draft.slots[1]?.subtitle || null,
         image_3: finalUrls[2] ?? null,
-        captions: draft.slots.map((s) => s.subtitle),
+        image_3_description: draft.slots[2]?.subtitle || null,
         order: 0
       }
 
@@ -250,7 +259,7 @@ export default function TextSlideEditorModal({
             {/* Title Field */}
             <div className="space-y-2 sm:space-y-3">
               <label className="text-sm sm:text-base font-semibold text-slate-700">
-                {t("title")}
+                {t("title")} *
               </label>
               <Input
                 value={draft.title}
@@ -269,10 +278,10 @@ export default function TextSlideEditorModal({
               />
             </div>
 
-            {/* Subtitle Field */}
+            {/* Description Field */}
             <div className="space-y-2 sm:space-y-3">
               <label className="text-sm sm:text-base font-semibold text-slate-700">
-                {t("subtitle")}
+                {t("subtitle")} *
               </label>
               <textarea
                 className={cn(
@@ -283,9 +292,11 @@ export default function TextSlideEditorModal({
                   "outline-none transition-all resize-none"
                 )}
                 rows={3}
-                value={draft.subtitle}
+                value={draft.description}
                 onChange={(e) =>
-                  setDraft((p) => (p ? { ...p, subtitle: e.target.value } : p))
+                  setDraft((p) =>
+                    p ? { ...p, description: e.target.value } : p
+                  )
                 }
                 placeholder={t("subtitle-placeholder")}
                 required
@@ -411,7 +422,7 @@ export default function TextSlideEditorModal({
                         onChange={(e) =>
                           updateSlot(idx, { subtitle: e.target.value })
                         }
-                        placeholder={`${t("image-subtitle-placeholder")} ${idx + 1}`}
+                        placeholder={`${t("image-subtitle-placeholder")} ${idx + 1} *`}
                         className={cn(
                           "h-10 sm:h-11 text-sm sm:text-base",
                           "rounded-lg border-black/[0.06] bg-slate-50/50",
@@ -466,7 +477,7 @@ export default function TextSlideEditorModal({
               !onDelete && "w-full sm:w-auto sm:ms-auto"
             )}
             onClick={handleSave}
-            disabled={saving}
+            // disabled={saving}
           >
             {saving && <Spinner className="h-4 w-4 sm:h-5 sm:w-5 me-2" />}
             {t("save")}

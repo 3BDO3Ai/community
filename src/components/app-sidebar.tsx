@@ -43,7 +43,10 @@ export function AppSidebar({
     () =>
       navItems.map((x) => {
         const url = x.href(locale)
-        const isActive = pathname === url || pathname.startsWith(url + "/")
+        const isActive =
+          x.key === "dashboard"
+            ? pathname === url
+            : pathname === url || pathname.startsWith(url + "/")
 
         return {
           title: x.label,

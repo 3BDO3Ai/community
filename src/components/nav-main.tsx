@@ -33,8 +33,7 @@ export function NavMain({ items }: { items: NavItem[] }) {
   const t = useTranslations("sidebar")
   return (
     <SidebarGroup>
-      <SidebarGroupLabel>Platform</SidebarGroupLabel>
-
+      {/* <SidebarGroupLabel>Platform</SidebarGroupLabel> */}
       <SidebarMenu>
         {items.map((item) => {
           const hasChildren = !!item.items?.length

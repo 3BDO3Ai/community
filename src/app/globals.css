@@ -20,6 +20,7 @@
 @layer base {
   :root {
     --font-sans: var(--font-montserrat);
+    --font-arabic: var(--font-cairo);
 
     /* Radius */
     --radius: 0.625rem;
@@ -160,6 +161,14 @@
     @apply bg-background text-foreground;
     font-family: var(--font-sans), system-ui, sans-serif;
     overflow-x: hidden;
+  }
+
+  /* Arabic font family */
+  [lang="ar"] body,
+  [dir="rtl"] body,
+  [lang="ar"],
+  [dir="rtl"] {
+    font-family: var(--font-arabic), var(--font-sans), system-ui, sans-serif;
   }
 }
 

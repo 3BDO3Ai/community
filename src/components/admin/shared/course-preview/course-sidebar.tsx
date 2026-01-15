@@ -14,13 +14,15 @@ import {
   ChevronLeft,
   ChevronRight,
   Lock,
-  Flag
+  Flag,
+  Target
 } from "lucide-react"
 import { useTaskPreview, Milestone, Slide } from "./task-preview-context"
 
 type SlideStatus = "active" | "available" | "locked" | "done"
 
 function getSlideIcon(slideType: string) {
+  if (slideType === "goals") return Target
   if (slideType.startsWith("video")) return PlayCircle
   if (slideType === "question") return HelpCircle
   return Images
@@ -55,20 +57,29 @@ function MilestoneCard({
   collapsed: boolean
 }) {
   const t = useTranslations("taskPreview")
+  const isGoalsMilestone = milestone.milestone_type === "goals"
+
+  const milestoneTitle = isGoalsMilestone
+    ? t("goalsMilestoneTitle")
+    : milestone.title
 
   if (collapsed) {
     return (
       <div
         className={cn(
           "mx-auto grid h-12 w-12 place-items-center rounded-xl transition-all",
-          isActive
-            ? "bg-gradient-to-br from-primary to-primary/80 text-white shadow-lg shadow-primary/25"
-            : isCompleted
-              ? "bg-gradient-to-br from-emerald-500 to-emerald-600 text-white shadow-md"
-              : "bg-slate-100 text-slate-400 border-2 border-dashed border-slate-200"
+          isGoalsMilestone
+            ? "bg-gradient-to-br from-secondary to-secondary-alt text-white shadow-lg shadow-secondary/25"
+            : isActive
+              ? "bg-gradient-to-br from-primary to-primary/80 text-white shadow-lg shadow-primary/25"
+              : isCompleted
+                ? "bg-gradient-to-br from-emerald-500 to-emerald-600 text-white shadow-md"
+                : "bg-slate-100 text-slate-400 border-2 border-dashed border-slate-200"
         )}
       >
-        {isCompleted ? (
+        {isGoalsMilestone ? (
+          <Target className="h-5 w-5" />
+        ) : isCompleted ? (
           <CheckCircle2 className="h-5 w-5" />
         ) : (
           <span className="text-sm font-bold">{milestoneIndex + 1}</span>
@@ -81,11 +92,13 @@ function MilestoneCard({
     <Card
       className={cn(
         "mx-auto w-full max-w-[280px] rounded-2xl border-2 bg-white transition-all duration-300",
-        isActive
-          ? "border-primary shadow-[0_6px_0_0_rgba(var(--primary-rgb),0.4)]"
-          : isCompleted
-            ? "border-emerald-400 shadow-[0_6px_0_0_rgba(16,185,129,0.4)]"
-            : "border-slate-200 shadow-[0_6px_0_0_rgba(148,163,184,0.3)]",
+        isGoalsMilestone
+          ? "border-secondary shadow-[0_6px_0_0_rgba(255,175,36,0.4)]"
+          : isActive
+            ? "border-primary shadow-[0_6px_0_0_rgba(var(--primary-rgb),0.4)]"
+            : isCompleted
+              ? "border-emerald-400 shadow-[0_6px_0_0_rgba(16,185,129,0.4)]"
+              : "border-slate-200 shadow-[0_6px_0_0_rgba(148,163,184,0.3)]",
         isLocked && "opacity-60"
       )}
     >
@@ -93,34 +106,48 @@ function MilestoneCard({
         <div
           className={cn(
             "text-[10px] font-bold uppercase tracking-widest",
-            isActive
-              ? "text-primary"
-              : isCompleted
-                ? "text-emerald-600"
-                : "text-slate-400"
+            isGoalsMilestone
+              ? "text-secondary-alt"
+              : isActive
+                ? "text-primary"
+                : isCompleted
+                  ? "text-emerald-600"
+                  : "text-slate-400"
           )}
         >
-          {t("level")} {milestoneIndex + 1}
+          {isGoalsMilestone
+            ? t("goals")
+            : `${t("level")} ${milestoneIndex + 1}`}
         </div>
         <div
           className={cn(
             "mt-1.5 text-lg font-bold capitalize",
-            isActive
-              ? "text-slate-900"
-              : isCompleted
-                ? "text-emerald-700"
-                : "text-slate-500"
+            isGoalsMilestone
+              ? "text-secondary-foreground"
+              : isActive
+                ? "text-slate-900"
+                : isCompleted
+                  ? "text-emerald-700"
+                  : "text-slate-500"
           )}
         >
-          {milestone.title}
+          {milestoneTitle}
         </div>
-        {isActive && (
+        {isActive && !isGoalsMilestone && (
           <div className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1">
             <span className="relative flex h-2 w-2">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
             </span>
             <span className="text-xs font-semibold text-primary">
+              {t("inProgress")}
+            </span>
+          </div>
+        )}
+        {isGoalsMilestone && isActive && (
+          <div className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-secondary/10 px-3 py-1">
+            <Target className="h-3.5 w-3.5 text-secondary" />
+            <span className="text-xs font-semibold text-secondary-alt">
               {t("inProgress")}
             </span>
           </div>
@@ -157,6 +184,7 @@ function SlideNode({
 }) {
   const t = useTranslations("taskPreview")
   const Icon = getSlideIcon(slide.slide_type)
+  console.log({ slide })
 
   const isLocked = status === "locked"
   const isActive = status === "active"
@@ -249,9 +277,11 @@ function SlideNode({
             isLocked && "text-slate-300"
           )}
         >
-          {slide.title ||
-            slide.question_title ||
-            `${t("slide")} ${slideIndex + 1}`}
+          {slide.slide_type == "goals"
+            ? t("goals")
+            : slide.title ||
+              slide.question_title ||
+              `${t("slide")} ${slideIndex + 1}`}
         </span>
       </button>
     </div>
@@ -283,7 +313,7 @@ function ConnectorLine({
 export default function CourseSidebar() {
   const t = useTranslations("taskPreview")
   const {
-    data,
+    milestones,
     totalProgress,
     currentMilestoneIndex,
     currentSlideIndex,
@@ -301,6 +331,17 @@ export default function CourseSidebar() {
     isMobile
   } = useSidebar()
 
+  const activeSlideRef = React.useRef<HTMLDivElement>(null)
+
+  React.useEffect(() => {
+    if (activeSlideRef.current) {
+      activeSlideRef.current.scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+      })
+    }
+  }, [currentMilestoneIndex, currentSlideIndex])
+
   React.useEffect(() => {
     const adminIsOpen = isMobile ? adminSidebarOpenMobile : adminSidebarOpen
     if (adminIsOpen && !collapsed) {
@@ -315,7 +356,6 @@ export default function CourseSidebar() {
   ])
   const locale = useLocale()
   const isAr = locale === "ar" ? true : false
-  const milestones = data?.milestones ?? []
   const totalSlides = milestones.reduce((acc, m) => acc + m.slides.length, 0)
 
   let completedSlides = 0
@@ -380,23 +420,6 @@ export default function CourseSidebar() {
             collapsed ? "justify-center" : "justify-between"
           )}
         >
-          {/* {!collapsed && (
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              className={cn(
-                "grid h-10 w-10 place-items-center rounded-xl",
-                "bg-gradient-to-br from-amber-50 to-amber-100",
-                "border border-amber-200",
-                "transition-all hover:scale-105 hover:shadow-sm"
-              )}
-              aria-label="Favorite"
-            >
-              <Star className="h-5 w-5 text-amber-500 fill-amber-400" />
-            </button>
-          </div>
-        )} */}
-
           <button
             type="button"
             onClick={handleToggleSidebar}
@@ -483,18 +506,21 @@ export default function CourseSidebar() {
                           milestoneZigzag += 1
                           const isLastSlide =
                             sIdx === milestone.slides.length - 1
+                          const isActiveSlide = status === "active"
 
                           return (
                             <React.Fragment key={sIdx}>
-                              <SlideNode
-                                slide={slide}
-                                slideIndex={sIdx}
-                                milestoneIndex={mIdx}
-                                side={side}
-                                status={status}
-                                collapsed={collapsed}
-                                onClick={() => handleSlideClick(mIdx, sIdx)}
-                              />
+                              <div ref={isActiveSlide ? activeSlideRef : null}>
+                                <SlideNode
+                                  slide={slide}
+                                  slideIndex={sIdx}
+                                  milestoneIndex={mIdx}
+                                  side={side}
+                                  status={status}
+                                  collapsed={collapsed}
+                                  onClick={() => handleSlideClick(mIdx, sIdx)}
+                                />
+                              </div>
                               {!isLastSlide && (
                                 <ConnectorLine
                                   fromStatus={status}

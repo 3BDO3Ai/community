@@ -56,7 +56,11 @@ function PreviewContent() {
   React.useEffect(() => {
     const task = query.data?.data?.task
     if (task?.milestones) {
-      setData({ milestones: task.milestones })
+      setData({
+        milestones: task.milestones,
+        goals: task.goals ?? [],
+        taskName: task.name ?? ""
+      })
     }
   }, [query.data, setData])
 
@@ -118,7 +122,6 @@ function PreviewContent() {
         <div className="flex-1 overflow-y-auto">
           <CourseContent />
         </div>
-        {/* Sidebar - Fixed Position */}
         <CourseSidebar />
       </div>
     </div>

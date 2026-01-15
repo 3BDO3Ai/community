@@ -8,7 +8,8 @@ import {
   ChevronRight,
   Images,
   PlayCircle,
-  HelpCircle
+  HelpCircle,
+  Target
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useTaskPreview } from "./task-preview-context"
@@ -16,6 +17,7 @@ import SlideRenderer from "./slides/slide-renderer"
 import { SafeHtml } from "@/lib/safeHtml"
 
 function getSlideTypeIcon(slideType: string) {
+  if (slideType === "goals") return <Target className="h-4 w-4" />
   if (slideType.startsWith("image")) return <Images className="h-4 w-4" />
   if (slideType.startsWith("video")) return <PlayCircle className="h-4 w-4" />
   if (slideType === "question") return <HelpCircle className="h-4 w-4" />
@@ -36,6 +38,7 @@ export default function CourseContent() {
 
   const getSlideTypeLabel = React.useCallback(
     (slideType: string) => {
+      if (slideType === "goals") return t("goals")
       if (slideType === "image_1") return t("imageSlide")
       if (slideType === "image_2") return t("twoImages")
       if (slideType === "image_3") return t("threeImages")
@@ -45,6 +48,9 @@ export default function CourseContent() {
     },
     [t]
   )
+
+  const locale = useLocale()
+  const isRTL = locale === "ar"
 
   if (!currentMilestone || !currentSlide) {
     return (
@@ -56,11 +62,12 @@ export default function CourseContent() {
       </div>
     )
   }
-  console.log(currentSlide)
 
+  const isGoalsMilestone = currentMilestone.milestone_type === "goals"
+  const milestoneTitle = isGoalsMilestone
+    ? t("goalsMilestoneTitle")
+    : currentMilestone.title
   const totalSlidesInMilestone = currentMilestone.slides.length
-  const locale = useLocale()
-  const isRTL = locale === "ar"
 
   return (
     <div className="flex-1 flex flex-col px-8 py-8">
@@ -76,7 +83,7 @@ export default function CourseContent() {
             </span>
           </div>
           <h1 className="text-lg font-semibold text-black md:text-4xl">
-            {currentMilestone.title}
+            {milestoneTitle}
           </h1>
         </div>
       </div>
@@ -85,12 +92,10 @@ export default function CourseContent() {
         <SlideRenderer slide={currentSlide} />
       </div>
 
-      {/* <div className="mt-5">{currentSlide.explanation}</div> */}
       <div className="mt-5">
         <SafeHtml html={currentSlide.description} />
       </div>
       <div className="mt-8 flex items-center justify-between">
-        {/* Previous */}
         <Button
           variant="outline"
           onClick={goToPrevSlide}
@@ -131,7 +136,6 @@ export default function CourseContent() {
           ))}
         </div>
 
-        {/* Next / Complete */}
         <Button
           onClick={goToNextSlide}
           disabled={!canGoNext}

@@ -569,6 +569,12 @@
     "keepGoing": "Keep going! You're making great progress.",
     "congratulations": "Congratulations! You've completed this task.",
     "noVideoUrl": "No video URL provided",
+    "goals": "Goals",
+    "goalsMilestoneTitle": "Learning Goals",
+    "goalsMilestoneDescription": "Learning objectives for this task",
+    "learningGoals": "What You'll Learn",
+    "goalsDescription": "By the end of this task, you will be able to:",
+    "goalsHint": "Click next to start your learning journey",
     "question-slide": {
       "submit-answer": "Submit Answer",
       "correct": "Correct!",

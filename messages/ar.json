@@ -571,6 +571,12 @@
     "keepGoing": "استمر! أنت تحرز تقدماً رائعاً.",
     "congratulations": "تهانينا! لقد أكملت هذه المهمة.",
     "noVideoUrl": "لا يوجد رابط فيديو",
+    "goals": "الأهداف",
+    "goalsMilestoneTitle": "أهداف التعلم",
+    "goalsMilestoneDescription": "الأهداف التعليمية لهذه المهمة",
+    "learningGoals": "ما ستتعلمه",
+    "goalsDescription": "بنهاية هذه المهمة، ستكون قادراً على:",
+    "goalsHint": "انقر على التالي لبدء رحلة التعلم",
     "question-slide": {
       "submit-answer": "إرسال الإجابة",
       "correct": "صحيح!",

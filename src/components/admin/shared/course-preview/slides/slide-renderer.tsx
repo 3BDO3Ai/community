@@ -5,6 +5,7 @@ import { Slide } from "../task-preview-context"
 import ImageSlide from "./image-slide"
 import VideoSlide from "./video-slide"
 import QuestionSlide from "./question-slide"
+import GoalsSlide from "./goals-slide"
 
 type Props = {
   slide: Slide
@@ -12,6 +13,10 @@ type Props = {
 
 export default function SlideRenderer({ slide }: Props) {
   const slideType = slide.slide_type
+
+  if (slideType === "goals") {
+    return <GoalsSlide slide={slide} />
+  }
 
   if (
     slideType === "image_1" ||

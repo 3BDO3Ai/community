@@ -509,7 +509,9 @@
       "transcription-required": "Transcription is required",
       "delete": "Delete",
       "save": "Save",
-      "upload": "Upload"
+      "upload": "Upload",
+      "description": "Description",
+      "description-placeholder": "Write description here"
     },
     "question-slide-editor-modal": {
       "question-title": "Question Title",

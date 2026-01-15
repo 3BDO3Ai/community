@@ -511,7 +511,9 @@
       "transcription-required": "نص الفيديو مطلوب",
       "delete": "حذف",
       "save": "حفظ",
-      "upload": "تحميل"
+      "upload": "تحميل",
+      "description": "الوصف",
+      "description-placeholder": "اكتب الوصف هنا"
     },
     "question-slide-editor-modal": {
       "question-title": "عنوان السؤال",

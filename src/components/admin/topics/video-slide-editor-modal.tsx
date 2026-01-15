@@ -15,6 +15,7 @@ import Spinner from "@/components/ui/Spinner-1"
 import { toast } from "sonner"
 import type { ApiSlide } from "./text-slide-editor-modal"
 import { useLocale, useTranslations } from "next-intl"
+import RichTextEditor from "@/components/ui/rich-text-editor"
 
 type Props = {
   open: boolean
@@ -199,9 +200,9 @@ export default function VideoSlideEditorModal({
             {/* Subtitle */}
             <div className="space-y-1.5 sm:space-y-2">
               <div className="text-base sm:text-lg md:text-xl font-medium">
-                {t("subtitle")} *
+                {t("description")} *
               </div>
-              <textarea
+              {/* <textarea
                 className={cn(
                   "w-full rounded-lg sm:rounded-xl border border-base-gray bg-white px-3 sm:px-4 md:px-5 py-2 sm:py-3 md:py-4 text-sm sm:text-base md:text-lg",
                   "focus-visible:border-secondary focus-visible:ring-2 focus-visible:ring-secondary/30 outline-none"
@@ -210,6 +211,12 @@ export default function VideoSlideEditorModal({
                 value={subtitle}
                 onChange={(e) => setSubtitle(e.target.value)}
                 placeholder={t("subtitle-placeholder")}
+              /> */}
+              <RichTextEditor
+                initialHtml={subtitle}
+                onHtmlChange={(html) => setSubtitle(html)}
+                placeholder={t("description-placeholder")}
+                dir={dir}
               />
             </div>
 

@@ -429,6 +429,7 @@ export default function TaskDetailsModal({
 
   const onSaveTextSlide = (slide: ApiSlide) => {
     if (!activeMilestoneKey) return
+    console.log({ slide })
 
     setMilestones((prev) =>
       prev.map((m) => {

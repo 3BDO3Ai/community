@@ -16,6 +16,7 @@ import { toast } from "sonner"
 import { uploadImage, uploadImages } from "@/services/instructor/upload.api"
 import { Spinner } from "@/components/ui/spinner"
 import { useLocale, useTranslations } from "next-intl"
+import { RichTextEditor } from "@/components/ui/rich-text-editor"
 
 type ImageSlot = {
   file?: File
@@ -64,6 +65,14 @@ function makeEmptyDraft(template: TextSlideTemplate): TextSlideDraft {
   }
 }
 
+// Helper to check if HTML content has actual text
+function hasTextContent(html: string): boolean {
+  if (!html) return false
+  // Strip HTML tags and check for non-whitespace content
+  const text = html.replace(/<[^>]*>/g, "").trim()
+  return text.length > 0
+}
+
 export default function TextSlideEditorModal({
   open,
   onOpenChange,
@@ -95,7 +104,7 @@ export default function TextSlideEditorModal({
       toast.error(t("title-required"))
       return
     }
-    if (!draft.description.trim()) {
+    if (!hasTextContent(draft.description)) {
       toast.error(t("subtitle-required"))
       return
     }
@@ -280,23 +289,13 @@ export default function TextSlideEditorModal({
               <label className="text-sm sm:text-base font-semibold text-slate-700">
                 {t("description")} *
               </label>
-              <textarea
-                className={cn(
-                  "w-full rounded-xl border border-black/[0.08] bg-white",
-                  "px-4 sm:px-5 py-3 sm:py-4 text-sm sm:text-base md:text-lg",
-                  "shadow-[0_1px_2px_rgba(0,0,0,0.04)]",
-                  "focus-visible:border-[var(--primary)]/30 focus-visible:ring-2 focus-visible:ring-[var(--primary)]/20",
-                  "outline-none transition-all resize-none"
-                )}
-                rows={3}
-                value={draft.description}
-                onChange={(e) =>
-                  setDraft((p) =>
-                    p ? { ...p, description: e.target.value } : p
-                  )
+              <RichTextEditor
+                initialHtml={draft.description}
+                onHtmlChange={(html) =>
+                  setDraft((p) => (p ? { ...p, description: html } : p))
                 }
                 placeholder={t("description-placeholder")}
-                required
+                dir={dir}
               />
             </div>
 

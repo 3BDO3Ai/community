@@ -336,19 +336,6 @@ function TopicNode({
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2 sm:justify-end">
-                      {editable && (
-                        <Button
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            nProgress.start()
-                            router.push(
-                              `/${locale}/admin/instructor/courses/${courseId}/${task.id}/preview`
-                            )
-                          }}
-                        >
-                          <Eye className="h-4 w-4" />
-                        </Button>
-                      )}
                       <Pill className="border-transparent bg-[#E7F1FF] text-[#0B3C91]">
                         {tAddTopic("value")}: {task.value}
                       </Pill>

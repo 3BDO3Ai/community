@@ -589,5 +589,37 @@
         "description": "اكتسب خبرة عملية من خلال مشاريع هندسية واقعية."
       }
     ]
+  },
+   "courseDetails": {
+    "breadcrumb": {
+      "home": "الصفحة الرئيسية",
+      "courses": "الدورات",
+      "courseDetails": "تفاصيل الدورة"
+    },
+    "levelAssessment": "تقييم المستوى",
+    "level": "المستوى:",
+    "levelOptions": {
+      "all": "الكل",
+      "beginner": "مبتدئ",
+      "intermediate": "متوسط",
+      "advanced": "متقدم"
+    },
+    "knowledgeAreas": "مجالات المعرفة",
+    "knowledgeArea": {
+      "title": "مجال المعرفة",
+      "description": "استكشف محتوى مجال المعرفة والمهام"
+    },
+    "selectChapter": "اختر فصلاً",
+    "lessonsInChapter": "دروس في هذا الفصل",
+    "noLessonsAvailable": "لا توجد دروس متاحة في هذا الفصل",
+    "lessons": "الدروس",
+    "minutes": "دقائق",
+    "freeLessons": "دروس مجانية",
+    "paidLessons": "دروس مدفوعة",
+    "startLesson": "ابدأ الدرس",
+    "courseImage": "صورة الدورة",
+    "category": "الفئة",
+    "courseTitle": "عنوان الدورة",
+    "courseDescription": "وصف الدورة"
   }
 }

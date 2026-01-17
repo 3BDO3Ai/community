@@ -589,5 +589,37 @@
         "description": "Gain practical experience through real-life engineering projects."
       }
     ]
+  },
+   "courseDetails": {
+    "breadcrumb": {
+      "home": "Home",
+      "courses": "Courses",
+      "courseDetails": "Course Details"
+    },
+    "levelAssessment": "Level Assessment",
+    "level": "Level:",
+    "levelOptions": {
+      "all": "All",
+      "beginner": "Beginner",
+      "intermediate": "Intermediate",
+      "advanced": "Advanced"
+    },
+    "knowledgeAreas": "Knowledge Areas",
+    "knowledgeArea": {
+      "title": "Knowledge Area",
+      "description": "Explore the knowledge area content and tasks"
+    },
+    "selectChapter": "Select a Chapter",
+    "lessonsInChapter": "lessons in this chapter",
+    "noLessonsAvailable": "No lessons available in this chapter",
+    "lessons": "Lessons",
+    "minutes": "minutes",
+    "freeLessons": "Free Lessons",
+    "paidLessons": "Paid Lessons",
+    "startLesson": "Start Lesson",
+    "courseImage": "Course Image",
+    "category": "Category",
+    "courseTitle": "Course Title",
+    "courseDescription": "Course Description"
   }
 }

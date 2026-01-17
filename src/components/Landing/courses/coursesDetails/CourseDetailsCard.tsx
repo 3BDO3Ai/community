@@ -1,0 +1,207 @@
+"use client"
+
+import React, { useEffect, useMemo, useState } from "react"
+import { motion } from "framer-motion"
+import { ChevronDown, ArrowRight } from "lucide-react"
+import { useLocale, useTranslations } from "next-intl"
+import Link from "next/link"
+import Image from "next/image"
+
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger
+} from "@/components/ui/dropdown-menu"
+import { Button } from "@/components/ui/button"
+import { Separator } from "@/components/ui/separator"
+
+import TasksProgress from "./TasksProgress"
+import type { Course, Chapter, Lesson } from "@/types/Course"
+
+interface CourseDetailsCardProps {
+  courseData: Course
+  courseId: string
+  activeChapterId: number | null
+  onChapterChange: (chapterId: number) => void
+}
+
+const CourseDetailsCard = ({
+  courseData,
+  courseId,
+  activeChapterId,
+  onChapterChange
+}: CourseDetailsCardProps) => {
+  const t = useTranslations("courseDetails")
+  const locale = useLocale()
+
+  const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false)
+  const [level, setLevel] = useState("All")
+
+  const activeChapter = useMemo(() => {
+    return (
+      courseData.chapters.find((chapter) => chapter.id === activeChapterId) ||
+      courseData.chapters[0] ||
+      null
+    )
+  }, [courseData.chapters, activeChapterId])
+
+  const levelOptions = useMemo(
+    () => [
+      { value: "All", label: t("levelOptions.all") },
+      { value: "Beginner", label: t("levelOptions.beginner") },
+      { value: "Intermediate", label: t("levelOptions.intermediate") },
+      { value: "Advanced", label: t("levelOptions.advanced") }
+    ],
+    [t]
+  )
+
+  return (
+    <div className="min-h-screen bg-white mt-20  max-w-360 mx-auto px-10 py-6">
+      {/* Breadcrumb */}
+      <nav className="text-sm text-muted-foreground mb-6">
+        <Link href={`/${locale}`} className="hover:text-foreground">
+          {t("breadcrumb.home")}
+        </Link>
+        <span className="mx-2">›</span>
+        <Link href={`/${locale}/courses`} className="hover:text-foreground">
+          {t("breadcrumb.courses")}
+        </Link>
+        <span className="mx-2">›</span>
+        <span className="text-foreground font-medium">{courseData.title}</span>
+      </nav>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {/* Header */}
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4 }}
+          className="border border-gray-200 rounded-xl p-6 bg-white"
+        >
+          <div className="flex gap-6">
+            <div className="w-[140px] h-[140px] rounded-xl border border-gray-200 flex items-center justify-center">
+              <Image
+                src={courseData.image || "/images/Logo.png"}
+                alt={courseData.title}
+                width={96}
+                height={96}
+                className="object-contain"
+              />
+            </div>
+
+            <div className="flex-1 space-y-3">
+              <span className="inline-flex bg-primary/10 text-primary text-xs px-3 py-1 rounded-full">
+                {courseData.category}
+              </span>
+
+              <div className="flex justify-between items-start gap-4">
+                <h1 className="text-xl font-semibold leading-snug">
+                  {courseData.title}
+                </h1>
+
+                <span className="text-primary font-semibold text-lg">
+                  {courseData.price === 0 ? "Free" : `$${courseData.price}`}
+                </span>
+              </div>
+
+              <p
+                className={`text-sm text-muted-foreground ${
+                  !isDescriptionExpanded ? "line-clamp-2" : ""
+                }`}
+              >
+                {courseData.description || t("courseDescription")}
+              </p>
+
+              {courseData.description &&
+                courseData.description.length > 120 && (
+                  <button
+                    onClick={() =>
+                      setIsDescriptionExpanded(!isDescriptionExpanded)
+                    }
+                    className="text-primary text-sm font-medium hover:underline"
+                  >
+                    {isDescriptionExpanded ? "Show less" : "Show more"}
+                  </button>
+                )}
+
+              <Separator />
+
+              <div className="flex gap-6 text-sm font-medium text-primary">
+                <span>{courseData.chapters_info.total_chapters} lessons</span>
+                <span>{courseData.reviews_count} reviews</span>
+              </div>
+            </div>
+          </div>
+        </motion.div>
+
+        {/* Actions */}
+        <div className="flex justify-end items-center gap-4 mt-6 max-w-5xl">
+          <Button className="flex items-center gap-2">
+            {t("levelAssessment")}
+            <ArrowRight size={16} />
+          </Button>
+
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="outline"
+                className="min-w-[150px] justify-between"
+              >
+                {levelOptions.find((l) => l.value === level)?.label}
+                <ChevronDown size={16} />
+              </Button>
+            </DropdownMenuTrigger>
+
+            <DropdownMenuContent align="end">
+              {levelOptions.map((opt) => (
+                <DropdownMenuItem
+                  key={opt.value}
+                  onClick={() => setLevel(opt.value)}
+                >
+                  {opt.label}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      </div>
+
+      {/* Chapters */}
+      <div className="border border-gray-200 rounded-xl p-6 mt-10 ">
+        <h2 className="text-2xl font-bold text-primary mb-6">
+          {t("knowledgeAreas")}
+        </h2>
+
+        <div className="flex gap-3 overflow-x-auto pb-2 mb-8">
+          {courseData.chapters.map((chapter) => (
+            <button
+              key={chapter.id}
+              onClick={() => onChapterChange(chapter.id)}
+              className={`px-4 py-2 rounded-lg text-sm whitespace-nowrap transition ${
+                activeChapterId === chapter.id
+                  ? "bg-primary text-white"
+                  : "bg-muted hover:bg-muted/70"
+              }`}
+            >
+              {chapter.title}
+            </button>
+          ))}
+        </div>
+
+        {activeChapter && (
+          <TasksProgress
+            lessons={activeChapter.lessons.map((lesson: Lesson) => ({
+              id: lesson.id,
+              title: lesson.title,
+              duration: lesson.duration
+            }))}
+            chapterTitle={activeChapter.title}
+            courseId={courseId}
+          />
+        )}
+      </div>
+    </div>
+  )
+}
+
+export default CourseDetailsCard

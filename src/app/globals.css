@@ -9,6 +9,13 @@
    Utilities
 ========================= */
 @layer utilities {
+  .dialog-start-course {
+    border-radius: 16px;
+    border-right: 1px solid #051d73;
+    border-bottom: 4px solid #051d73;
+    background: #0027b2;
+    box-shadow: 0 4px 25px 0 rgba(0, 0, 0, 0.1);
+  }
   .text-balance {
     text-wrap: balance;
   }
@@ -90,26 +97,26 @@
     background: #fff;
     box-shadow: 0 4px 4px 0 rgba(0, 0, 0, 0.05) !important;
   }
-.startBtn {
-border-width: 0.5px, 1.5px, 4.5px, 1.5px !important;
-border-radius: 16px;
-border-top: 0.5px solid  #0062CC;
-border-right: 1.5px solid  #0062CC;
-border-bottom: 4.5px solid  #0062CC;
-border-left: 1.5px solid  #0062CC;
-background:  #007BFF;
-/* Shadow 01 */
-box-shadow: 0 2px 2px 0 rgba(0, 0, 0, 0.20);
+  .startBtn {
+    border-width: 0.5px, 1.5px, 4.5px, 1.5px !important;
+    border-radius: 16px;
+    border-top: 0.5px solid #0062cc;
+    border-right: 1.5px solid #0062cc;
+    border-bottom: 4.5px solid #0062cc;
+    border-left: 1.5px solid #0062cc;
+    background: #007bff;
+    /* Shadow 01 */
+    box-shadow: 0 2px 2px 0 rgba(0, 0, 0, 0.2);
     height: 44px;
   }
-.course-chapter-card{
-  border-radius: 20px;
-border-top: 1px solid #E5E5E5;
-border-right: 3px solid #E5E5E5;
-border-bottom: 10px solid #E5E5E5;
-border-left: 3px solid #E5E5E5;
-background: #FFF;
-}
+  .course-chapter-card {
+    border-radius: 20px;
+    border-top: 1px solid #e5e5e5;
+    border-right: 3px solid #e5e5e5;
+    border-bottom: 10px solid #e5e5e5;
+    border-left: 3px solid #e5e5e5;
+    background: #fff;
+  }
 }
 
 /* =========================
@@ -134,7 +141,7 @@ background: #FFF;
 
     /* Brand */
     --primary: #0b51ff;
-    --primary2: #007BFF;
+    --primary2: #007bff;
     --primary-foreground: #ffffff;
 
     --secondary: #ffaf24;

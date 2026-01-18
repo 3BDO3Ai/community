@@ -11,12 +11,12 @@ import {
   useTaskPreview
 } from "@/components/admin/shared/course-preview/task-preview-context"
 import { cn } from "@/lib/utils"
-import { Spinner } from "@/components/ui/spinner"
 import { getTaskContent } from "@/services/instructor/task-content.api"
 import { useQuery } from "@tanstack/react-query"
 import { PanelRightOpen } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useSidebar } from "@/components/ui/sidebar"
+import { Spinner } from "@/components/ui/Spinner"
 
 function PreviewContent() {
   const params = useParams()

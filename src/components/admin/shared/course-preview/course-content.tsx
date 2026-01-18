@@ -67,13 +67,13 @@ export default function CourseContent() {
   const milestoneTitle = isGoalsMilestone
     ? t("goalsMilestoneTitle")
     : currentMilestone.title
-  const totalSlidesInMilestone = currentMilestone.slides.length
+  // const totalSlidesInMilestone = currentMilestone.slides.length
 
   return (
     <div className="flex-1 flex flex-col px-8 py-8">
-      <div className="flex items-start justify-between gap-4 mb-6">
+      <div className="flex items-start justify-between gap-4 mb-2">
         <div>
-          <div className="flex items-center gap-2 mb-2">
+          {/* <div className="flex items-center gap-2 mb-2">
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-full bg-primary/10 text-primary">
               {getSlideTypeIcon(currentSlide.slide_type)}
               {getSlideTypeLabel(currentSlide.slide_type)}
@@ -81,7 +81,7 @@ export default function CourseContent() {
             <span className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-full bg-slate-100 text-slate-600">
               {currentSlideIndex + 1} / {totalSlidesInMilestone}
             </span>
-          </div>
+          </div> */}
           <h1 className="text-lg font-semibold text-black md:text-4xl">
             {milestoneTitle}
           </h1>

@@ -41,12 +41,12 @@ export default function QuestionSlide({ slide }: Props) {
   return (
     <div className="flex flex-col h-full">
       <div className="mb-6">
-        <h2 className="text-2xl md:text-3xl font-bold text-secondary">
+        <h2 className="text-xl sm:text-2xl md:text-3xl lg:text-[36px] font-semibold leading-[140%] text-secondary font-montserrat">
           {slide.question_title || slide.title}
         </h2>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 mb-6">
         {choices.map((choice, idx) => {
           const isSelected = selectedChoice === idx
           const isCorrectChoice = idx === correctChoice
@@ -61,39 +61,40 @@ export default function QuestionSlide({ slide }: Props) {
               onClick={() => handleChoiceClick(idx)}
               disabled={showResult}
               className={cn(
-                "relative flex flex-col rounded-2xl overflow-hidden",
-                "border-2 transition-all duration-200",
+                "relative flex flex-col rounded-xl overflow-hidden",
+                "bg-white border border-slate-200 shadow-sm",
+                "transition-all duration-200",
                 "focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50",
                 !showResult &&
                   isSelected &&
-                  "border-primary ring-2 ring-primary/20",
+                  "border-primary border-2 ring-2 ring-primary/20 shadow-md",
                 !showResult &&
                   !isSelected &&
-                  "border-slate-200 hover:border-slate-300",
-                showCorrectHighlight && "border-green-500 bg-green-50",
-                showIncorrectHighlight && "border-red-500 bg-red-50",
+                  "hover:shadow-md hover:border-primary/30",
+                showCorrectHighlight && "border-2 border-green-500 bg-green-50 shadow-md",
+                showIncorrectHighlight && "border-2 border-red-500 bg-red-50 shadow-md",
                 showResult &&
                   !isSelected &&
                   !isCorrectChoice &&
-                  "border-slate-200 opacity-50",
+                  "opacity-50",
                 showResult && "cursor-default"
               )}
             >
               {choice.image && (
-                <div className="relative aspect-square bg-slate-100">
+                <div className="relative h-[140px] sm:h-[160px] bg-slate-50 w-full">
                   <Image
                     src={choice.image}
                     alt={choice.text || `Choice ${idx + 1}`}
                     fill
-                    className="object-contain p-4"
+                    className="object-contain p-2"
                     unoptimized
                   />
                 </div>
               )}
 
-              <div className="p-4 bg-white border-t border-slate-100">
+              <div className="p-3 bg-slate-50 border-t border-slate-100">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-sm font-medium text-slate-700">
+                  <span className="text-sm font-semibold text-black font-montserrat">
                     {choice.text || `Choice ${idx + 1}`}
                   </span>
                   {showResult && isCorrectChoice && (
@@ -106,7 +107,7 @@ export default function QuestionSlide({ slide }: Props) {
               </div>
 
               {!showResult && isSelected && (
-                <div className="absolute top-3 right-3 h-6 w-6 rounded-full bg-primary text-white flex items-center justify-center">
+                <div className="absolute top-2 right-2 h-6 w-6 rounded-full bg-primary text-white flex items-center justify-center shadow-md">
                   <CheckCircle2 className="h-4 w-4" />
                 </div>
               )}

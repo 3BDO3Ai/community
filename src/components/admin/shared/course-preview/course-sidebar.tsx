@@ -68,19 +68,17 @@ function MilestoneCard({
       <div
         className={cn(
           "mx-auto grid h-12 w-12 place-items-center rounded-xl transition-all",
-          isGoalsMilestone
-            ? "bg-gradient-to-br from-secondary to-secondary-alt text-white shadow-lg shadow-secondary/25"
-            : isActive
-              ? "bg-gradient-to-br from-primary to-primary/80 text-white shadow-lg shadow-primary/25"
-              : isCompleted
-                ? "bg-gradient-to-br from-emerald-500 to-emerald-600 text-white shadow-md"
-                : "bg-slate-100 text-slate-400 border-2 border-dashed border-slate-200"
+          isCompleted
+            ? "bg-gradient-to-b from-[#22C55E] to-[#16A34A] text-white shadow-[0_4px_0_0_#15803D]"
+            : isGoalsMilestone || isActive
+              ? "bg-gradient-to-b from-[#007BFF] to-[#0072EB] text-white shadow-[0_4px_0_0_#064C98]"
+              : "bg-slate-100 text-slate-400 border-2 border-dashed border-slate-200"
         )}
       >
-        {isGoalsMilestone ? (
-          <Target className="h-5 w-5" />
-        ) : isCompleted ? (
+        {isCompleted ? (
           <CheckCircle2 className="h-5 w-5" />
+        ) : isGoalsMilestone ? (
+          <Target className="h-5 w-5" />
         ) : (
           <span className="text-sm font-bold">{milestoneIndex + 1}</span>
         )}
@@ -91,75 +89,40 @@ function MilestoneCard({
   return (
     <Card
       className={cn(
-        "mx-auto w-full max-w-[280px] rounded-2xl border-2 bg-white transition-all duration-300",
-        isGoalsMilestone
-          ? "border-secondary shadow-[0_6px_0_0_rgba(255,175,36,0.4)]"
-          : isActive
-            ? "border-primary shadow-[0_6px_0_0_rgba(var(--primary-rgb),0.4)]"
-            : isCompleted
-              ? "border-emerald-400 shadow-[0_6px_0_0_rgba(16,185,129,0.4)]"
-              : "border-slate-200 shadow-[0_6px_0_0_rgba(148,163,184,0.3)]",
+        "mx-auto w-[296px] h-[72px] rounded-[16px] border border-b-4 bg-white opacity-80 transition-all duration-300",
+        isCompleted
+          ? "border-[#22C55E] border-b-[#16A34A]"
+          : isGoalsMilestone || isActive
+            ? "border-primary border-b-primary"
+            : "border-slate-200 border-b-slate-300",
         isLocked && "opacity-60"
       )}
     >
-      <CardContent className="px-5 py-4 text-center">
+      <CardContent className="flex flex-col items-center justify-center gap-2 h-full p-0">
         <div
           className={cn(
             "text-[10px] font-bold uppercase tracking-widest",
-            isGoalsMilestone
-              ? "text-secondary-alt"
-              : isActive
+            isCompleted
+              ? "text-[#16A34A]"
+              : isGoalsMilestone || isActive
                 ? "text-primary"
-                : isCompleted
-                  ? "text-emerald-600"
-                  : "text-slate-400"
+                : "text-slate-400"
           )}
         >
-          {isGoalsMilestone
-            ? t("goals")
-            : `${t("level")} ${milestoneIndex + 1}`}
+          {isGoalsMilestone ? t("goals") : `${t("level")} ${milestoneIndex}`}
         </div>
         <div
           className={cn(
-            "mt-1.5 text-lg font-bold capitalize",
-            isGoalsMilestone
-              ? "text-secondary-foreground"
-              : isActive
+            "text-lg font-bold capitalize",
+            isCompleted
+              ? "text-[#15803D]"
+              : isGoalsMilestone || isActive
                 ? "text-slate-900"
-                : isCompleted
-                  ? "text-emerald-700"
-                  : "text-slate-500"
+                : "text-slate-500"
           )}
         >
           {milestoneTitle}
         </div>
-        {isActive && !isGoalsMilestone && (
-          <div className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1">
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
-            </span>
-            <span className="text-xs font-semibold text-primary">
-              {t("inProgress")}
-            </span>
-          </div>
-        )}
-        {isGoalsMilestone && isActive && (
-          <div className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-secondary/10 px-3 py-1">
-            <Target className="h-3.5 w-3.5 text-secondary" />
-            <span className="text-xs font-semibold text-secondary-alt">
-              {t("inProgress")}
-            </span>
-          </div>
-        )}
-        {isCompleted && (
-          <div className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1">
-            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
-            <span className="text-xs font-semibold text-emerald-600">
-              {t("completed")}
-            </span>
-          </div>
-        )}
       </CardContent>
     </Card>
   )
@@ -184,7 +147,6 @@ function SlideNode({
 }) {
   const t = useTranslations("taskPreview")
   const Icon = getSlideIcon(slide.slide_type)
-  console.log({ slide })
 
   const isLocked = status === "locked"
   const isActive = status === "active"
@@ -198,21 +160,19 @@ function SlideNode({
           disabled={isLocked}
           onClick={onClick}
           className={cn(
-            "relative grid h-10 w-10 place-items-center rounded-full transition-all duration-200",
+            "relative grid w-[68px] h-[57px] place-items-center rounded-[45px] transition-all duration-200",
             isActive
-              ? "bg-primary text-white shadow-lg shadow-primary/30 ring-4 ring-primary/20"
+              ? "bg-gradient-to-b from-[#007BFF] to-[#0072EB] text-white shadow-[0_7px_0_0_#064C98]"
               : isDone
-                ? "bg-emerald-500 text-white"
-                : "bg-slate-200 text-slate-400",
+                ? "bg-gradient-to-b from-[#22C55E] to-[#16A34A] text-white shadow-[0_7px_0_0_#15803D]"
+                : "bg-[#D3D6D8] text-slate-600 shadow-[0_7px_0_0_#6C757D]",
             isLocked && "cursor-not-allowed opacity-50"
           )}
         >
           {isLocked ? (
-            <Lock className="h-4 w-4" />
-          ) : isDone && !isActive ? (
-            <CheckCircle2 className="h-4 w-4" />
+            <Lock className="h-5 w-5" />
           ) : (
-            <Icon className="h-4 w-4" />
+            <Icon className="h-5 w-5" />
           )}
         </button>
       </div>
@@ -226,7 +186,7 @@ function SlideNode({
         ? "justify-end pe-6"
         : "justify-center"
 
-  const flexDirection = side === "right" ? "flex-row-reverse" : "flex-row"
+  // const flexDirection = side === "right" ? "flex-row-reverse" : "flex-row"
 
   return (
     <div className={cn("flex w-full items-center", wrapperClass)}>
@@ -236,33 +196,26 @@ function SlideNode({
         onClick={onClick}
         className={cn(
           "group flex items-center gap-3 transition-all duration-200",
-          flexDirection,
+          // flexDirection,
           isLocked && "cursor-not-allowed"
         )}
       >
         <span
           className={cn(
-            "relative grid h-14 w-14 place-items-center rounded-full border-2 transition-all duration-300",
+            "relative grid w-[68px] h-[57px] place-items-center rounded-[45px] transition-all duration-300",
             isActive
-              ? "border-primary/30 bg-gradient-to-br from-primary to-primary/80 text-white shadow-[0_6px_0_0_rgba(var(--primary-rgb),0.3)]"
+              ? "bg-gradient-to-b from-[#007BFF] to-[#0072EB] text-white shadow-[0_7px_0_0_#064C98]"
               : isDone
-                ? "border-emerald-300 bg-gradient-to-br from-emerald-500 to-emerald-600 text-white shadow-[0_6px_0_0_rgba(16,185,129,0.3)]"
-                : "border-slate-200 bg-slate-100 text-slate-400 shadow-[0_6px_0_0_rgba(148,163,184,0.3)]",
+                ? "bg-gradient-to-b from-[#22C55E] to-[#16A34A] text-white shadow-[0_7px_0_0_#15803D]"
+                : "bg-[#D3D6D8] text-slate-600 shadow-[0_7px_0_0_#6C757D]",
             isLocked && "opacity-50",
-            !isLocked &&
-              !isActive &&
-              "group-hover:scale-105 group-hover:shadow-lg"
+            !isLocked && !isActive && "group-hover:scale-105"
           )}
         >
           {isLocked ? (
             <Lock className="h-5 w-5" />
-          ) : isDone && !isActive ? (
-            <CheckCircle2 className="h-5 w-5" />
           ) : (
             <Icon className="h-5 w-5" />
-          )}
-          {isActive && (
-            <span className="absolute inset-0 rounded-full bg-primary animate-ping opacity-20" />
           )}
         </span>
 
@@ -314,7 +267,7 @@ export default function CourseSidebar() {
   const t = useTranslations("taskPreview")
   const {
     milestones,
-    totalProgress,
+    // totalProgress,
     currentMilestoneIndex,
     currentSlideIndex,
     setCurrentMilestone,
@@ -601,7 +554,7 @@ export default function CourseSidebar() {
             collapsed ? "px-2" : "px-4"
           )}
         >
-          {collapsed ? (
+          {/* {collapsed ? (
             <div className="flex flex-col items-center gap-1">
               <div className="text-lg font-bold text-primary">
                 {totalProgress}%
@@ -628,7 +581,7 @@ export default function CourseSidebar() {
                 />
               </div>
             </>
-          )}
+          )} */}
         </div>
       </aside>
     </>

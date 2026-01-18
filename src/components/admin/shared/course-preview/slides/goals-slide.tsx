@@ -18,13 +18,15 @@ export default function GoalsSlide({ slide }: Props) {
     <div className="h-full flex flex-col items-center justify-center px-4 py-8">
       <div className="w-full max-w-2xl">
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center h-16 w-16 rounded-2xl bg-gradient-to-br from-secondary/20 to-secondary/30 mb-4">
-            <Target className="h-8 w-8 text-secondary" />
+          <div className="inline-flex items-center justify-center h-16 w-16 rounded-2xl bg-gradient-to-br from-primary/20 to-primary/30 mb-4">
+            <Target className="h-8 w-8 text-primary" />
           </div>
-          <h2 className="text-2xl md:text-3xl font-bold text-slate-900 mb-2">
+          <h2 className="text-xl sm:text-2xl md:text-3xl lg:text-[36px] font-semibold leading-[140%] text-[#212529] font-montserrat mb-2">
             {t("learningGoals")}
           </h2>
-          <p className="text-slate-500">{t("goalsDescription")}</p>
+          {/* <p className="text-base sm:text-lg md:text-xl lg:text-[32px] font-semibold leading-[160%] text-[#FF7F24] font-montserrat">
+            {t("goalsDescription")}
+          </p> */}
         </div>
 
         <div className="space-y-4">
@@ -33,19 +35,19 @@ export default function GoalsSlide({ slide }: Props) {
               key={idx}
               className={cn(
                 "group flex items-start gap-4 p-5 rounded-2xl",
-                "bg-gradient-to-r from-white to-secondary/5",
-                "border-2 border-secondary/20",
+                "bg-gradient-to-r from-white to-primary/5",
+                "border-2 border-primary/20",
                 "shadow-[0_4px_0_0_rgba(255,175,36,0.15)]",
-                "hover:border-secondary/50 hover:shadow-[0_4px_0_0_rgba(255,175,36,0.3)]",
+                "hover:border-primary/50 hover:shadow-[0_4px_0_0_rgba(255,175,36,0.3)]",
                 "transition-all duration-300"
               )}
             >
               <div
                 className={cn(
                   "flex-shrink-0 grid h-10 w-10 place-items-center rounded-xl",
-                  "bg-gradient-to-br from-secondary to-secondary-alt",
+                  "bg-primary",
                   "text-white font-bold text-lg",
-                  "shadow-lg shadow-secondary/25",
+                  "shadow-lg shadow-primary/25",
                   "group-hover:scale-110 transition-transform duration-300"
                 )}
               >

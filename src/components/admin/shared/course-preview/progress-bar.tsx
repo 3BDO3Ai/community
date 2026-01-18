@@ -24,7 +24,7 @@ export default function ProgressBar() {
     >
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-3">
-          <div
+          {/* <div
             className={cn(
               "h-10 w-10 rounded-xl",
               "bg-gradient-to-br from-primary/10 to-primary/5",
@@ -34,7 +34,7 @@ export default function ProgressBar() {
             )}
           >
             <Trophy className="h-5 w-5 text-primary" />
-          </div>
+          </div> */}
           <div>
             <div className="flex items-baseline gap-2">
               <span className="text-2xl font-bold text-primary">
@@ -44,18 +44,18 @@ export default function ProgressBar() {
                 {t("complete")}
               </span>
             </div>
-            <p className="text-xs text-muted-foreground/70">
+            {/* <p className="text-xs text-muted-foreground/70">
               {totalProgress < 100 ? t("keepGoing") : t("congratulations")}
-            </p>
+            </p> */}
           </div>
         </div>
 
-        <div className="hidden sm:flex items-center gap-2 text-xs text-muted-foreground">
+        {/* <div className="hidden sm:flex items-center gap-2 text-xs text-muted-foreground">
           <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 font-medium">
             <span className="h-2 w-2 rounded-full bg-green-500" />
             {currentMilestoneIndex + 1} / {totalMilestones} {t("milestones")}
           </span>
-        </div>
+        </div> */}
       </div>
 
       <div className="relative">

@@ -458,7 +458,15 @@
       "input-collection": "جمع المدخلات",
       "task-processing": "معالجة المهمة",
       "the-task": "المهمة",
-      "practice": "التطبيق"
+      "practice": "التطبيق",
+      "add-your-case": "حالتك",
+      "add-your-inputs": "مدخلاتك",
+      "add-your-task": "مهمتك",
+      "add-answer": "الإجابة",
+      "practice-case": "حالتك",
+      "practice-inputs": "مدخلاتك",
+      "practice-task": "مهمتك",
+      "practice-answer": "الإجابة"
     },
     "text-slide-type-modal": {
       "select-text-slide-type": "اختر نوع الشريحة النصية",
@@ -544,6 +552,26 @@
       "image-required-badge": "مطلوب",
       "change-image": "تغيير الصورة",
       "tap-to-select-correct": "اضغط على الاختيار لتحديده كإجابة صحيحة"
+    },
+    "practice-case-editor-modal": {
+      "modal-title": "حالتك",
+      "title": "العنوان",
+      "title-placeholder": "أدخل عنوان الحالة...",
+      "title-required": "العنوان مطلوب",
+      "media": "الوسائط (صورة أو فيديو)",
+      "media-required": "يرجى رفع صورة أو فيديو",
+      "upload-title": "اضغط لرفع الوسائط",
+      "upload-hint": "صورة (PNG, JPG) أو فيديو (MP4, MOV) حتى 50MB",
+      "video": "فيديو",
+      "image": "صورة",
+      "change": "تغيير",
+      "delete": "حذف",
+      "save": "حفظ",
+      "saving": "جارٍ الحفظ...",
+      "saved": "تم حفظ الحالة",
+      "failed": "فشل حفظ الحالة",
+      "file-too-large": "يجب ألا يزيد حجم الملف عن 50MB",
+      "invalid-file-type": "يُسمح فقط بالصور والفيديوهات"
     }
   },
   "taskPreview": {

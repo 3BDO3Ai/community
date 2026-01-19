@@ -259,7 +259,17 @@ export default function QuestionSlideEditorModal({
                 <div className="flex items-center gap-2 p-1 bg-slate-100 rounded-xl">
                   <button
                     type="button"
-                    onClick={() => setWithImages(true)}
+                    onClick={() => {
+                      if (!withImages) {
+                        setChoices((prev) =>
+                          prev.map((c) => ({
+                            ...c,
+                            text: ""
+                          }))
+                        )
+                      }
+                      setWithImages(true)
+                    }}
                     className={cn(
                       "flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all duration-200",
                       withImages
@@ -273,7 +283,24 @@ export default function QuestionSlideEditorModal({
                   </button>
                   <button
                     type="button"
-                    onClick={() => setWithImages(false)}
+                    onClick={() => {
+                      if (withImages) {
+                        setChoices((prev) =>
+                          prev.map((c) => {
+                            if (c.preview?.startsWith("blob:")) {
+                              URL.revokeObjectURL(c.preview)
+                            }
+                            return {
+                              ...c,
+                              image: null,
+                              file: null,
+                              preview: null
+                            }
+                          })
+                        )
+                      }
+                      setWithImages(false)
+                    }}
                     className={cn(
                       "flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all duration-200",
                       !withImages

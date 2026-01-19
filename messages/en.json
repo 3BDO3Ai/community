@@ -456,7 +456,15 @@
       "input-collection": "Input Collection",
       "task-processing": "Task Processing",
       "the-task": "The Task",
-      "practice": "Practice"
+      "practice": "Practice",
+      "add-your-case": "Your Case",
+      "add-your-inputs": "Your Inputs",
+      "add-your-task": "Your Task",
+      "add-answer": "Answer",
+      "practice-case": "Your Case",
+      "practice-inputs": "Your Inputs",
+      "practice-task": "Your Task",
+      "practice-answer": "Answer"
     },
     "text-slide-type-modal": {
       "select-text-slide-type": "Select Text Slide Type",
@@ -542,6 +550,26 @@
       "image-required-badge": "Required",
       "change-image": "Change Image",
       "tap-to-select-correct": "Click on a choice to mark it as correct"
+    },
+    "practice-case-editor-modal": {
+      "modal-title": "Your Case",
+      "title": "Title",
+      "title-placeholder": "Enter case title...",
+      "title-required": "Title is required",
+      "media": "Media (Image or Video)",
+      "media-required": "Please upload an image or video",
+      "upload-title": "Click to upload media",
+      "upload-hint": "Image (PNG, JPG) or Video (MP4, MOV) up to 50MB",
+      "video": "Video",
+      "image": "Image",
+      "change": "Change",
+      "delete": "Delete",
+      "save": "Save",
+      "saving": "Saving...",
+      "saved": "Case saved",
+      "failed": "Failed to save case",
+      "file-too-large": "File must be <= 50MB",
+      "invalid-file-type": "Only images and videos are allowed"
     }
   },
   "taskPreview": {

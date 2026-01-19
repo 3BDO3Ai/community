@@ -120,7 +120,7 @@ export default function CourseContent() {
           )}
         </Button>
 
-        <div className="hidden sm:flex items-center gap-1.5">
+        {/* <div className="hidden sm:flex items-center gap-1.5">
           {currentMilestone.slides.map((_, idx) => (
             <div
               key={idx}
@@ -134,7 +134,7 @@ export default function CourseContent() {
               )}
             />
           ))}
-        </div>
+        </div> */}
 
         <Button
           onClick={goToNextSlide}

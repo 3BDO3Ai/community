@@ -18,7 +18,7 @@ import {
   DialogHeader,
   DialogTitle
 } from "@/components/ui/dialog"
-import { Spinner } from "@/components/ui/spinner"
+import { Spinner } from "@/components/ui/Spinner"
 import { toast } from "sonner"
 import { uploadImage } from "@/services/instructor/upload.api"
 import type { ApiSlide } from "./text-slide-editor-modal"
@@ -69,6 +69,7 @@ export default function QuestionSlideEditorModal({
   const [choices, setChoices] = React.useState<Choice[]>(ensure3Choices())
   const [correctIndex, setCorrectIndex] = React.useState<number>(0)
   const [explanation, setExplanation] = React.useState("")
+  const [withImages, setWithImages] = React.useState(true)
 
   const locale = useLocale()
   const dir = locale === "ar" ? "rtl" : "ltr"
@@ -85,6 +86,11 @@ export default function QuestionSlideEditorModal({
         : 0
     )
     setExplanation(String(initial?.explanation ?? ""))
+    // Check if initial has images to determine mode
+    const hasInitialImages =
+      Array.isArray(initial?.choices) &&
+      initial.choices.some((c: any) => c?.image)
+    setWithImages(hasInitialImages || !initial?.id)
   }, [open, initial])
 
   React.useEffect(() => {
@@ -112,15 +118,6 @@ export default function QuestionSlideEditorModal({
     const preview = URL.createObjectURL(file)
     updateChoice(i, { file, preview })
   }
-
-  // Title required, all images required, explanation required, choice text NOT required
-  const hasAllImages = choices.every((c) => c.preview || c.image || c.file)
-  const canSave =
-    questionTitle.trim().length > 0 &&
-    hasAllImages &&
-    correctIndex >= 0 &&
-    correctIndex <= 2 &&
-    explanation.trim().length > 0
 
   const handleSave = async () => {
     // Validate required fields
@@ -253,9 +250,43 @@ export default function QuestionSlideEditorModal({
 
             {/* Choices */}
             <div className="space-y-3 sm:space-y-4">
-              <label className="text-sm sm:text-base font-semibold text-slate-700">
-                {t("choices-title")} *
-              </label>
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <label className="text-sm sm:text-base font-semibold text-slate-700">
+                  {t("choices-title")} *
+                </label>
+
+                {/* Question Type Toggle */}
+                <div className="flex items-center gap-2 p-1 bg-slate-100 rounded-xl">
+                  <button
+                    type="button"
+                    onClick={() => setWithImages(true)}
+                    className={cn(
+                      "flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all duration-200",
+                      withImages
+                        ? "bg-white text-slate-900 shadow-sm"
+                        : "text-slate-500 hover:text-slate-700"
+                    )}
+                  >
+                    <ImageIcon className="h-4 w-4" />
+                    <span className="hidden sm:inline">{t("with-images")}</span>
+                    <span className="sm:hidden">{t("images")}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setWithImages(false)}
+                    className={cn(
+                      "flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all duration-200",
+                      !withImages
+                        ? "bg-white text-slate-900 shadow-sm"
+                        : "text-slate-500 hover:text-slate-700"
+                    )}
+                  >
+                    <HelpCircle className="h-4 w-4" />
+                    <span className="hidden sm:inline">{t("text-only")}</span>
+                    <span className="sm:hidden">{t("text")}</span>
+                  </button>
+                </div>
+              </div>
 
               <div className="grid gap-4 sm:gap-5 md:gap-6">
                 {choices.map((c, i) => {
@@ -323,119 +354,136 @@ export default function QuestionSlideEditorModal({
                           </span>
                         </label>
 
-                        {/* Image status indicator */}
-                        <div
-                          className={cn(
-                            "px-2 py-1 rounded-full text-xs font-medium transition-all duration-200",
-                            hasImage
-                              ? "bg-green-100 text-green-700"
-                              : "bg-amber-100 text-amber-700"
-                          )}
-                        >
-                          {hasImage
-                            ? t("image-uploaded")
-                            : t("image-required-badge")}
-                        </div>
+                        {/* Image status indicator - only show when withImages */}
+                        {withImages && (
+                          <div
+                            className={cn(
+                              "px-2 py-1 rounded-full text-xs font-medium transition-all duration-200",
+                              hasImage
+                                ? "bg-green-100 text-green-700"
+                                : "bg-amber-100 text-amber-700"
+                            )}
+                          >
+                            {hasImage
+                              ? t("image-uploaded")
+                              : t("image-required-badge")}
+                          </div>
+                        )}
                       </div>
 
-                      <div className="p-4 sm:p-5 space-y-4">
-                        {/* Upload Area */}
-                        <label
-                          className={cn(
-                            "relative block cursor-pointer",
-                            "h-[140px] sm:h-[160px] md:h-[180px] rounded-xl",
-                            "border-2 border-dashed transition-all duration-300",
-                            "flex flex-col items-center justify-center gap-2 sm:gap-3",
-                            hasImage
-                              ? "border-transparent bg-slate-50/50"
-                              : cn(
-                                  "border-slate-200 bg-gradient-to-br from-slate-50 to-slate-100/80",
-                                  "hover:border-[var(--primary)]/40 hover:bg-[var(--primary)]/[0.02]",
-                                  "group-hover/card:border-[var(--primary)]/30"
-                                )
-                          )}
-                        >
-                          <input
-                            type="file"
-                            className="hidden"
-                            accept="image/*"
-                            onChange={(e) =>
-                              onPickChoiceFile(i, e.target.files?.[0] ?? null)
-                            }
-                          />
+                      <div
+                        className={cn(
+                          "p-4 sm:p-5",
+                          withImages ? "space-y-4" : ""
+                        )}
+                      >
+                        {/* Upload Area - only show when withImages */}
+                        {withImages && (
+                          <label
+                            className={cn(
+                              "relative block cursor-pointer",
+                              "h-[140px] sm:h-[160px] md:h-[180px] rounded-xl",
+                              "border-2 border-dashed transition-all duration-300",
+                              "flex flex-col items-center justify-center gap-2 sm:gap-3",
+                              hasImage
+                                ? "border-transparent bg-slate-50/50"
+                                : cn(
+                                    "border-slate-200 bg-gradient-to-br from-slate-50 to-slate-100/80",
+                                    "hover:border-[var(--primary)]/40 hover:bg-[var(--primary)]/[0.02]",
+                                    "group-hover/card:border-[var(--primary)]/30"
+                                  )
+                            )}
+                          >
+                            <input
+                              type="file"
+                              className="hidden"
+                              accept="image/*"
+                              onChange={(e) =>
+                                onPickChoiceFile(i, e.target.files?.[0] ?? null)
+                              }
+                            />
 
-                          {c.preview ? (
-                            <div className="relative w-full h-full flex items-center justify-center p-3">
-                              <img
-                                src={c.preview}
-                                alt="choice preview"
-                                className="max-h-full max-w-full object-contain rounded-lg shadow-sm transition-transform duration-300 group-hover/card:scale-[1.02]"
-                              />
-                              {/* Hover overlay */}
-                              <div
-                                className={cn(
-                                  "absolute inset-3 rounded-lg bg-black/40 backdrop-blur-[2px]",
-                                  "flex items-center justify-center",
-                                  "opacity-0 group-hover/card:opacity-100",
-                                  "transition-opacity duration-300"
-                                )}
-                              >
+                            {c.preview ? (
+                              <div className="relative w-full h-full flex items-center justify-center p-3">
+                                <img
+                                  src={c.preview}
+                                  alt="choice preview"
+                                  className="max-h-full max-w-full object-contain rounded-lg shadow-sm transition-transform duration-300 group-hover/card:scale-[1.02]"
+                                />
+                                {/* Hover overlay */}
                                 <div
                                   className={cn(
-                                    "px-4 py-2 rounded-full",
-                                    "bg-white/90 backdrop-blur",
-                                    "text-sm font-medium text-slate-700",
-                                    "flex items-center gap-2",
-                                    "transform scale-95 group-hover/card:scale-100",
-                                    "transition-transform duration-300"
+                                    "absolute inset-3 rounded-lg bg-black/40 backdrop-blur-[2px]",
+                                    "flex items-center justify-center",
+                                    "opacity-0 group-hover/card:opacity-100",
+                                    "transition-opacity duration-300"
                                   )}
                                 >
-                                  <Upload className="w-4 h-4" />
-                                  {t("change-image")}
+                                  <div
+                                    className={cn(
+                                      "px-4 py-2 rounded-full",
+                                      "bg-white/90 backdrop-blur",
+                                      "text-sm font-medium text-slate-700",
+                                      "flex items-center gap-2",
+                                      "transform scale-95 group-hover/card:scale-100",
+                                      "transition-transform duration-300"
+                                    )}
+                                  >
+                                    <Upload className="w-4 h-4" />
+                                    {t("change-image")}
+                                  </div>
                                 </div>
                               </div>
-                            </div>
-                          ) : (
-                            <>
-                              <div
-                                className={cn(
-                                  "w-12 h-12 sm:w-14 sm:h-14 rounded-2xl",
-                                  "bg-white border border-black/[0.06]",
-                                  "shadow-sm",
-                                  "flex items-center justify-center",
-                                  "transition-all duration-300",
-                                  "group-hover/card:scale-105 group-hover/card:shadow-md"
-                                )}
-                              >
-                                <ImageIcon className="w-5 h-5 sm:w-6 sm:h-6 text-slate-400 group-hover/card:text-[var(--primary)] transition-colors duration-200" />
-                              </div>
-                              <div className="text-center px-4">
-                                <div className="text-sm sm:text-base font-medium text-slate-600">
-                                  {t("upload-title")}
+                            ) : (
+                              <>
+                                <div
+                                  className={cn(
+                                    "w-12 h-12 sm:w-14 sm:h-14 rounded-2xl",
+                                    "bg-white border border-black/[0.06]",
+                                    "shadow-sm",
+                                    "flex items-center justify-center",
+                                    "transition-all duration-300",
+                                    "group-hover/card:scale-105 group-hover/card:shadow-md"
+                                  )}
+                                >
+                                  <ImageIcon className="w-5 h-5 sm:w-6 sm:h-6 text-slate-400 group-hover/card:text-[var(--primary)] transition-colors duration-200" />
                                 </div>
-                                <div className="mt-1 text-xs sm:text-sm text-slate-400">
-                                  {t("upload-hint")}
+                                <div className="text-center px-4">
+                                  <div className="text-sm sm:text-base font-medium text-slate-600">
+                                    {t("upload-title")}
+                                  </div>
+                                  <div className="mt-1 text-xs sm:text-sm text-slate-400">
+                                    {t("upload-hint")}
+                                  </div>
                                 </div>
-                              </div>
-                            </>
-                          )}
-                        </label>
+                              </>
+                            )}
+                          </label>
+                        )}
 
-                        {/* Choice text (optional) */}
+                        {/* Choice text - required when text-only, optional when with images */}
                         <Input
                           value={c.text}
                           onChange={(e) =>
                             updateChoice(i, { text: e.target.value })
                           }
-                          placeholder={t("choice-text-placeholder", {
-                            n: i + 1
-                          })}
+                          placeholder={
+                            withImages
+                              ? t("choice-text-placeholder", { n: i + 1 })
+                              : t("choice-text-required-placeholder", {
+                                  n: i + 1
+                                })
+                          }
+                          required={!withImages}
                           className={cn(
-                            "h-10 sm:h-11 text-sm sm:text-base",
-                            "rounded-lg border-black/[0.06] bg-slate-50/50",
+                            "text-sm sm:text-base",
+                            "rounded-lg border-black/[0.06]",
                             "focus-visible:bg-white focus-visible:border-[var(--primary)]/30",
                             "focus-visible:ring-2 focus-visible:ring-[var(--primary)]/20",
-                            "transition-all duration-200"
+                            "transition-all duration-200",
+                            withImages
+                              ? "h-10 sm:h-11 bg-slate-50/50"
+                              : "h-12 sm:h-14 bg-white"
                           )}
                         />
                       </div>

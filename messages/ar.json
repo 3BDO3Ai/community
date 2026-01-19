@@ -525,6 +525,11 @@
       "upload-title": "اضغط لرفع صورة",
       "upload-hint": "PNG, JPG حتى 2MB",
       "choice-text-placeholder": "نص الاختيار {n} (اختياري)",
+      "choice-text-required-placeholder": "أدخل نص الاختيار {n} *",
+      "with-images": "مع صور",
+      "text-only": "نص فقط",
+      "images": "صور",
+      "text": "نص",
       "explanation-title": "الشرح (يظهر عند اختيار إجابة خاطئة)",
       "explanation-placeholder": "اشرح لماذا هذه هي الإجابة الصحيحة...",
       "delete": "حذف",
@@ -580,9 +585,14 @@
     "question-slide": {
       "submit-answer": "إرسال الإجابة",
       "correct": "صحيح!",
-      "incorrect": "غير صحيح، حاول مرة أخرى.",
+      "incorrect": "غير صحيح.",
       "question": "سؤال",
-      "try-again": "حاول مرة أخرى"
+      "try-again": "حاول مرة أخرى",
+      "report": "إبلاغ",
+      "why": "لماذا؟",
+      "right-answer": "الإجابة الصحيحة",
+      "close": "إغلاق",
+      "continue": "متابعة"
     }
   }
 }

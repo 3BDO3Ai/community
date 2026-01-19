@@ -523,6 +523,11 @@
       "upload-title": "Click to upload image",
       "upload-hint": "PNG, JPG up to 2MB",
       "choice-text-placeholder": "Choice {n} text (optional)",
+      "choice-text-required-placeholder": "Enter choice {n} text *",
+      "with-images": "With Images",
+      "text-only": "Text Only",
+      "images": "Images",
+      "text": "Text",
       "explanation-title": "Explanation (shown when answer is wrong)",
       "explanation-placeholder": "Explain why this is the correct answer...",
       "delete": "Delete",
@@ -578,9 +583,14 @@
     "question-slide": {
       "submit-answer": "Submit Answer",
       "correct": "Correct!",
-      "incorrect": "Incorrect, try again.",
+      "incorrect": "Incorrect.",
       "question": "Question",
-      "try-again": "Try Again"
+      "try-again": "Try Again",
+      "report": "Report",
+      "why": "Why?",
+      "right-answer": "Right Answer",
+      "close": "Close",
+      "continue": "Continue"
     }
   }
 }

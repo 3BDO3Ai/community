@@ -16,7 +16,12 @@ import { LinkPlugin } from "@lexical/react/LexicalLinkPlugin"
 import { $generateHtmlFromNodes, $generateNodesFromDOM } from "@lexical/html"
 import { HeadingNode, QuoteNode } from "@lexical/rich-text"
 import { ListItemNode, ListNode } from "@lexical/list"
-import { LinkNode, AutoLinkNode, $isLinkNode, TOGGLE_LINK_COMMAND } from "@lexical/link"
+import {
+  LinkNode,
+  AutoLinkNode,
+  $isLinkNode,
+  TOGGLE_LINK_COMMAND
+} from "@lexical/link"
 import { $setBlocksType } from "@lexical/selection"
 import {
   $getSelection,
@@ -34,7 +39,11 @@ import {
   $isTextNode,
   LexicalEditor
 } from "lexical"
-import { $createHeadingNode, $isHeadingNode, HeadingTagType } from "@lexical/rich-text"
+import {
+  $createHeadingNode,
+  $isHeadingNode,
+  HeadingTagType
+} from "@lexical/rich-text"
 import {
   INSERT_ORDERED_LIST_COMMAND,
   INSERT_UNORDERED_LIST_COMMAND
@@ -96,18 +105,43 @@ const FONT_SIZES = [
 
 // Colors
 const TEXT_COLORS = [
-  "#000000", "#374151", "#6B7280", "#9CA3AF",
-  "#DC2626", "#EA580C", "#D97706", "#CA8A04",
-  "#16A34A", "#059669", "#0D9488", "#0891B2",
-  "#2563EB", "#4F46E5", "#7C3AED", "#9333EA",
-  "#C026D3", "#DB2777", "#E11D48"
+  "#000000",
+  "#374151",
+  "#6B7280",
+  "#9CA3AF",
+  "#DC2626",
+  "#EA580C",
+  "#D97706",
+  "#CA8A04",
+  "#16A34A",
+  "#059669",
+  "#0D9488",
+  "#0891B2",
+  "#2563EB",
+  "#4F46E5",
+  "#7C3AED",
+  "#9333EA",
+  "#C026D3",
+  "#DB2777",
+  "#E11D48"
 ]
 
 const BG_COLORS = [
-  "transparent", "#FEF2F2", "#FFF7ED", "#FFFBEB",
-  "#F7FEE7", "#ECFDF5", "#F0FDFA", "#ECFEFF",
-  "#EFF6FF", "#EEF2FF", "#F5F3FF", "#FAF5FF",
-  "#FDF4FF", "#FCE7F3", "#FFE4E6"
+  "transparent",
+  "#FEF2F2",
+  "#FFF7ED",
+  "#FFFBEB",
+  "#F7FEE7",
+  "#ECFDF5",
+  "#F0FDFA",
+  "#ECFEFF",
+  "#EFF6FF",
+  "#EEF2FF",
+  "#F5F3FF",
+  "#FAF5FF",
+  "#FDF4FF",
+  "#FCE7F3",
+  "#FFE4E6"
 ]
 
 // Toolbar Button Component
@@ -222,7 +256,9 @@ function ColorPicker({
                     : undefined,
                 backgroundSize: color === "transparent" ? "8px 8px" : undefined,
                 backgroundPosition:
-                  color === "transparent" ? "0 0, 0 4px, 4px -4px, -4px 0px" : undefined
+                  color === "transparent"
+                    ? "0 0, 0 4px, 4px -4px, -4px 0px"
+                    : undefined
               }}
             />
           ))}
@@ -334,7 +370,9 @@ function BlockTypeSelector({ editor }: { editor: LexicalEditor }) {
         if (type === "paragraph") {
           $setBlocksType(selection, () => $createParagraphNode())
         } else if (type.startsWith("h")) {
-          $setBlocksType(selection, () => $createHeadingNode(type as HeadingTagType))
+          $setBlocksType(selection, () =>
+            $createHeadingNode(type as HeadingTagType)
+          )
         }
       }
     })
@@ -348,7 +386,8 @@ function BlockTypeSelector({ editor }: { editor: LexicalEditor }) {
     { type: "h3", label: "Heading 3", icon: Heading3 }
   ]
 
-  const currentBlock = blockTypes.find((b) => b.type === blockType) || blockTypes[0]
+  const currentBlock =
+    blockTypes.find((b) => b.type === blockType) || blockTypes[0]
   const Icon = currentBlock.icon
 
   return (
@@ -475,7 +514,7 @@ function Toolbar() {
   return (
     <div className="flex flex-wrap items-center gap-1 border-b border-slate-200 px-2 py-1.5 bg-slate-50/50">
       {/* Undo/Redo */}
-      <ToolbarButton
+      {/* <ToolbarButton
         title="Undo"
         onClick={() => editor.dispatchCommand(UNDO_COMMAND, undefined)}
       >
@@ -486,34 +525,34 @@ function Toolbar() {
         onClick={() => editor.dispatchCommand(REDO_COMMAND, undefined)}
       >
         <Redo className="h-4 w-4" />
-      </ToolbarButton>
+      </ToolbarButton> */}
 
-      <ToolbarDivider />
+      {/* <ToolbarDivider /> */}
 
       {/* Block Type */}
-      <BlockTypeSelector editor={editor} />
+      {/* <BlockTypeSelector editor={editor} /> */}
 
-      <ToolbarDivider />
+      {/* <ToolbarDivider /> */}
 
       {/* Font Family */}
-      <ToolbarSelect
+      {/* <ToolbarSelect
         value={fontFamily}
         options={FONT_FAMILIES}
         onChange={handleFontFamilyChange}
         title="Font Family"
         className="w-24"
-      />
+      /> */}
 
       {/* Font Size */}
-      <ToolbarSelect
+      {/* <ToolbarSelect
         value={fontSize}
         options={FONT_SIZES}
         onChange={handleFontSizeChange}
         title="Font Size"
         className="w-16"
-      />
+      /> */}
 
-      <ToolbarDivider />
+      {/* <ToolbarDivider /> */}
 
       {/* Text Formatting */}
       <ToolbarButton
@@ -537,20 +576,24 @@ function Toolbar() {
       >
         <Underline className="h-4 w-4" />
       </ToolbarButton>
-      <ToolbarButton
+      {/* <ToolbarButton
         title="Strikethrough"
-        onClick={() => editor.dispatchCommand(FORMAT_TEXT_COMMAND, "strikethrough")}
+        onClick={() =>
+          editor.dispatchCommand(FORMAT_TEXT_COMMAND, "strikethrough")
+        }
         isActive={isStrikethrough}
       >
         <Strikethrough className="h-4 w-4" />
-      </ToolbarButton>
+      </ToolbarButton> */}
 
       <ToolbarDivider />
 
       {/* Superscript/Subscript */}
-      <ToolbarButton
+      {/* <ToolbarButton
         title="Superscript (x²)"
-        onClick={() => editor.dispatchCommand(FORMAT_TEXT_COMMAND, "superscript")}
+        onClick={() =>
+          editor.dispatchCommand(FORMAT_TEXT_COMMAND, "superscript")
+        }
         isActive={isSuperscript}
       >
         <Superscript className="h-4 w-4" />
@@ -561,12 +604,12 @@ function Toolbar() {
         isActive={isSubscript}
       >
         <Subscript className="h-4 w-4" />
-      </ToolbarButton>
+      </ToolbarButton> */}
 
-      <ToolbarDivider />
+      {/* <ToolbarDivider /> */}
 
       {/* Colors */}
-      <ColorPicker
+      {/* <ColorPicker
         colors={TEXT_COLORS}
         selectedColor={textColor}
         onSelect={handleTextColorChange}
@@ -583,8 +626,9 @@ function Toolbar() {
             />
           </button>
         }
-      />
-      <ColorPicker
+      /> */}
+
+      {/* <ColorPicker
         colors={BG_COLORS}
         selectedColor={bgColor}
         onSelect={handleBgColorChange}
@@ -603,14 +647,14 @@ function Toolbar() {
             />
           </button>
         }
-      />
+      /> */}
 
-      <ToolbarDivider />
+      {/* <ToolbarDivider /> */}
 
       {/* Link */}
-      <LinkEditor editor={editor} isLink={isLink} />
+      {/* <LinkEditor editor={editor} isLink={isLink} /> */}
 
-      <ToolbarDivider />
+      {/* <ToolbarDivider /> */}
 
       {/* Lists */}
       <ToolbarButton
@@ -697,9 +741,9 @@ function InitialHtmlPlugin({ initialHtml }: { initialHtml?: string }) {
 
           // Walk through all text nodes and apply their styles
           const walkAndApplyStyles = (element: Element, lexicalRoot: any) => {
-            const spans = element.querySelectorAll('span[style]')
+            const spans = element.querySelectorAll("span[style]")
             spans.forEach((span) => {
-              const style = span.getAttribute('style')
+              const style = span.getAttribute("style")
               const text = span.textContent
               if (style && text) {
                 // Find matching text node in Lexical and apply style
@@ -716,7 +760,7 @@ function InitialHtmlPlugin({ initialHtml }: { initialHtml?: string }) {
                 allTextNodes.forEach((textNode) => {
                   if (textNode.getTextContent() === text) {
                     // Convert CSS style string to Lexical format
-                    textNode.setStyle(style.replace(/&amp;/g, '&'))
+                    textNode.setStyle(style.replace(/&amp;/g, "&"))
                   }
                 })
               }

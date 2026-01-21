@@ -3,13 +3,12 @@
 import { useTranslations } from "next-intl"
 import { Progress } from "@/components/ui/progress"
 import { cn } from "@/lib/utils"
-import { Trophy } from "lucide-react"
 import * as React from "react"
 import { useTaskPreview } from "./task-preview-context"
 
 export default function ProgressBar() {
   const t = useTranslations("taskPreview")
-  const { data, totalProgress, currentMilestoneIndex } = useTaskPreview()
+  const { data, totalProgress } = useTaskPreview()
 
   const milestones = data?.milestones ?? []
   const totalMilestones = milestones.length
@@ -37,7 +36,7 @@ export default function ProgressBar() {
           </div> */}
           <div>
             <div className="flex items-baseline gap-2">
-              <span className="text-2xl font-bold text-primary">
+              <span className="text-2xl font-bold text-[#007BFF]">
                 {totalProgress}%
               </span>
               <span className="text-sm font-medium text-muted-foreground">
@@ -62,9 +61,9 @@ export default function ProgressBar() {
         <Progress
           value={totalProgress}
           className={cn(
-            "h-3 rounded-full",
+            "h-6.25 rounded-full",
             "bg-slate-100",
-            "[&>div]:bg-gradient-to-r [&>div]:from-primary [&>div]:to-primary/80",
+            "[&>div]:bg-[#007BFF]",
             "[&>div]:shadow-[0_2px_8px_-2px_rgba(var(--primary),0.5)]",
             "[&>div]:rounded-full",
             "[&>div]:transition-all [&>div]:duration-300"
@@ -73,19 +72,20 @@ export default function ProgressBar() {
         {totalMilestones > 1 && (
           <div className="absolute inset-0 flex items-center pointer-events-none">
             {milestones.slice(1).map((_, idx) => {
-              const position = ((idx + 1) / totalMilestones) * 100
+              // const position = ((idx + 1) / totalMilestones) * 100
               return (
-                <div
-                  key={idx}
-                  className={cn(
-                    "absolute h-4 w-1 rounded-full transition-colors",
-                    position <= totalProgress ? "bg-primary/30" : "bg-slate-200"
-                  )}
-                  style={{
-                    left: `${position}%`,
-                    transform: "translateX(-50%)"
-                  }}
-                />
+                <div></div>
+                // <div
+                //   key={idx}
+                //   className={cn(
+                //     "absolute h-6.5 w-1 rounded-full transition-colors",
+                //     position <= totalProgress ? "bg-primary/30" : "bg-slate-200"
+                //   )}
+                //   style={{
+                //     left: `${position}%`,
+                //     transform: "translateX(-50%)"
+                //   }}
+                // />
               )
             })}
           </div>

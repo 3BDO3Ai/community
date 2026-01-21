@@ -96,67 +96,61 @@ export default function CourseContent() {
         <SafeHtml html={currentSlide.description} />
       </div>
       <div className="mt-8 flex items-center justify-between">
+        {/* PREVIOUS */}
         <Button
           variant="outline"
           onClick={goToPrevSlide}
           disabled={!canGoPrev}
           className={cn(
-            "rounded-xl px-6 h-12",
-            "border-slate-200 hover:bg-slate-50",
-            "transition-all duration-200",
+            // size
+            "w-[156px] h-[56px]",
+            // spacing
+            "px-8 py-2 gap-2",
+            // shape + border + bg
+            "rounded-xl border border-slate-200 bg-white",
+            // hover/disabled
+            "hover:bg-slate-50 transition-all duration-200",
             "disabled:opacity-50"
           )}
         >
           {isRTL ? (
             <>
-              <ChevronRight className="ms-2 h-4 w-4" />
+              <ChevronRight className="h-4 w-4" />
               {t("previous")}
             </>
           ) : (
             <>
-              <ChevronLeft className="me-2 h-4 w-4" />
+              <ChevronLeft className="h-4 w-4" />
               {t("previous")}
             </>
           )}
         </Button>
 
-        {/* <div className="hidden sm:flex items-center gap-1.5">
-          {currentMilestone.slides.map((_, idx) => (
-            <div
-              key={idx}
-              className={cn(
-                "h-2 rounded-full transition-all",
-                idx === currentSlideIndex
-                  ? "w-6 bg-primary"
-                  : idx < currentSlideIndex
-                    ? "w-2 bg-green-400"
-                    : "w-2 bg-slate-200"
-              )}
-            />
-          ))}
-        </div> */}
-
+        {/* NEXT */}
         <Button
           onClick={goToNextSlide}
           disabled={!canGoNext}
           className={cn(
-            "rounded-xl px-6 h-12",
-            "bg-gradient-to-r from-primary to-primary/90",
-            "shadow-[0_4px_14px_-4px_rgba(var(--primary),0.4)]",
-            "hover:shadow-[0_6px_20px_-4px_rgba(var(--primary),0.5)]",
-            "transition-all duration-200",
-            "disabled:opacity-50"
+            // size
+            "w-[156px] h-[56px]",
+            // spacing
+            "px-8 py-2 gap-2",
+            // shape + border + bg
+            "rounded-xl border border-slate-200 bg-white",
+            // hover/disabled
+            "hover:bg-slate-50 transition-all duration-200",
+            "disabled:opacity-50 text-black"
           )}
         >
           {isRTL ? (
             <>
               {canGoNext ? t("next") : t("complete")}
-              <ChevronLeft className="me-2 h-4 w-4" />
+              <ChevronLeft className="h-4 w-4" />
             </>
           ) : (
             <>
               {canGoNext ? t("next") : t("complete")}
-              <ChevronRight className="ms-2 h-4 w-4" />
+              <ChevronRight className="h-4 w-4" />
             </>
           )}
         </Button>

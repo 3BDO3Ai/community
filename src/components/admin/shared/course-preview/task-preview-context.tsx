@@ -18,6 +18,14 @@ export type Slide = {
     | "video_2"
     | "question"
     | "goals"
+    | "practice_case"
+    | "practice_inputs_1"
+    | "practice_inputs_2"
+    | "practice_inputs_3"
+    | "practice_task_1"
+    | "practice_answer_1"
+    | "practice_answer_2"
+    | "practice_answer_3"
   goals?: string[]
   order?: number
   image_1?: string | null

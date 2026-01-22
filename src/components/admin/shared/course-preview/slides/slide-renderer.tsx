@@ -6,10 +6,22 @@ import ImageSlide from "./image-slide"
 import VideoSlide from "./video-slide"
 import QuestionSlide from "./question-slide"
 import GoalsSlide from "./goals-slide"
+import PracticeSlide from "./practice-slide"
 
 type Props = {
   slide: Slide
 }
+
+const practiceSlideTypes = [
+  "practice_case",
+  "practice_inputs_1",
+  "practice_inputs_2",
+  "practice_inputs_3",
+  "practice_task_1",
+  "practice_answer_1",
+  "practice_answer_2",
+  "practice_answer_3"
+]
 
 export default function SlideRenderer({ slide }: Props) {
   const slideType = slide.slide_type
@@ -32,6 +44,10 @@ export default function SlideRenderer({ slide }: Props) {
 
   if (slideType === "question") {
     return <QuestionSlide slide={slide} />
+  }
+
+  if (practiceSlideTypes.includes(slideType)) {
+    return <PracticeSlide slide={slide} />
   }
 
   return (

@@ -167,6 +167,7 @@ export default function PracticeCaseEditorModal({
       <DialogContent
         dir={dir}
         className={cn(
+          "task-details-modal",
           "p-0 overflow-hidden bg-white",
           "w-[98vw] sm:w-[95vw] md:w-[90vw] lg:w-[85vw]",
           "!max-w-[98vw] sm:!max-w-[95vw] md:!max-w-[90vw] lg:!max-w-[800px]",

@@ -3,51 +3,22 @@
 import * as React from "react"
 import { useLocale, useTranslations } from "next-intl"
 import { Button } from "@/components/ui/button"
-import {
-  ChevronLeft,
-  ChevronRight,
-  Images,
-  PlayCircle,
-  HelpCircle,
-  Target
-} from "lucide-react"
+
 import { cn } from "@/lib/utils"
 import { useTaskPreview } from "./task-preview-context"
 import SlideRenderer from "./slides/slide-renderer"
 import { SafeHtml } from "@/lib/safeHtml"
-
-function getSlideTypeIcon(slideType: string) {
-  if (slideType === "goals") return <Target className="h-4 w-4" />
-  if (slideType.startsWith("image")) return <Images className="h-4 w-4" />
-  if (slideType.startsWith("video")) return <PlayCircle className="h-4 w-4" />
-  if (slideType === "question") return <HelpCircle className="h-4 w-4" />
-  return null
-}
 
 export default function CourseContent() {
   const t = useTranslations("taskPreview")
   const {
     currentMilestone,
     currentSlide,
-    currentSlideIndex,
     goToNextSlide,
     goToPrevSlide,
     canGoNext,
     canGoPrev
   } = useTaskPreview()
-
-  const getSlideTypeLabel = React.useCallback(
-    (slideType: string) => {
-      if (slideType === "goals") return t("goals")
-      if (slideType === "image_1") return t("imageSlide")
-      if (slideType === "image_2") return t("twoImages")
-      if (slideType === "image_3") return t("threeImages")
-      if (slideType.startsWith("video")) return t("video")
-      if (slideType === "question") return t("question")
-      return slideType
-    },
-    [t]
-  )
 
   const locale = useLocale()
   const isRTL = locale === "ar"
@@ -67,21 +38,11 @@ export default function CourseContent() {
   const milestoneTitle = isGoalsMilestone
     ? t("goalsMilestoneTitle")
     : currentMilestone.title
-  // const totalSlidesInMilestone = currentMilestone.slides.length
 
   return (
     <div className="flex-1 flex flex-col px-8 py-8">
       <div className="flex items-start justify-between gap-4 mb-2">
         <div>
-          {/* <div className="flex items-center gap-2 mb-2">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-full bg-primary/10 text-primary">
-              {getSlideTypeIcon(currentSlide.slide_type)}
-              {getSlideTypeLabel(currentSlide.slide_type)}
-            </span>
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-full bg-slate-100 text-slate-600">
-              {currentSlideIndex + 1} / {totalSlidesInMilestone}
-            </span>
-          </div> */}
           <h1 className="text-lg font-semibold text-black md:text-4xl">
             {milestoneTitle}
           </h1>
@@ -102,28 +63,15 @@ export default function CourseContent() {
           onClick={goToPrevSlide}
           disabled={!canGoPrev}
           className={cn(
-            // size
             "w-[156px] h-[56px]",
-            // spacing
             "px-8 py-2 gap-2",
-            // shape + border + bg
             "rounded-xl border border-slate-200 bg-white",
-            // hover/disabled
             "hover:bg-slate-50 transition-all duration-200",
-            "disabled:opacity-50"
+            "disabled:opacity-50",
+            "shadow-[0_-4px_0_0_#E2E2E280_inset]"
           )}
         >
-          {isRTL ? (
-            <>
-              <ChevronRight className="h-4 w-4" />
-              {t("previous")}
-            </>
-          ) : (
-            <>
-              <ChevronLeft className="h-4 w-4" />
-              {t("previous")}
-            </>
-          )}
+          {isRTL ? <>{t("previous")}</> : <>{t("previous")}</>}
         </Button>
 
         {/* NEXT */}
@@ -131,27 +79,18 @@ export default function CourseContent() {
           onClick={goToNextSlide}
           disabled={!canGoNext}
           className={cn(
-            // size
             "w-[156px] h-[56px]",
-            // spacing
             "px-8 py-2 gap-2",
-            // shape + border + bg
             "rounded-xl border border-slate-200 bg-white",
-            // hover/disabled
             "hover:bg-slate-50 transition-all duration-200",
-            "disabled:opacity-50 text-black"
+            "disabled:opacity-50 text-black",
+            "shadow-[0_-4px_0_0_#E2E2E280_inset]"
           )}
         >
           {isRTL ? (
-            <>
-              {canGoNext ? t("next") : t("complete")}
-              <ChevronLeft className="h-4 w-4" />
-            </>
+            <>{canGoNext ? t("next") : t("complete")}</>
           ) : (
-            <>
-              {canGoNext ? t("next") : t("complete")}
-              <ChevronRight className="h-4 w-4" />
-            </>
+            <>{canGoNext ? t("next") : t("complete")}</>
           )}
         </Button>
       </div>

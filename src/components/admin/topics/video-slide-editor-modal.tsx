@@ -221,10 +221,11 @@ export default function VideoSlideEditorModal({
             </div>
 
             {/* Transcription */}
-            <div className="space-y-1.5 sm:space-y-2">
+            {/* <div className="space-y-1.5 sm:space-y-2">
               <div className="text-base sm:text-lg md:text-xl font-medium">
-                {t("transcription")}
+                {t("transcription")} fddf
               </div>
+
               <textarea
                 className={cn(
                   "w-full rounded-lg sm:rounded-xl border border-base-gray bg-white px-3 sm:px-4 md:px-5 py-2 sm:py-3 md:py-4 text-sm sm:text-base md:text-lg",
@@ -235,10 +236,7 @@ export default function VideoSlideEditorModal({
                 onChange={(e) => setTranscription(e.target.value)}
                 placeholder={t("transcription-placeholder")}
               />
-              {/* <div className="text-xs sm:text-sm text-muted-foreground">
-                {t("transcription-hint")}
-              </div> */}
-            </div>
+            </div> */}
           </div>
         </div>
 

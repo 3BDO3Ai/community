@@ -25,6 +25,11 @@ api.interceptors.request.use((config) => {
     ;(config.headers as any)["Content-Type"] = "application/json"
   }
 
+  if (typeof window !== "undefined") {
+    const locale = window.location.pathname.split("/")[1] || "en"
+    ;(config.headers as any)["Accept-Language"] = locale
+  }
+
   return config
 })
 

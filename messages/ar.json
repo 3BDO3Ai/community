@@ -458,7 +458,15 @@
       "input-collection": "جمع المدخلات",
       "task-processing": "معالجة المهمة",
       "the-task": "المهمة",
-      "practice": "التطبيق"
+      "practice": "التطبيق",
+      "add-your-case": "حالتك",
+      "add-your-inputs": "مدخلاتك",
+      "add-your-task": "مهمتك",
+      "add-answer": "الإجابة",
+      "practice-case": "حالتك",
+      "practice-inputs": "مدخلاتك",
+      "practice-task": "مهمتك",
+      "practice-answer": "الإجابة"
     },
     "text-slide-type-modal": {
       "select-text-slide-type": "اختر نوع الشريحة النصية",
@@ -525,6 +533,11 @@
       "upload-title": "اضغط لرفع صورة",
       "upload-hint": "PNG, JPG حتى 2MB",
       "choice-text-placeholder": "نص الاختيار {n} (اختياري)",
+      "choice-text-required-placeholder": "أدخل نص الاختيار {n} *",
+      "with-images": "مع صور",
+      "text-only": "نص فقط",
+      "images": "صور",
+      "text": "نص",
       "explanation-title": "الشرح (يظهر عند اختيار إجابة خاطئة)",
       "explanation-placeholder": "اشرح لماذا هذه هي الإجابة الصحيحة...",
       "delete": "حذف",
@@ -539,6 +552,26 @@
       "image-required-badge": "مطلوب",
       "change-image": "تغيير الصورة",
       "tap-to-select-correct": "اضغط على الاختيار لتحديده كإجابة صحيحة"
+    },
+    "practice-case-editor-modal": {
+      "modal-title": "حالتك",
+      "title": "العنوان",
+      "title-placeholder": "أدخل عنوان الحالة...",
+      "title-required": "العنوان مطلوب",
+      "media": "الوسائط (صورة أو فيديو)",
+      "media-required": "يرجى رفع صورة أو فيديو",
+      "upload-title": "اضغط لرفع الوسائط",
+      "upload-hint": "صورة (PNG, JPG) أو فيديو (MP4, MOV) حتى 50MB",
+      "video": "فيديو",
+      "image": "صورة",
+      "change": "تغيير",
+      "delete": "حذف",
+      "save": "حفظ",
+      "saving": "جارٍ الحفظ...",
+      "saved": "تم حفظ الحالة",
+      "failed": "فشل حفظ الحالة",
+      "file-too-large": "يجب ألا يزيد حجم الملف عن 50MB",
+      "invalid-file-type": "يُسمح فقط بالصور والفيديوهات"
     }
   },
   "taskPreview": {
@@ -580,9 +613,14 @@
     "question-slide": {
       "submit-answer": "إرسال الإجابة",
       "correct": "صحيح!",
-      "incorrect": "غير صحيح، حاول مرة أخرى.",
+      "incorrect": "غير صحيح.",
       "question": "سؤال",
-      "try-again": "حاول مرة أخرى"
+      "try-again": "حاول مرة أخرى",
+      "report": "إبلاغ",
+      "why": "لماذا؟",
+      "right-answer": "الإجابة الصحيحة",
+      "close": "إغلاق",
+      "continue": "متابعة"
     }
   }
 }

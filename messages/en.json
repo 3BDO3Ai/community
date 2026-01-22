@@ -456,7 +456,15 @@
       "input-collection": "Input Collection",
       "task-processing": "Task Processing",
       "the-task": "The Task",
-      "practice": "Practice"
+      "practice": "Practice",
+      "add-your-case": "Your Case",
+      "add-your-inputs": "Your Inputs",
+      "add-your-task": "Your Task",
+      "add-answer": "Answer",
+      "practice-case": "Your Case",
+      "practice-inputs": "Your Inputs",
+      "practice-task": "Your Task",
+      "practice-answer": "Answer"
     },
     "text-slide-type-modal": {
       "select-text-slide-type": "Select Text Slide Type",
@@ -523,6 +531,11 @@
       "upload-title": "Click to upload image",
       "upload-hint": "PNG, JPG up to 2MB",
       "choice-text-placeholder": "Choice {n} text (optional)",
+      "choice-text-required-placeholder": "Enter choice {n} text *",
+      "with-images": "With Images",
+      "text-only": "Text Only",
+      "images": "Images",
+      "text": "Text",
       "explanation-title": "Explanation (shown when answer is wrong)",
       "explanation-placeholder": "Explain why this is the correct answer...",
       "delete": "Delete",
@@ -537,6 +550,26 @@
       "image-required-badge": "Required",
       "change-image": "Change Image",
       "tap-to-select-correct": "Click on a choice to mark it as correct"
+    },
+    "practice-case-editor-modal": {
+      "modal-title": "Your Case",
+      "title": "Title",
+      "title-placeholder": "Enter case title...",
+      "title-required": "Title is required",
+      "media": "Media (Image or Video)",
+      "media-required": "Please upload an image or video",
+      "upload-title": "Click to upload media",
+      "upload-hint": "Image (PNG, JPG) or Video (MP4, MOV) up to 50MB",
+      "video": "Video",
+      "image": "Image",
+      "change": "Change",
+      "delete": "Delete",
+      "save": "Save",
+      "saving": "Saving...",
+      "saved": "Case saved",
+      "failed": "Failed to save case",
+      "file-too-large": "File must be <= 50MB",
+      "invalid-file-type": "Only images and videos are allowed"
     }
   },
   "taskPreview": {
@@ -578,9 +611,14 @@
     "question-slide": {
       "submit-answer": "Submit Answer",
       "correct": "Correct!",
-      "incorrect": "Incorrect, try again.",
+      "incorrect": "Incorrect.",
       "question": "Question",
-      "try-again": "Try Again"
+      "try-again": "Try Again",
+      "report": "Report",
+      "why": "Why?",
+      "right-answer": "Right Answer",
+      "close": "Close",
+      "continue": "Continue"
     }
   }
 }

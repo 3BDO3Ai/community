@@ -3,16 +3,35 @@
 import * as React from "react"
 import { cn } from "@/lib/utils"
 import { Slide } from "../task-preview-context"
-import { CheckCircle2, XCircle, HelpCircle } from "lucide-react"
 import Image from "next/image"
 import { Button } from "@/components/ui/button"
-import { useTranslations } from "next-intl"
+import { useTranslations, useLocale } from "next-intl"
+import {
+  CheckCircle2,
+  XCircle,
+  Flag,
+  ArrowRight,
+  X,
+  ArrowLeft
+} from "lucide-react"
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger
+} from "@/components/ui/popover"
+import * as PopoverPrimitive from "@radix-ui/react-popover"
 
 type Props = {
   slide: Slide
+  /** Optional: if parent wants to move to next slide */
+  onContinue?: () => void
 }
 
-export default function QuestionSlide({ slide }: Props) {
+export default function QuestionSlide({ slide, onContinue }: Props) {
+  const t = useTranslations("taskPreview.question-slide")
+  const locale = useLocale()
+  const dir = locale === "ar" ? "rtl" : "ltr"
+
   const [selectedChoice, setSelectedChoice] = React.useState<number | null>(
     null
   )
@@ -20,14 +39,12 @@ export default function QuestionSlide({ slide }: Props) {
 
   const choices = slide.choices ?? []
   const correctChoice = slide.correct_choice ?? 0
+  const isCorrect = selectedChoice === correctChoice
+  const explanation = slide.explanation?.trim() ?? ""
 
   const handleChoiceClick = (index: number) => {
     if (showResult) return
     setSelectedChoice(index)
-  }
-
-  const handleSubmit = () => {
-    if (selectedChoice === null) return
     setShowResult(true)
   }
 
@@ -36,17 +53,22 @@ export default function QuestionSlide({ slide }: Props) {
     setShowResult(false)
   }
 
-  const isCorrect = selectedChoice === correctChoice
-  const t = useTranslations("taskPreview.question-slide")
+  const handleContinue = () => {
+    if (onContinue) return onContinue()
+    handleReset()
+  }
+
   return (
-    <div className="flex flex-col h-full">
+    <div dir={dir} className="flex flex-col h-full">
+      {/* Question title */}
       <div className="mb-6">
-        <h2 className="text-2xl md:text-3xl font-bold text-secondary">
+        <h2 className="text-xl sm:text-2xl md:text-3xl lg:text-[36px] font-semibold leading-[140%] text-secondary font-montserrat">
           {slide.question_title || slide.title}
         </h2>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+      {/* Choices */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 mb-6">
         {choices.map((choice, idx) => {
           const isSelected = selectedChoice === idx
           const isCorrectChoice = idx === correctChoice
@@ -61,41 +83,42 @@ export default function QuestionSlide({ slide }: Props) {
               onClick={() => handleChoiceClick(idx)}
               disabled={showResult}
               className={cn(
-                "relative flex flex-col rounded-2xl overflow-hidden",
-                "border-2 transition-all duration-200",
+                "relative flex flex-col rounded-xl overflow-hidden",
+                "bg-white border border-slate-200 shadow-sm",
+                "transition-all duration-200",
                 "focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50",
                 !showResult &&
                   isSelected &&
-                  "border-primary ring-2 ring-primary/20",
+                  "border-primary border-2 ring-2 ring-primary/20 shadow-md",
                 !showResult &&
                   !isSelected &&
-                  "border-slate-200 hover:border-slate-300",
-                showCorrectHighlight && "border-green-500 bg-green-50",
-                showIncorrectHighlight && "border-red-500 bg-red-50",
-                showResult &&
-                  !isSelected &&
-                  !isCorrectChoice &&
-                  "border-slate-200 opacity-50",
+                  "hover:shadow-md hover:border-primary/30",
+                showCorrectHighlight &&
+                  "border-2 border-green-500 bg-green-50 shadow-md",
+                showIncorrectHighlight &&
+                  "border-2 border-red-500 bg-red-50 shadow-md",
+                showResult && !isSelected && !isCorrectChoice && "opacity-50",
                 showResult && "cursor-default"
               )}
             >
               {choice.image && (
-                <div className="relative aspect-square bg-slate-100">
+                <div className="relative h-[140px] sm:h-[160px] md:h-[220px] bg-slate-50 w-full">
                   <Image
                     src={choice.image}
                     alt={choice.text || `Choice ${idx + 1}`}
                     fill
-                    className="object-contain p-4"
+                    className="object-contain p-2"
                     unoptimized
                   />
                 </div>
               )}
 
-              <div className="p-4 bg-white border-t border-slate-100">
+              <div className="p-3 bg-slate-50 border-t border-slate-100">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-sm font-medium text-slate-700">
+                  <span className="text-sm font-semibold text-black font-montserrat">
                     {choice.text || `Choice ${idx + 1}`}
                   </span>
+
                   {showResult && isCorrectChoice && (
                     <CheckCircle2 className="h-5 w-5 text-green-500 shrink-0" />
                   )}
@@ -106,7 +129,7 @@ export default function QuestionSlide({ slide }: Props) {
               </div>
 
               {!showResult && isSelected && (
-                <div className="absolute top-3 right-3 h-6 w-6 rounded-full bg-primary text-white flex items-center justify-center">
+                <div className="absolute top-2 end-2 h-6 w-6 rounded-full bg-primary text-white flex items-center justify-center shadow-md">
                   <CheckCircle2 className="h-4 w-4" />
                 </div>
               )}
@@ -115,59 +138,129 @@ export default function QuestionSlide({ slide }: Props) {
         })}
       </div>
 
-      {showResult && (
-        <div
-          className={cn(
-            "rounded-xl p-4 mb-4",
-            isCorrect
-              ? "bg-green-50 border border-green-200"
-              : "bg-red-50 border border-red-200"
-          )}
-        >
-          <div className="flex items-center gap-2 mb-2">
-            {isCorrect ? (
-              <>
-                <CheckCircle2 className="h-5 w-5 text-green-600" />
-                <span className="font-semibold text-green-700">
-                  {t("correct")}
-                </span>
-              </>
-            ) : (
-              <>
-                <XCircle className="h-5 w-5 text-red-600" />
-                <span className="font-semibold text-red-700">
-                  {t("incorrect")}
-                </span>
-              </>
-            )}
-          </div>
-          {slide.explanation && (
-            <p className="text-sm text-slate-600">{slide.explanation}</p>
-          )}
-        </div>
-      )}
-
-      <div className="flex items-center gap-3 mt-auto">
-        {!showResult ? (
-          <Button
-            onClick={handleSubmit}
-            disabled={selectedChoice === null}
+      {/* Bottom area */}
+      <div className="mt-auto">
+        {showResult && (
+          <div
             className={cn(
-              "px-8 h-12 rounded-xl",
-              "bg-primary hover:bg-primary/90",
-              "text-white font-semibold"
+              "rounded-2xl overflow-hidden",
+              isCorrect ? "bg-emerald-100/60" : "bg-red-100/60"
             )}
           >
-            {t("submit-answer")}
-          </Button>
-        ) : (
-          <Button
-            onClick={handleReset}
-            variant="outline"
-            className="px-8 h-12 rounded-xl font-semibold"
-          >
-            {t("try-again")}
-          </Button>
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 sm:gap-6 px-4 sm:px-6 py-4 sm:py-5">
+              {/* Left text */}
+              <div className="min-w-0">
+                <div
+                  className={cn(
+                    "text-2xl sm:text-3xl md:text-4xl font-extrabold leading-none",
+                    isCorrect ? "text-emerald-600" : "text-red-500"
+                  )}
+                >
+                  {isCorrect ? t("correct") : t("incorrect")}
+                </div>
+
+                <button
+                  type="button"
+                  className={cn(
+                    "mt-2 inline-flex items-center gap-2 text-sm font-medium",
+                    isCorrect ? "text-emerald-600" : "text-red-500",
+                    "hover:opacity-90"
+                  )}
+                  onClick={() => {
+                    // TODO: report handler
+                  }}
+                >
+                  <Flag className="h-4 w-4" />
+                  {t("report")}
+                </button>
+              </div>
+
+              {/* Right actions */}
+              <div className="flex items-center gap-2 sm:gap-4 shrink-0 w-full sm:w-auto">
+                {/* WHY button + popover (only if incorrect + has explanation) */}
+                {!isCorrect && !!explanation && (
+                  <Popover>
+                    <PopoverTrigger
+                      className={cn(
+                        "h-10 sm:h-12 px-6 sm:px-12 rounded-md",
+                        "bg-white text-slate-900",
+                        "border border-slate-200",
+                        "hover:bg-slate-50",
+                        "font-medium text-sm sm:text-base"
+                      )}
+                    >
+                      {t("why")}
+                    </PopoverTrigger>
+
+                    <PopoverContent
+                      side="top"
+                      align={dir === "rtl" ? "start" : "end"}
+                      sideOffset={12}
+                      arrowPadding={16}
+                      className={cn(
+                        "w-[min(92vw,500px)] p-0",
+                        "rounded-2xl bg-white",
+                        "border border-black/10",
+                        "shadow-[0_18px_40px_rgba(0,0,0,0.18)]"
+                      )}
+                    >
+                      <PopoverPrimitive.Arrow
+                        className="fill-white"
+                        width={24}
+                        height={12}
+                      />
+                      <div dir={dir}>
+                        {/* header */}
+                        <div className="flex items-start justify-between gap-3 p-4 sm:p-6 pb-2 sm:pb-3">
+                          <div className="text-xl sm:text-2xl font-extrabold text-slate-900">
+                            {t("right-answer")}
+                          </div>
+
+                          <PopoverPrimitive.Close
+                            className={cn(
+                              "grid h-10 w-10 sm:h-12 sm:w-12 place-items-center rounded-full",
+                              "border border-slate-200 bg-white",
+                              "hover:bg-slate-50"
+                            )}
+                            aria-label={t("close")}
+                          >
+                            <X className="h-4 w-4 sm:h-5 sm:w-5" />
+                          </PopoverPrimitive.Close>
+                        </div>
+
+                        {/* content */}
+                        <div className="px-4 sm:px-6 pb-4 sm:pb-6 text-lg sm:text-[24px] leading-[1.7] text-slate-600 whitespace-pre-wrap">
+                          {explanation}
+                        </div>
+                      </div>
+                    </PopoverContent>
+                  </Popover>
+                )}
+
+                {/* Continue button */}
+                <Button
+                  type="button"
+                  onClick={handleContinue}
+                  className={cn(
+                    "h-10 sm:h-12 px-6 sm:px-10 rounded-md text-white font-semibold text-sm sm:text-base",
+                    "transition-all duration-150",
+                    "active:translate-y-[2px] active:shadow-none",
+                    "flex-1 sm:flex-none",
+                    isCorrect
+                      ? "bg-[#11A75C] hover:bg-[#0F9C56] shadow-[0_4px_0_0_#0D8247]"
+                      : "bg-[#FF3838] hover:bg-[#F23333] shadow-[0_4px_0_0_#CC0000]"
+                  )}
+                >
+                  {t("continue")}
+                  {dir === "rtl" ? (
+                    <ArrowLeft className="ms-2 h-4 w-4 sm:h-5 sm:w-5" />
+                  ) : (
+                    <ArrowRight className="ms-2 h-4 w-4 sm:h-5 sm:w-5" />
+                  )}
+                </Button>
+              </div>
+            </div>
+          </div>
         )}
       </div>
     </div>

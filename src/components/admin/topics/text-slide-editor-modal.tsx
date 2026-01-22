@@ -14,7 +14,7 @@ import {
 import type { TextSlideTemplate } from "./text-slide-type-modal"
 import { toast } from "sonner"
 import { uploadImage, uploadImages } from "@/services/instructor/upload.api"
-import { Spinner } from "@/components/ui/spinner"
+import { Spinner } from "@/components/ui/Spinner"
 import { useLocale, useTranslations } from "next-intl"
 import { RichTextEditor } from "@/components/ui/rich-text-editor"
 
@@ -29,6 +29,7 @@ export type TextSlideDraft = {
   description: string
   template: TextSlideTemplate
   slots: ImageSlot[]
+  slide_type?: string
 }
 
 export type ApiSlide = {
@@ -48,6 +49,8 @@ export type ApiSlide = {
   correct_choice?: number | null
   explanation?: string | null
   order?: number
+  media_url?: string | null
+  media_type?: "image" | "video" | null
 }
 
 function slotsCount(t: TextSlideTemplate) {
@@ -65,10 +68,8 @@ function makeEmptyDraft(template: TextSlideTemplate): TextSlideDraft {
   }
 }
 
-// Helper to check if HTML content has actual text
 function hasTextContent(html: string): boolean {
   if (!html) return false
-  // Strip HTML tags and check for non-whitespace content
   const text = html.replace(/<[^>]*>/g, "").trim()
   return text.length > 0
 }

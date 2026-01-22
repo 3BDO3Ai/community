@@ -38,14 +38,14 @@ export default function VideoSlide({ slide }: Props) {
   return (
     <div className="flex flex-col h-full">
       <div className="mb-6">
-        <h2 className="text-2xl md:text-3xl font-bold text-secondary">
+        <h2 className="text-xl sm:text-2xl md:text-3xl lg:text-[36px] font-semibold leading-[140%] text-secondary font-montserrat">
           {slide.title}
         </h2>
       </div>
 
       <div
         className={cn(
-          "relative flex-1 min-h-[300px] md:min-h-[400px] rounded-2xl overflow-hidden",
+          "relative flex-1 min-h-[300px] md:min-h-[500px] rounded-2xl overflow-hidden",
           "bg-slate-900 shadow-lg"
         )}
       >

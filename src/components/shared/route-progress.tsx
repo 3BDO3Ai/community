@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { Suspense } from "react"
 import { usePathname, useSearchParams } from "next/navigation"
 import NProgress from "nprogress"
 
@@ -23,7 +24,7 @@ function isExternalUrl(url: string) {
   }
 }
 
-export default function RouteProgress() {
+function RouteProgressInner() {
   const pathname = usePathname()
   const searchParams = useSearchParams()
 
@@ -59,7 +60,7 @@ export default function RouteProgress() {
     }
 
     window.addEventListener("popstate", onPopState)
-    document.addEventListener("click", onClick, true) // capture
+    document.addEventListener("click", onClick, true)
 
     return () => {
       window.removeEventListener("popstate", onPopState)
@@ -68,4 +69,12 @@ export default function RouteProgress() {
   }, [])
 
   return null
+}
+
+export default function RouteProgress() {
+  return (
+    <Suspense fallback={null}>
+      <RouteProgressInner />
+    </Suspense>
+  )
 }

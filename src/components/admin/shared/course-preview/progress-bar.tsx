@@ -3,13 +3,12 @@
 import { useTranslations } from "next-intl"
 import { Progress } from "@/components/ui/progress"
 import { cn } from "@/lib/utils"
-import { Trophy } from "lucide-react"
 import * as React from "react"
 import { useTaskPreview } from "./task-preview-context"
 
 export default function ProgressBar() {
   const t = useTranslations("taskPreview")
-  const { data, totalProgress, currentMilestoneIndex } = useTaskPreview()
+  const { data, totalProgress } = useTaskPreview()
 
   const milestones = data?.milestones ?? []
   const totalMilestones = milestones.length
@@ -24,7 +23,7 @@ export default function ProgressBar() {
     >
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-3">
-          <div
+          {/* <div
             className={cn(
               "h-10 w-10 rounded-xl",
               "bg-gradient-to-br from-primary/10 to-primary/5",
@@ -34,37 +33,37 @@ export default function ProgressBar() {
             )}
           >
             <Trophy className="h-5 w-5 text-primary" />
-          </div>
+          </div> */}
           <div>
             <div className="flex items-baseline gap-2">
-              <span className="text-2xl font-bold text-primary">
+              <span className="text-2xl font-bold text-[#007BFF]">
                 {totalProgress}%
               </span>
               <span className="text-sm font-medium text-muted-foreground">
                 {t("complete")}
               </span>
             </div>
-            <p className="text-xs text-muted-foreground/70">
+            {/* <p className="text-xs text-muted-foreground/70">
               {totalProgress < 100 ? t("keepGoing") : t("congratulations")}
-            </p>
+            </p> */}
           </div>
         </div>
 
-        <div className="hidden sm:flex items-center gap-2 text-xs text-muted-foreground">
+        {/* <div className="hidden sm:flex items-center gap-2 text-xs text-muted-foreground">
           <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 font-medium">
             <span className="h-2 w-2 rounded-full bg-green-500" />
             {currentMilestoneIndex + 1} / {totalMilestones} {t("milestones")}
           </span>
-        </div>
+        </div> */}
       </div>
 
       <div className="relative">
         <Progress
           value={totalProgress}
           className={cn(
-            "h-3 rounded-full",
+            "h-6.25 rounded-full",
             "bg-slate-100",
-            "[&>div]:bg-gradient-to-r [&>div]:from-primary [&>div]:to-primary/80",
+            "[&>div]:bg-[#007BFF]",
             "[&>div]:shadow-[0_2px_8px_-2px_rgba(var(--primary),0.5)]",
             "[&>div]:rounded-full",
             "[&>div]:transition-all [&>div]:duration-300"
@@ -73,19 +72,20 @@ export default function ProgressBar() {
         {totalMilestones > 1 && (
           <div className="absolute inset-0 flex items-center pointer-events-none">
             {milestones.slice(1).map((_, idx) => {
-              const position = ((idx + 1) / totalMilestones) * 100
+              // const position = ((idx + 1) / totalMilestones) * 100
               return (
-                <div
-                  key={idx}
-                  className={cn(
-                    "absolute h-4 w-1 rounded-full transition-colors",
-                    position <= totalProgress ? "bg-primary/30" : "bg-slate-200"
-                  )}
-                  style={{
-                    left: `${position}%`,
-                    transform: "translateX(-50%)"
-                  }}
-                />
+                <div></div>
+                // <div
+                //   key={idx}
+                //   className={cn(
+                //     "absolute h-6.5 w-1 rounded-full transition-colors",
+                //     position <= totalProgress ? "bg-primary/30" : "bg-slate-200"
+                //   )}
+                //   style={{
+                //     left: `${position}%`,
+                //     transform: "translateX(-50%)"
+                //   }}
+                // />
               )
             })}
           </div>

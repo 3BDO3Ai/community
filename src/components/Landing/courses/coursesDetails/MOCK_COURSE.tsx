@@ -64,6 +64,96 @@ export const MOCK_COURSE: Course = {
           order: 2,
           accessibility: "paid",
           summary: null
+        },
+        {
+          id: 12,
+          type: "slide_lesson",
+          title: "task 3",
+          duration: 0,
+          order: 3,
+          accessibility: "paid",
+          summary: null
+        },
+        {
+          id: 80,
+          type: "slide_lesson",
+          title: "task 4",
+          duration: 0,
+          order: 2,
+          accessibility: "paid",
+          summary: null
+        },
+        {
+          id: 20,
+          type: "slide_lesson",
+          title: "task 5",
+          duration: 0,
+          order: 2,
+          accessibility: "paid",
+          summary: null
+        },
+        {
+          id: 21,
+          type: "slide_lesson",
+          title: "task 6",
+          duration: 0,
+          order: 2,
+          accessibility: "paid",
+          summary: null
+        },
+         {
+          id: 22,
+          type: "slide_lesson",
+          title: "task 7",
+          duration: 0,
+          order: 2,
+          accessibility: "paid",
+          summary: null
+        },
+         {
+          id: 23,
+          type: "slide_lesson",
+          title: "task 8",
+          duration: 0,
+          order: 2,
+          accessibility: "paid",
+          summary: null
+        },
+         {
+          id: 21,
+          type: "slide_lesson",
+          title: "task 9",
+          duration: 0,
+          order: 2,
+          accessibility: "paid",
+          summary: null
+        },
+         {
+          id: 30,
+          type: "slide_lesson",
+          title: "task 10",
+          duration: 0,
+          order: 2,
+          accessibility: "paid",
+          summary: null
+        },
+         {
+          id: 40,
+          type: "slide_lesson",
+          title: "task 11",
+          duration: 0,
+          order: 2,
+          accessibility: "paid",
+          summary: null
+        },
+         {
+          id: 45,
+          type: "slide_lesson",
+          title: "task 12",
+          duration: 0,
+          order: 2,
+          accessibility: "paid",
+          summary: null
         }
       ],
       price: null,

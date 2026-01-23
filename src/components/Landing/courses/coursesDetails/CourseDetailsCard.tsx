@@ -57,7 +57,7 @@ const CourseDetailsCard = ({
   )
 
   return (
-    <div className="min-h-screen bg-white mt-20  max-w-360 mx-auto px-10 py-6">
+    <div className="min-h-screen bg-white pt-10  max-w-360 mx-auto px-10 py-6">
       {/* Breadcrumb */}
       <nav className="text-sm text-muted-foreground mb-6">
         <Link href={`/${locale}`} className="hover:text-foreground">
@@ -171,23 +171,37 @@ const CourseDetailsCard = ({
         <h2 className="text-2xl font-bold text-primary mb-6">
           {t("knowledgeAreas")}
         </h2>
+  <div className="flex items-center overflow-x-auto scrollbar-hide mb-[8rem]">
+          {(courseData?.chapters || []).map((item, index) => (
+            <div key={index} className="flex items-center">
+              <button
+                            key={item.id}
 
-        <div className="flex gap-3 overflow-x-auto pb-2 mb-8">
-          {courseData.chapters.map((chapter) => (
-            <button
-              key={chapter.id}
-              onClick={() => onChapterChange(chapter.id)}
-              className={`px-4 py-2 rounded-lg text-sm whitespace-nowrap transition ${
-                activeChapterId === chapter.id
-                  ? "bg-primary text-white"
-                  : "bg-muted hover:bg-muted/70"
-              }`}
-            >
-              {chapter.title}
-            </button>
+                onClick={() => onChapterChange(item.id)}
+                className={`px-4 py-2 rounded-lg font-[400] text-[14px] transition-colors duration-200 whitespace-nowrap ${
+                 activeChapterId === item.id
+                    ? 'bg-primary2 text-white'
+                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                }`}
+              >
+                {item?.title}
+              </button>
+
+              {/* Only show the dashed line and circle if this is not the last chapter */}
+              {index < (courseData?.chapters || []).length - 1 && (
+                <div className="flex items-center">
+                  <div
+                    className={`w-[7rem] h-0.5 mx-1 border-dashed border-t-2 ${activeChapterId === item.id ? 'border-primary2' : 'border-gray-300'}`}
+                  ></div>
+
+                  <div
+                    className={`w-2 h-2 rounded-full ${activeChapterId === item.id ? 'bg-primary2' : 'bg-gray-300'}`}
+                  ></div>
+                </div>
+              )}
+            </div>
           ))}
         </div>
-
         {activeChapter && (
           <TasksProgress
             lessons={activeChapter.lessons.map((lesson: Lesson) => ({

@@ -35,6 +35,8 @@ export default function CourseContent() {
   }
 
   const isGoalsMilestone = currentMilestone.milestone_type === "goals"
+  const isPracticeMilestone = currentMilestone.milestone_type === "standard"
+  const isPracticeTask1 = currentSlide.slide_type === "practice_task_1"
   const milestoneTitle = isGoalsMilestone
     ? t("goalsMilestoneTitle")
     : currentMilestone.title
@@ -87,11 +89,11 @@ export default function CourseContent() {
             "shadow-[0_-4px_0_0_#E2E2E280_inset]"
           )}
         >
-          {isRTL ? (
-            <>{canGoNext ? t("next") : t("complete")}</>
-          ) : (
-            <>{canGoNext ? t("next") : t("complete")}</>
-          )}
+          {canGoNext
+            ? isPracticeMilestone && isPracticeTask1
+              ? t("showAnswer")
+              : t("next")
+            : t("complete")}
         </Button>
       </div>
     </div>

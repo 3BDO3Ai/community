@@ -9,7 +9,7 @@ export type SlideChoice = {
 
 export type Slide = {
   id?: number
-  title?: string | null
+  title?: string
   slide_type:
     | "image_1"
     | "image_2"
@@ -36,7 +36,7 @@ export type Slide = {
   image_3_description?: string | null
   video_url?: string | null
   video_transcription?: string | null
-  question_title?: string | null
+  question_title?: string
   choices?: SlideChoice[] | null
   correct_choice?: number | null
   explanation?: string | null

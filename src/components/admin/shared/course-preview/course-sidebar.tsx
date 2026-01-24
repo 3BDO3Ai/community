@@ -25,6 +25,8 @@ function getSlideIcon(slideType: string) {
   if (slideType === "question") return null
   return BookOpen
 }
+export const truncate = (s?: string, max = 10) =>
+  s && s.length > max ? s.slice(0, max) + "..." : s
 
 function getSlideStatus(
   milestoneIndex: number,
@@ -243,8 +245,8 @@ function SlideNode({
         >
           {slide.slide_type == "goals"
             ? t("goals")
-            : slide.title ||
-              slide.question_title ||
+            : truncate(slide.title, 10) ||
+              truncate(slide.question_title, 10) ||
               `${t("slide")} ${slideIndex + 1}`}
         </span>
       </button>

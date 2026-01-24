@@ -6,8 +6,8 @@ import { useTranslations } from 'next-intl';
 
 import CourseDetailsCard from './CourseDetailsCard';
 import AssessmentPopup from './AssessmentPopup';
-import type { Course, Chapter } from '@/types/Course';
-import { MOCK_COURSE } from './MOCK_COURSE';
+import type { Chapter } from '@/types/Course';
+import { useCourseDetails } from "@/hooks/landing/useCourseDetails";
 
 interface CourseDetailsModuleProps {
   courseId: string;
@@ -20,23 +20,37 @@ const CourseDetailsModule = ({ courseId }: CourseDetailsModuleProps) => {
   const areaIdFromUrl = Number(searchParams?.get('areaId')) || null;
   const showAssessmentFromUrl = searchParams?.get('showAssessment') === 'true';
 
-  /** Replace with real API later */
-  const course: Course = MOCK_COURSE;
-
+  const { data: course, isLoading, isError } = useCourseDetails(courseId);
+console.log(course)
   const [activeChapterId, setActiveChapterId] = useState<number | null>(areaIdFromUrl);
   const [showAssessmentPopup, setShowAssessmentPopup] = useState(showAssessmentFromUrl);
 
   useEffect(() => {
-    if (!course.chapters.length) return;
-
-    const isValid = course.chapters.some(
-      (chapter: Chapter) => chapter.id === activeChapterId
-    );
-
-    if (!isValid) {
-      setActiveChapterId(course.chapters[0].id);
+    if (course?.chapters?.length) {
+      if (activeChapterId === null) {
+          setActiveChapterId(course.chapters[0].id);
+      } else {
+        const isValid = course.chapters.some(
+          (chapter: Chapter) => chapter.id === activeChapterId
+        );
+        if (!isValid) {
+          setActiveChapterId(course.chapters[0].id);
+        }
+      }
     }
-  }, [course.chapters, activeChapterId]);
+  }, [course, activeChapterId]);
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary"></div>
+      </div>
+    );
+  }
+
+  if (!course) {
+    return <div className="flex items-center justify-center min-h-screen">{t('courseNotFound')}</div>; // Or some error state
+  }
 
   return (
     <div>

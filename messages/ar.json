@@ -621,5 +621,8 @@
     "category": "الفئة",
     "courseTitle": "عنوان الدورة",
     "courseDescription": "وصف الدورة"
+  },
+  "courseDetailsModule": {
+    "courseNotFound": "الدورة غير موجودة"
   }
 }

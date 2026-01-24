@@ -6,6 +6,7 @@ const CourseIdPage = async ({
   params: Promise<{ courseId: string }>;
 }) => {
   const { courseId } = await params;
+  console.log('Rendering CourseIdPage with courseId:', courseId);
   return <CourseDetailsModule courseId={courseId} />;
 };
 

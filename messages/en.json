@@ -621,5 +621,8 @@
     "category": "Category",
     "courseTitle": "Course Title",
     "courseDescription": "Course Description"
+  },
+  "courseDetailsModule": {
+    "courseNotFound": "Course not found"
   }
 }

@@ -60,7 +60,7 @@ export const useLogin = () => {
       // 1️⃣ Cookies
       Cookies.set("token", token, {
         expires: 7,
-        secure: true,
+        secure: process.env.NODE_ENV === "production", // Only secure in production (HTTPS)
         sameSite: "strict"
       })
 

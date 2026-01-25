@@ -382,7 +382,10 @@
       "update-map": "تحديث الخريطة",
       "select-articulation-maps": "حدد خرائط التشكيل",
       "price": "السعر",
-      "category": "القسم"
+      "category": "القسم",
+      "search": "بحث",
+      "filter": "تصفية",
+      "sort-by": "ترتيب حسب"
     },
     "add-topic": {
       "add-new-topic": "إضافة موضوع جديد",
@@ -418,7 +421,11 @@
       "edit": "تعديل",
       "view-map": "مشاهدة",
       "delete": "مسح",
-      "preview": "معاينة"
+      "preview": "معاينة",
+      "delete-course-title": "حذف الدورة",
+      "delete-course-description": "هل أنت متأكد من حذف \"{title}\"؟ لا يمكن التراجع عن هذا الإجراء.",
+      "cancel": "إلغاء",
+      "deleting": "جاري الحذف..."
     },
     "task-details-modal": {
       "topic": "الموضوع",
@@ -621,7 +628,9 @@
       "why": "لماذا؟",
       "right-answer": "الإجابة الصحيحة",
       "close": "إغلاق",
-      "continue": "متابعة"
+      "continue": "متابعة",
+      "next": "التالي",
+      "retry": "إعادة المحاولة"
     }
   }
 }

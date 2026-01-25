@@ -8,6 +8,7 @@ import {
   type DataTableFilterValues
 } from "@/components/admin/shared/responsive-data-table"
 import { useInstructorCourses } from "@/hooks/instructor/useInstructorCourses"
+import { useDeleteInstructorCourse } from "@/hooks/instructor/useDeleteInstructorCourse"
 import {
   Pencil,
   Trash2,
@@ -19,10 +20,11 @@ import {
 import CoursesHeaderActions from "@/components/admin/shared/courses-header-actions"
 import { AdminPageHeader } from "@/components/admin/shared/admin-page-header"
 import Spinner from "@/components/ui/Spinner-1"
-import { useLocale } from "next-intl"
+import { useLocale, useTranslations } from "next-intl"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { cn } from "@/lib/utils"
+import { PopConfirm } from "@/components/ui/popconfirm"
 
 type CourseRow = {
   id: number
@@ -36,6 +38,8 @@ type CourseRow = {
 export default function Page() {
   const locale = useLocale()
   const dir = locale === "ar" ? "rtl" : "ltr"
+  const t = useTranslations("adminInstructorShell.table")
+  const tPage = useTranslations("adminInstructorShell.courses-page")
 
   const [page, setPage] = React.useState(1)
   const [pageSize, setPageSize] = React.useState(10)
@@ -46,10 +50,17 @@ export default function Page() {
     category: undefined
   })
 
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = React.useState(false)
+  const [courseToDelete, setCourseToDelete] = React.useState<CourseRow | null>(
+    null
+  )
+
   const query = useInstructorCourses({
     page,
     pageSize
   })
+
+  const deleteMutation = useDeleteInstructorCourse()
 
   const courses: CourseRow[] = query.data?.data?.courses ?? []
   const total = query.data?.data?.pagination?.total ?? 0
@@ -80,6 +91,22 @@ export default function Page() {
     [page, pageSize]
   )
 
+  const handleDeleteClick = React.useCallback((course: CourseRow) => {
+    setCourseToDelete(course)
+    setDeleteConfirmOpen(true)
+  }, [])
+
+  const handleDeleteConfirm = React.useCallback(() => {
+    if (courseToDelete) {
+      deleteMutation.mutate(courseToDelete.id, {
+        onSettled: () => {
+          setDeleteConfirmOpen(false)
+          setCourseToDelete(null)
+        }
+      })
+    }
+  }, [courseToDelete, deleteMutation])
+
   const rowActions = React.useCallback(
     (row: CourseRow): RowAction<CourseRow>[] => [
       {
@@ -97,10 +124,10 @@ export default function Page() {
         icon: <Trash2 className="h-4 w-4" />,
         destructive: true,
         separatorBefore: true,
-        onSelect: () => console.log("Delete", row.id)
+        onSelect: () => handleDeleteClick(row)
       }
     ],
-    [locale]
+    [locale, handleDeleteClick]
   )
 
   return (
@@ -129,18 +156,18 @@ export default function Page() {
                 />
                 <Input
                   className={cn("h-10", locale === "ar" ? "pr-9" : "pl-9")}
-                  placeholder="Search"
+                  placeholder={tPage("search")}
                 />
               </div>
 
               <Button variant="outline" className="h-10 gap-2">
                 <SlidersHorizontal className="h-4 w-4" />
-                Filter
+                {tPage("filter")}
               </Button>
 
               <Button variant="outline" className="h-10 gap-2">
                 <ArrowUpDown className="h-4 w-4" />
-                Sort by
+                {tPage("sort-by")}
               </Button>
             </>
           }
@@ -177,6 +204,23 @@ export default function Page() {
           </div>
         )}
       </div>
+
+      <PopConfirm
+        className="bg-white"
+        modal
+        open={deleteConfirmOpen}
+        onOpenChange={setDeleteConfirmOpen}
+        title={t("delete-course-title")}
+        description={t("delete-course-description", {
+          title: courseToDelete?.title ?? ""
+        })}
+        confirmText={t("delete")}
+        cancelText={t("cancel")}
+        loadingText={t("deleting")}
+        onConfirm={handleDeleteConfirm}
+        onCancel={() => setDeleteConfirmOpen(false)}
+        confirmLoading={deleteMutation.isPending}
+      />
     </>
   )
 }

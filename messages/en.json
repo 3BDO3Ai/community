@@ -380,7 +380,10 @@
       "update-map": "Update Map",
       "select-articulation-maps": "Select Articulation Maps",
       "price": "Price",
-      "category": "Category"
+      "category": "Category",
+      "search": "Search",
+      "filter": "Filter",
+      "sort-by": "Sort by"
     },
     "add-topic": {
       "add-new-topic": "Add New Topic",
@@ -416,7 +419,11 @@
       "edit": "Edit",
       "view-map": "View Map",
       "delete": "Delete",
-      "preview": "Preview"
+      "preview": "Preview",
+      "delete-course-title": "Delete Course",
+      "delete-course-description": "Are you sure you want to delete \"{title}\"? This action cannot be undone.",
+      "cancel": "Cancel",
+      "deleting": "Deleting..."
     },
     "task-details-modal": {
       "topic": "Topic",
@@ -619,7 +626,9 @@
       "why": "Why?",
       "right-answer": "Right Answer",
       "close": "Close",
-      "continue": "Continue"
+      "continue": "Continue",
+      "next": "Next",
+      "retry": "Retry"
     }
   }
 }

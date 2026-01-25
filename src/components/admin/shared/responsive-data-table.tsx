@@ -271,8 +271,7 @@ function ActionsDropdown<T>({
                   ? "text-[#DC3545] data-highlighted:bg-[#FCEBEC] data-highlighted:text-[#DC3545]"
                   : "text-[#6C757D] data-highlighted:bg-primary data-highlighted:text-white"
               )}
-              onSelect={(e) => {
-                e.preventDefault()
+              onSelect={() => {
                 a.onSelect?.(row)
               }}
             >

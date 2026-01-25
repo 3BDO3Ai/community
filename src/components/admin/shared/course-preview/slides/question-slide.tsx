@@ -138,7 +138,6 @@ export default function QuestionSlide({ slide, onContinue }: Props) {
         })}
       </div>
 
-      {/* Bottom area */}
       <div className="mt-auto">
         {showResult && (
           <div
@@ -148,7 +147,6 @@ export default function QuestionSlide({ slide, onContinue }: Props) {
             )}
           >
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 sm:gap-6 px-4 sm:px-6 py-4 sm:py-5">
-              {/* Left text */}
               <div className="min-w-0">
                 <div
                   className={cn(
@@ -166,18 +164,14 @@ export default function QuestionSlide({ slide, onContinue }: Props) {
                     isCorrect ? "text-emerald-600" : "text-red-500",
                     "hover:opacity-90"
                   )}
-                  onClick={() => {
-                    // TODO: report handler
-                  }}
+                  onClick={() => {}}
                 >
                   <Flag className="h-4 w-4" />
                   {t("report")}
                 </button>
               </div>
 
-              {/* Right actions */}
               <div className="flex items-center gap-2 sm:gap-4 shrink-0 w-full sm:w-auto">
-                {/* WHY button + popover (only if incorrect + has explanation) */}
                 {!isCorrect && !!explanation && (
                   <Popover>
                     <PopoverTrigger
@@ -201,7 +195,7 @@ export default function QuestionSlide({ slide, onContinue }: Props) {
                         "w-[min(92vw,500px)] p-0",
                         "rounded-2xl bg-white",
                         "border border-black/10",
-                        "shadow-[0_18px_40px_rgba(0,0,0,0.18)]"
+                        "shadow-[0_18px_40px_rgba(0,0,0,0.18)] max-h-[300px] overflow-auto"
                       )}
                     >
                       <PopoverPrimitive.Arrow
@@ -237,27 +231,27 @@ export default function QuestionSlide({ slide, onContinue }: Props) {
                   </Popover>
                 )}
 
-                {/* Continue button */}
-                <Button
-                  type="button"
-                  onClick={handleContinue}
-                  className={cn(
-                    "h-10 sm:h-12 px-6 sm:px-10 rounded-md text-white font-semibold text-sm sm:text-base",
-                    "transition-all duration-150",
-                    "active:translate-y-[2px] active:shadow-none",
-                    "flex-1 sm:flex-none",
-                    isCorrect
-                      ? "bg-[#11A75C] hover:bg-[#0F9C56] shadow-[0_4px_0_0_#0D8247]"
-                      : "bg-[#FF3838] hover:bg-[#F23333] shadow-[0_4px_0_0_#CC0000]"
-                  )}
-                >
-                  {t("continue")}
-                  {dir === "rtl" ? (
-                    <ArrowLeft className="ms-2 h-4 w-4 sm:h-5 sm:w-5" />
-                  ) : (
-                    <ArrowRight className="ms-2 h-4 w-4 sm:h-5 sm:w-5" />
-                  )}
-                </Button>
+                {/* Retry button (only shown when incorrect) */}
+                {!isCorrect && (
+                  <Button
+                    type="button"
+                    onClick={handleReset}
+                    className={cn(
+                      "h-10 sm:h-12 px-6 sm:px-10 rounded-md text-white font-semibold text-sm sm:text-base",
+                      "transition-all duration-150",
+                      "active:translate-y-[2px] active:shadow-none",
+                      "flex-1 sm:flex-none",
+                      "bg-[#FF3838] hover:bg-[#F23333] shadow-[0_4px_0_0_#CC0000]"
+                    )}
+                  >
+                    {t("retry")}
+                    {dir === "rtl" ? (
+                      <ArrowLeft className="ms-2 h-4 w-4 sm:h-5 sm:w-5" />
+                    ) : (
+                      <ArrowRight className="ms-2 h-4 w-4 sm:h-5 sm:w-5" />
+                    )}
+                  </Button>
+                )}
               </div>
             </div>
           </div>

@@ -8,7 +8,7 @@ import CourseDetailsCard from './CourseDetailsCard';
 import AssessmentPopup from './AssessmentPopup';
 import type { Chapter } from '@/types/Course';
 import { useCourseDetails } from "@/hooks/landing/useCourseDetails";
-
+import {MOCK_COURSE} from "./Mockup"
 interface CourseDetailsModuleProps {
   courseId: string;
 }
@@ -55,7 +55,7 @@ console.log(course)
   return (
     <div>
       <CourseDetailsCard
-        courseData={course}
+        courseData={MOCK_COURSE}
         courseId={courseId}
         activeChapterId={activeChapterId}
         onChapterChange={setActiveChapterId}

@@ -477,7 +477,7 @@ const TasksProgress: React.FC<{ lessons: Lesson[]; chapterTitle: string; courseI
       <motion.div 
         initial={{ opacity: 0, x: -20 }} 
         animate={{ opacity: 1, x: 0 }} 
-        className="w-full lg:w-[420px] bg-white rounded-xl border p-6 shadow-sm sticky top-4 z-20"
+        className="w-full lg:w-[420px] bg-white rounded-xl border border-[#E6E6E6] p-6 shadow-sm sticky top-4 z-20"
       >
         <h3 className="text-lg font-bold text-slate-900 mb-2">{selectedLesson?.title || chapterTitle}</h3>
         <p className="text-sm text-slate-500 leading-relaxed mb-6">{selectedLesson?.summary || 'No summary available'}</p>

@@ -110,6 +110,15 @@ const MILESTONE_DEFS: MilestoneDef[] = [
     questionMax: 1
   },
   {
+    key: "the_task",
+    titleKey: "the-task",
+    emptyTextKey: "no-slides-yet",
+    leftButtonLabelKey: "add-text-slide",
+    leftButtonMax: 3,
+    videoMax: 1,
+    questionMax: 1
+  },
+  {
     key: "input_collection",
     titleKey: "input-collection",
     emptyTextKey: "input-slides-hint",
@@ -121,15 +130,6 @@ const MILESTONE_DEFS: MilestoneDef[] = [
   {
     key: "task_processing",
     titleKey: "task-processing",
-    emptyTextKey: "no-slides-yet",
-    leftButtonLabelKey: "add-text-slide",
-    leftButtonMax: 3,
-    videoMax: 1,
-    questionMax: 1
-  },
-  {
-    key: "the_task",
-    titleKey: "the-task",
     emptyTextKey: "no-slides-yet",
     leftButtonLabelKey: "add-text-slide",
     leftButtonMax: 3,

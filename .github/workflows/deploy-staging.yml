@@ -18,7 +18,7 @@ jobs:
       - name: Setting environment and run_on variables for delveng actions
         id: setvars
         run: |
-          if [ "${{ github.ref }}" = "refs/heads/staging" ]; then
+          if [ "${{ github.ref }}" = "refs/heads/new-staging" ]; then
             echo "RUNS_ON=self-delveng-stg" >> "$GITHUB_OUTPUT"
             echo "ENVIRONMENT=staging" >> "$GITHUB_OUTPUT"
             echo -e "Runs-on: delveng-stg-runner\nEnvironment: staging"

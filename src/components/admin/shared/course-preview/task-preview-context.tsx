@@ -41,6 +41,7 @@ export type Slide = {
   correct_choice?: number | null
   explanation?: string | null
   description?: string | null
+  type?: string | null
 }
 
 export type Milestone = {

@@ -155,6 +155,7 @@ function SlideNode({
 
   const iconColor = isActive || isDone ? "#FFFFFF" : "#6C757D"
   const isGoals = slide.slide_type === "goals"
+  console.log(slide)
 
   if (collapsed) {
     return (
@@ -245,9 +246,7 @@ function SlideNode({
         >
           {slide.slide_type == "goals"
             ? t("goals")
-            : truncate(slide.title, 10) ||
-              truncate(slide.question_title, 10) ||
-              `${t("slide")} ${slideIndex + 1}`}
+            : slide.type || `${t("slide")} ${slideIndex + 1}`}
         </span>
       </button>
     </div>

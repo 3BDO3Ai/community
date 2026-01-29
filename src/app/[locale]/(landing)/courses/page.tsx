@@ -65,8 +65,9 @@ const Courses: React.FC = () => {
     isError: isErrorCourses,
   } = useCoursesPage(queryParams)
 
-  const courses: Course[] = coursesData?.data.data ?? []
-
+  const courses: Course[] = coursesData?.data?.course ?? []
+console.log("coursesData", coursesData)
+console.log("coursesData", courses)
   // Determine if it's initial load (no data yet) vs refetch (data exists)
   const isInitialLoad = !coursesData && isLoadingCats
 

@@ -55,7 +55,7 @@ console.log(course)
   return (
     <div>
       <CourseDetailsCard
-        courseData={MOCK_COURSE}
+        courseData={course}
         courseId={courseId}
         activeChapterId={activeChapterId}
         onChapterChange={setActiveChapterId}

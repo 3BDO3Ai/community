@@ -34,7 +34,7 @@ const CourseDetailsCard = ({
 }: CourseDetailsCardProps) => {
   const t = useTranslations("courseDetails")
   const locale = useLocale()
-
+  console.log(courseData)
   const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false)
   const [level, setLevel] = useState("All")
 
@@ -91,7 +91,7 @@ const CourseDetailsCard = ({
 
             <div className="flex-1 space-y-3">
               <span className="inline-flex bg-primary/10 text-primary text-xs px-3 py-1 rounded-full">
-                {courseData.category}
+                {courseData.category.title}
               </span>
 
               <div className="flex justify-between items-start gap-4">
@@ -127,8 +127,8 @@ const CourseDetailsCard = ({
               <Separator />
 
               <div className="flex gap-6 text-sm font-medium text-primary">
-                <span>{courseData.chapters_info.total_chapters} lessons</span>
-                <span>{courseData.reviews_count} reviews</span>
+                <span>{courseData.chapters.length} Chapters</span>
+                {/* <span>{courseData.reviews_count} reviews</span> */}
               </div>
             </div>
           </div>
@@ -171,17 +171,16 @@ const CourseDetailsCard = ({
         <h2 className="text-2xl font-bold text-primary mb-6">
           {t("knowledgeAreas")}
         </h2>
-  <div className="flex items-center overflow-x-auto scrollbar-hide mb-[8rem]">
+        <div className="flex items-center overflow-x-auto scrollbar-hide mb-[8rem]">
           {(courseData?.chapters || []).map((item, index) => (
             <div key={index} className="flex items-center">
               <button
-                            key={item.id}
-
+                key={item.id}
                 onClick={() => onChapterChange(item.id)}
                 className={`px-4 py-2 rounded-lg font-[400] text-[14px] transition-colors duration-200 whitespace-nowrap ${
-                 activeChapterId === item.id
-                    ? 'bg-primary2 text-white'
-                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                  activeChapterId === item.id
+                    ? "bg-primary2 text-white"
+                    : "bg-gray-100 text-gray-700 hover:bg-gray-200"
                 }`}
               >
                 {item?.title}
@@ -191,11 +190,11 @@ const CourseDetailsCard = ({
               {index < (courseData?.chapters || []).length - 1 && (
                 <div className="flex items-center">
                   <div
-                    className={`w-[7rem] h-0.5 mx-1 border-dashed border-t-2 ${activeChapterId === item.id ? 'border-primary2' : 'border-gray-300'}`}
+                    className={`w-[7rem] h-0.5 mx-1 border-dashed border-t-2 ${activeChapterId === item.id ? "border-primary2" : "border-gray-300"}`}
                   ></div>
 
                   <div
-                    className={`w-2 h-2 rounded-full ${activeChapterId === item.id ? 'bg-primary2' : 'bg-gray-300'}`}
+                    className={`w-2 h-2 rounded-full ${activeChapterId === item.id ? "bg-primary2" : "bg-gray-300"}`}
                   ></div>
                 </div>
               )}

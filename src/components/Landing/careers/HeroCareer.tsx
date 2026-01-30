@@ -30,7 +30,7 @@ export default function CareersHero() {
   return (
     <section className="pt-12">
       {/* ===== HERO GRID ===== */}
-      <div className="container mx-auto px-4 grid gap-12 md:grid-cols-2 items-center h-[60vh]">
+      <div className="container mx-auto px-4 grid gap-12 md:grid-cols-2 items-center">
         {/* Text */}
         <motion.div
           variants={fadeUp}

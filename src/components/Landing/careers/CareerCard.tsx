@@ -1,7 +1,9 @@
 import React from 'react'
 import { Calendar, Briefcase, MapPin, User } from 'lucide-react' // Optional: Install lucide-react for icons
+import { useRouter } from '@/i18n/routing'
 
 export default function CareerCard({ job }: { job: any }) {
+  const router = useRouter();
   return (
     <div className="group bg-white border border-slate-200 rounded-2xl p-6 transition-all duration-300 hover:shadow-xl hover:border-blue-500/50">
       <div className="flex justify-between items-start mb-4">
@@ -15,7 +17,7 @@ export default function CareerCard({ job }: { job: any }) {
           <p className="text-slate-500 font-medium">{job.company_name}</p>
         </div>
         <div className="text-right">
-          <span className="text-sm font-medium text-green-600 bg-green-50 px-3 py-1 rounded-lg border border-green-100">
+          <span className="text-sm font-medium text-secondary bg-secondary/5 px-3 py-1 rounded-lg border border-green-100">
             {job.job_type_name}
           </span>
         </div>
@@ -35,8 +37,9 @@ export default function CareerCard({ job }: { job: any }) {
           </span>
         </div>
         
-        <button className="bg-slate-900 text-white px-5 py-2 rounded-xl font-medium transition-transform hover:scale-105 active:scale-95">
-          Apply Now
+        <button  onClick={() => router.push(`/careers/${job.id}`)}
+        className="bg-primary2 text-white px-5 py-2 rounded-xl font-medium transition-transform hover:scale-105 active:scale-95">
+          Learn More
         </button>
       </div>
     </div>

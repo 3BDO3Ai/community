@@ -171,7 +171,7 @@ const CourseDetailsCard = ({
         <h2 className="text-2xl font-bold text-primary mb-6">
           {t("knowledgeAreas")}
         </h2>
-        <div className="flex items-center overflow-x-auto scrollbar-hide mb-[8rem]">
+        <div className="flex items-center overflow-x-auto scrollbar-hide mb-10">
           {(courseData?.chapters || []).map((item, index) => (
             <div key={index} className="flex items-center">
               <button

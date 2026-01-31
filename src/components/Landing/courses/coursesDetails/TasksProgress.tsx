@@ -100,7 +100,7 @@ const Connector: React.FC<{
       // Active: Matches rgba(255, 116, 7, 0.3)
       // Inactive: Matches rgba(230, 230, 230, 1)
       filter: isActive 
-        ? 'invert(58%) sepia(88%) saturate(3000%) hue-rotate(3deg) brightness(102%) contrast(105%) opacity(0.3)' 
+        ? 'invert(58%) sepia(88%) saturate(3000%) hue-rotate(3deg) brightness(102%) contrast(105%) opacity(0.6)' 
         : ''
     }}
   />
@@ -204,7 +204,7 @@ const TasksProgress: React.FC<{ lessons: Lesson[]; chapterTitle: string; courseI
   const totalMapHeight = Math.max(1200, Math.ceil((lessons.length - 2) / 4) * 560 + 900);
 
   return (
-    <div className="flex flex-col lg:flex-row gap-8 items-start">
+    <div className="flex flex-col lg:flex-row gap-8 items-start ">
       {/* Sidebar Info Card */}
       <motion.div 
         initial={{ opacity: 0, x: -20 }} 
@@ -224,7 +224,7 @@ const TasksProgress: React.FC<{ lessons: Lesson[]; chapterTitle: string; courseI
       </motion.div>
 
       {/* Map Area - Grows to fit content so window handles scroll */}
-      <div className="flex-1 relative w-full overflow-visible">
+      <div className="flex-1 relative w-full overflow-visible translate-y-0 md:-translate-y-36">
         <div 
           className="relative mx-auto w-full max-w-[650px]" 
           style={{ height: `${totalMapHeight}px` }}

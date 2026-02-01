@@ -1,0 +1,58 @@
+name: delveng-frontend-actions
+
+on:
+  push:
+    branches:
+      - new-staging
+
+concurrency: ${{ github.ref }}
+
+jobs:
+  setting-vars:
+    outputs:
+      RUNS_ON: ${{ steps.setvars.outputs.RUNS_ON}}
+      ENVIRONMENT: ${{ steps.setvars.outputs.ENVIRONMENT}}
+    runs-on: ubuntu-latest
+    name: Setting variables for delveng actions
+    steps:
+      - name: Setting environment and run_on variables for delveng actions
+        id: setvars
+        run: |
+          if [ "${{ github.ref }}" = "refs/heads/new-staging" ]; then
+            echo "RUNS_ON=self-delveng-stg" >> "$GITHUB_OUTPUT"
+            echo "ENVIRONMENT=staging" >> "$GITHUB_OUTPUT"
+            echo -e "Runs-on: delveng-stg-runner\nEnvironment: staging"
+          fi
+  checkout-delveng:
+    needs: [setting-vars]
+    name: Checkout delveng - ${{ github.ref_name }}
+    runs-on: ${{ needs.setting-vars.outputs.RUNS_ON }}
+    steps:
+      - name: Checkout ${{ github.ref_name }} branch of delveng
+        uses: actions/checkout@v4
+  build-app:
+    needs: [setting-vars, checkout-delveng]
+    name: Build delveng app
+    runs-on: ${{ needs.setting-vars.outputs.RUNS_ON }}
+    steps:
+      - name: Install app dependencies
+        run: npm install --force --verbose
+
+      - name: Build app with increased memory
+        run: NODE_OPTIONS='--max-old-space-size=4096' npm run build --update-env
+
+  ####   /home/runner/actions/_work/src/dist/*  ---->  /app/delveng/
+  run-app:
+    needs: [setting-vars, build-app]
+    name: Run delveng app
+    runs-on: ${{ needs.setting-vars.outputs.RUNS_ON }}
+    steps:
+      - name: Sync app artifacts
+        env:
+          GITHUB_COMMIT: ${{ github.sha }}
+        run: ./.github/workflows/scripts/sync-artifacts.sh
+      - name: Deploy delveng app
+        env:
+          GITHUB_COMMIT: ${{ github.sha }}
+          OLD_GITHUB_COMMIT: ${{ env.oldrelease }}
+        run: ./.github/workflows/scripts/deploy-app.sh

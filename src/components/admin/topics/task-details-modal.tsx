@@ -367,15 +367,22 @@ function buildSavePayload(
   milestones: UiMilestone[]
 ) {
   return {
-    name: title.trim(),
     goals: goals.filter((g) => g.trim().length > 0),
-    milestones: milestones.map((m) => ({
-      title: (m.milestoneTitle?.trim() || m.label).trim(),
-      description: m.description ?? "",
-      study_time: secondsFromDescription(m.description ?? ""),
-      milestone_type: m.milestoneType ?? "standard",
-      slides: sortSlides(m.slides ?? []).map(toSlidePayload)
-    }))
+    milestones: milestones
+      .filter((m) => {
+        // Include milestone if it has custom title, description, or slides
+        const hasCustomTitle = m.milestoneTitle?.trim() && m.milestoneTitle.trim() !== m.label
+        const hasDescription = m.description?.trim()
+        const hasSlides = m.slides && m.slides.length > 0
+        return hasCustomTitle || hasDescription || hasSlides
+      })
+      .map((m) => ({
+        title: (m.milestoneTitle?.trim() || m.label).trim(),
+        description: m.description ?? "",
+        study_time: secondsFromDescription(m.description ?? ""),
+        milestone_type: m.milestoneType ?? "standard",
+        slides: sortSlides(m.slides ?? []).map(toSlidePayload)
+      }))
   }
 }
 
@@ -729,6 +736,17 @@ export default function TaskDetailsModal({
     },
     []
   )
+
+  // Reset state when taskId changes to prevent data leakage between tasks
+  React.useEffect(() => {
+    if (!taskId) return
+    
+    // Reset to initial values when switching tasks
+    setTitle(initialTaskTitle ?? "")
+    setGoals((initialGoals?.length ? initialGoals : DEFAULT_GOALS).slice())
+    setMilestones(buildMilestonesFromApi(undefined))
+    setEditing(null)
+  }, [taskId, initialTaskTitle, initialGoals])
 
   React.useEffect(() => {
     if (!open) return

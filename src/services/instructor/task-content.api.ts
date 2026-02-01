@@ -1,6 +1,7 @@
 import { api } from "../api/auth.api"
 
 export type SaveTaskContentPayload = {
+  goals?: string[]
   milestones: Array<{
     title: string
     description: string

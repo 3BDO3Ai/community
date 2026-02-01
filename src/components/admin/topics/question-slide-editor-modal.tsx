@@ -120,21 +120,7 @@ export default function QuestionSlideEditorModal({
   }
 
   const handleSave = async () => {
-    // Validate required fields
-    if (!questionTitle.trim()) {
-      toast.error(t("title-required"))
-      return
-    }
-
-    // if (!hasAllImages) {
-    //   toast.error(t("images-required"))
-    //   return
-    // }
-
-    if (!explanation.trim()) {
-      toast.error(t("explanation-required"))
-      return
-    }
+    // Allow saving with partial content - no validation required
 
     try {
       setSaving(true)

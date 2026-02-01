@@ -100,27 +100,7 @@ export default function TextSlideEditorModal({
   const handleSave = async () => {
     if (!draft) return
 
-    // Validate required fields
-    if (!draft.title.trim()) {
-      toast.error(t("title-required"))
-      return
-    }
-    if (!hasTextContent(draft.description)) {
-      toast.error(t("subtitle-required"))
-      return
-    }
-
-    // const hasAllImages = draft.slots.every((s) =>  s.url || s.preview)
-    // if (!hasAllImages) {
-    //   toast.error(t("upload-all-images"))
-    //   return
-    // }
-
-    const hasAllImagesSubtitles = draft.slots.every((s) => s.subtitle)
-    if (!hasAllImagesSubtitles) {
-      toast.error(t("upload-all-images-subtitles"))
-      return
-    }
+    // Allow saving with partial content - no validation required
 
     try {
       setSaving(true)

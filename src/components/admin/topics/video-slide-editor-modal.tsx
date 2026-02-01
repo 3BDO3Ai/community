@@ -80,22 +80,7 @@ export default function VideoSlideEditorModal({
   //   subtitle.trim().length > 0
 
   const handleSave = async () => {
-    if (!title.trim()) {
-      toast.error(t("title-required"))
-      return
-    }
-    if (!isValidUrl(videoUrl.trim())) {
-      toast.error(t("youtube-url-required"))
-      return
-    }
-    if (!subtitle.trim()) {
-      toast.error(t("subtitle-required"))
-      return
-    }
-    // if (!transcription.trim()) {
-    //   toast.error(t("transcription-required"))
-    //   return
-    // }
+    // Allow saving with partial content - no validation required
 
     try {
       setSaving(true)

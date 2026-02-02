@@ -13,7 +13,7 @@ import { useCourseMap } from "@/hooks/instructor/useCourseMap"
 import { useUpdateCourseMap } from "@/hooks/instructor/useUpdateCourseMap"
 import toApiTopics from "@/types/toApiTopics"
 import { CourseMapFormValues } from "@/types/admin/courses/coursesTypes"
-import { Spinner } from "@/components/ui/spinner"
+import { Spinner } from "@/components/ui/Spinner"
 
 export default function Page() {
   const locale = useLocale()
@@ -158,7 +158,7 @@ export default function Page() {
 
         <div className="w-full rounded-lg bg-white">
           <CourseStructurePreview
-            editable={false}
+            editable={true}
             courseName={courseName || tAddTopic("untitled-course")}
             topics={topics}
           />

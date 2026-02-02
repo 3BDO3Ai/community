@@ -271,8 +271,7 @@ function ActionsDropdown<T>({
                   ? "text-[#DC3545] data-highlighted:bg-[#FCEBEC] data-highlighted:text-[#DC3545]"
                   : "text-[#6C757D] data-highlighted:bg-primary data-highlighted:text-white"
               )}
-              onSelect={(e) => {
-                e.preventDefault()
+              onSelect={() => {
                 a.onSelect?.(row)
               }}
             >
@@ -530,7 +529,7 @@ export function ResponsiveDataTable<T>({
                   const actionsForRow = hasActions ? getActionsForRow(row) : []
 
                   return (
-                    <TableRow key={key}>
+                    <TableRow key={key} className="hover:bg-gray-50 transition-colors">
                       {finalColumns.map((col) => (
                         <TableCell
                           key={`${col.id}-${String(key)}`}

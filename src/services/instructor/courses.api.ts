@@ -15,3 +15,8 @@ export const getInstructorCourses = async ({
   })
   return res.data
 }
+
+export const deleteInstructorCourse = async (courseId: number | string) => {
+  const res = await api.delete(`/instructor/course-map/${courseId}`)
+  return res.data
+}

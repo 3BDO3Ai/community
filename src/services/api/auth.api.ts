@@ -1,5 +1,6 @@
 import axios from "axios"
 import Cookies from "js-cookie"
+import { clearAuthData } from "./auth.utils"
 
 export const api = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_ENDPOINT,
@@ -36,6 +37,24 @@ api.interceptors.request.use((config) => {
     ;(config.headers as any)["Content-Type"] = "application/json"
   }
 
-  console.log("Final Headers:", config.headers);
+  if (typeof window !== "undefined") {
+    const locale = window.location.pathname.split("/")[1] || "en"
+    ;(config.headers as any)["Accept-Language"] = locale
+  }
+
   return config
 })
+
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error.response?.status === 401) {
+      clearAuthData()
+      if (typeof window !== "undefined") {
+        const locale = window.location.pathname.split("/")[1] || "en"
+        window.location.href = `/${locale}/login`
+      }
+    }
+    return Promise.reject(error)
+  }
+)

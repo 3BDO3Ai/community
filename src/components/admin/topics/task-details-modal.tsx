@@ -13,7 +13,11 @@ import {
   Images,
   MessageCircleQuestionMark,
   Clapperboard,
-  Inbox
+  Inbox,
+  FileUp,
+  ListChecks,
+  Target,
+  CheckSquare
 } from "lucide-react"
 
 import { cn } from "@/lib/utils"
@@ -37,10 +41,11 @@ import TextSlideEditorModal, {
 } from "./text-slide-editor-modal"
 import VideoSlideEditorModal from "./video-slide-editor-modal"
 import QuestionSlideEditorModal from "./question-slide-editor-modal"
+import PracticeCaseEditorModal from "./practice-case-editor-modal"
 import { useMutation } from "@tanstack/react-query"
 import { saveTaskContent } from "@/services/instructor/task-content.api"
 import { toast } from "sonner"
-import { Spinner } from "@/components/ui/spinner"
+import { Spinner } from "@/components/ui/Spinner"
 
 type Slide = {
   id?: number
@@ -77,7 +82,7 @@ type Milestone = {
   open?: boolean
 }
 
-const MILESTONE_DEFS: Array<{
+type MilestoneDef = {
   key: MilestoneKey
   titleKey: string
   emptyTextKey: string
@@ -85,51 +90,67 @@ const MILESTONE_DEFS: Array<{
   leftButtonMax: number
   videoMax: number
   questionMax: number
-}> = [
+  isPractice?: boolean
+  practiceConfig?: {
+    caseMax: number
+    inputsMax: number
+    taskMax: number
+    answerMax: number
+  }
+}
+
+const MILESTONE_DEFS: MilestoneDef[] = [
   {
     key: "foundation",
     titleKey: "foundation",
     emptyTextKey: "no-slides-yet",
     leftButtonLabelKey: "add-text-slide",
-    leftButtonMax: 10,
+    leftButtonMax: 3,
     videoMax: 1,
-    questionMax: 5
+    questionMax: 1
   },
   {
     key: "input_collection",
     titleKey: "input-collection",
     emptyTextKey: "input-slides-hint",
     leftButtonLabelKey: "add-input-slide",
-    leftButtonMax: 10,
+    leftButtonMax: 3,
     videoMax: 1,
-    questionMax: 5
+    questionMax: 1
   },
   {
     key: "task_processing",
     titleKey: "task-processing",
     emptyTextKey: "no-slides-yet",
     leftButtonLabelKey: "add-text-slide",
-    leftButtonMax: 10,
+    leftButtonMax: 3,
     videoMax: 1,
-    questionMax: 5
+    questionMax: 1
   },
   {
     key: "the_task",
     titleKey: "the-task",
     emptyTextKey: "no-slides-yet",
     leftButtonLabelKey: "add-text-slide",
-    leftButtonMax: 10,
+    leftButtonMax: 3,
     videoMax: 1,
-    questionMax: 5
+    questionMax: 1
   },
   {
     key: "practice",
     titleKey: "practice",
     emptyTextKey: "no-slides-yet",
     leftButtonLabelKey: "add-text-slide",
-    leftButtonMax: 10,
-    videoMax: 1,
-    questionMax: 5
+    leftButtonMax: 0,
+    videoMax: 0,
+    questionMax: 0,
+    isPractice: true,
+    practiceConfig: {
+      caseMax: 1,
+      inputsMax: 3,
+      taskMax: 1,
+      answerMax: 3
+    }
   }
 ]
 
@@ -170,7 +191,29 @@ function countSlides(slides: Slide[]) {
   ).length
   const video = slides.filter((s) => s.slide_type?.startsWith("video")).length
   const question = slides.filter((s) => s.slide_type === "question").length
-  return { text, video, question }
+
+  const practiceCase = slides.filter(
+    (s) => s.slide_type === "practice_case"
+  ).length
+  const practiceInputs = slides.filter((s) =>
+    s.slide_type?.startsWith("practice_inputs")
+  ).length
+  const practiceTask = slides.filter((s) =>
+    s.slide_type?.startsWith("practice_task")
+  ).length
+  const practiceAnswer = slides.filter((s) =>
+    s.slide_type?.startsWith("practice_answer")
+  ).length
+
+  return {
+    text,
+    video,
+    question,
+    practiceCase,
+    practiceInputs,
+    practiceTask,
+    practiceAnswer
+  }
 }
 
 function buildMilestonesFromApi(
@@ -219,22 +262,22 @@ function toSlidePayload(slide: ApiSlide) {
   const t = slide.slide_type
 
   if (t === "image_1" || t === "image_2" || t === "image_3") {
-    const captions = (slide as any).captions ?? []
     const payload: any = {
       title: slide.title ?? "",
+      description: slide.description ?? "",
       slide_type: t,
       image_1: slide.image_1 ?? null,
-      image_1_description: captions?.[0] ?? ""
+      image_1_description: slide.image_1_description ?? ""
     }
 
     if (t === "image_2" || t === "image_3") {
       payload.image_2 = slide.image_2 ?? null
-      payload.image_2_description = captions?.[1] ?? ""
+      payload.image_2_description = slide.image_2_description ?? ""
     }
 
     if (t === "image_3") {
       payload.image_3 = slide.image_3 ?? null
-      payload.image_3_description = captions?.[2] ?? ""
+      payload.image_3_description = slide.image_3_description ?? ""
     }
 
     return payload
@@ -244,7 +287,9 @@ function toSlidePayload(slide: ApiSlide) {
     return {
       title: slide.title ?? "",
       slide_type: t,
-      video_url: slide.video_url ?? ""
+      video_url: slide.video_url ?? "",
+      description: slide.description ?? "",
+      video_transcription: (slide as any).video_transcription ?? ""
     }
   }
 
@@ -262,17 +307,74 @@ function toSlidePayload(slide: ApiSlide) {
     }
   }
 
+  if (t === "practice_case") {
+    return {
+      title: slide.title ?? "",
+      slide_type: "practice_case",
+      media_url: slide.media_url ?? null,
+      media_type: slide.media_type ?? null,
+      image_1: slide.image_1 ?? null,
+      video_url: slide.video_url ?? null
+    }
+  }
+
+  if (
+    t?.startsWith("practice_inputs") ||
+    t?.startsWith("practice_task") ||
+    t?.startsWith("practice_answer")
+  ) {
+    const payload: any = {
+      title: slide.title ?? "",
+      description: slide.description ?? "",
+      slide_type: t,
+      image_1: slide.image_1 ?? null,
+      image_1_description: slide.image_1_description ?? ""
+    }
+
+    if (slide.image_2) {
+      payload.image_2 = slide.image_2
+      payload.image_2_description = slide.image_2_description ?? ""
+    }
+
+    if (slide.image_3) {
+      payload.image_3 = slide.image_3
+      payload.image_3_description = slide.image_3_description ?? ""
+    }
+
+    return payload
+  }
+
   return { title: slide.title ?? "", slide_type: t }
 }
 
-function buildSavePayload(milestones: UiMilestone[]) {
+function sortSlides<T extends { slide_type: string }>(slides: T[]): T[] {
+  const order = (type: string) => {
+    if (type === "practice_case") return 0
+    if (type.startsWith("practice_inputs")) return 1
+    if (type.startsWith("practice_task")) return 2
+    if (type.startsWith("practice_answer")) return 3
+    if (type.includes("video")) return 4
+    if (type.includes("image")) return 5
+    if (type.includes("question")) return 6
+    return 7
+  }
+  return [...slides].sort((a, b) => order(a.slide_type) - order(b.slide_type))
+}
+
+function buildSavePayload(
+  title: string,
+  goals: string[],
+  milestones: UiMilestone[]
+) {
   return {
+    name: title.trim(),
+    goals: goals.filter((g) => g.trim().length > 0),
     milestones: milestones.map((m) => ({
       title: (m.milestoneTitle?.trim() || m.label).trim(),
       description: m.description ?? "",
       study_time: secondsFromDescription(m.description ?? ""),
       milestone_type: m.milestoneType ?? "standard",
-      slides: (m.slides ?? []).map(toSlidePayload)
+      slides: sortSlides(m.slides ?? []).map(toSlidePayload)
     }))
   }
 }
@@ -319,9 +421,17 @@ export default function TaskDetailsModal({
     React.useState<MilestoneKey | null>(null)
   const [selectedTemplate, setSelectedTemplate] =
     React.useState<TextSlideTemplate | null>(null)
+  const [activePracticeType, setActivePracticeType] = React.useState<
+    "inputs" | "task" | "answer" | null
+  >(null)
 
   const [videoEditorOpen, setVideoEditorOpen] = React.useState(false)
   const [videoInitial, setVideoInitial] =
+    React.useState<Partial<ApiSlide> | null>(null)
+
+  const [practiceCaseEditorOpen, setPracticeCaseEditorOpen] =
+    React.useState(false)
+  const [practiceCaseInitial, setPracticeCaseInitial] =
     React.useState<Partial<ApiSlide> | null>(null)
 
   const [editorInitial, setEditorInitial] =
@@ -353,11 +463,38 @@ export default function TaskDetailsModal({
     setVideoInitial(null)
   }
 
+  const onSavePracticeCase = (slide: ApiSlide) => {
+    if (!activeMilestoneKey) return
+
+    setMilestones((prev) =>
+      prev.map((m) => {
+        if (m.key !== activeMilestoneKey) return m
+
+        const slides = m.slides ?? []
+
+        if (editing && editing.milestoneKey === activeMilestoneKey) {
+          const next = [...slides]
+          const old = next[editing.slideIndex]
+          next[editing.slideIndex] = { ...old, ...slide, order: old?.order }
+          return { ...m, slides: next }
+        }
+
+        const nextOrder = slides.length + 1
+        return { ...m, slides: [...slides, { ...slide, order: nextOrder }] }
+      })
+    )
+
+    setPracticeCaseEditorOpen(false)
+    setEditing(null)
+    setPracticeCaseInitial(null)
+  }
+
   const openTextSlideFlow = (milestoneKey: MilestoneKey) => {
     setActiveMilestoneKey(milestoneKey)
     setEditing(null)
     setEditorInitial(null)
     setSelectedTemplate(null)
+    setActivePracticeType(null)
     setTextTypeOpen(true)
   }
 
@@ -390,6 +527,37 @@ export default function TaskDetailsModal({
     setQuestionEditorOpen(true)
   }
 
+  const openPracticeSlideFlow = (
+    milestoneKey: MilestoneKey,
+    practiceType: "case" | "inputs" | "task" | "answer"
+  ) => {
+    setActiveMilestoneKey(milestoneKey)
+    setEditing(null)
+
+    if (practiceType === "case") {
+      const milestone = milestones.find((m) => m.key === milestoneKey)
+      if (!milestone) return
+
+      const existingIndex = milestone.slides.findIndex(
+        (s) => s.slide_type === "practice_case"
+      )
+
+      if (existingIndex !== -1) {
+        setEditing({ milestoneKey, slideIndex: existingIndex })
+        setPracticeCaseInitial(milestone.slides[existingIndex])
+      } else {
+        setPracticeCaseInitial(null)
+      }
+      setPracticeCaseEditorOpen(true)
+      return
+    }
+
+    setActivePracticeType(practiceType)
+    setEditorInitial(null)
+    setSelectedTemplate(null)
+    setTextTypeOpen(true)
+  }
+
   const onSelectTextTemplate = (t: TextSlideTemplate) => {
     setSelectedTemplate(t)
     setTextTypeOpen(false)
@@ -402,15 +570,19 @@ export default function TaskDetailsModal({
 
     const needed = t === "image_3" ? 3 : t === "image_2" ? 2 : 1
     const urls = [slide.image_1, slide.image_2, slide.image_3]
-    const captions = (slide as any).captions ?? []
-    const subtitle = (slide as any).subtitle ?? ""
+    const descriptions = [
+      slide.image_1_description,
+      slide.image_2_description,
+      slide.image_3_description
+    ]
+    const description = slide.description ?? ""
 
     return {
       title: slide.title ?? "",
-      subtitle,
+      description,
       template: t,
       slots: Array.from({ length: needed }).map((_, i) => ({
-        subtitle: captions[i] ?? "",
+        subtitle: descriptions[i] ?? "",
         url: urls[i] ?? "",
         preview: urls[i] ?? ""
       }))
@@ -420,6 +592,26 @@ export default function TaskDetailsModal({
   const onSaveTextSlide = (slide: ApiSlide) => {
     if (!activeMilestoneKey) return
 
+    let practiceSlideType: string | null = null
+
+    if (editorInitial?.slide_type?.startsWith("practice_")) {
+      practiceSlideType = editorInitial.slide_type
+    } else if (activePracticeType && !editing) {
+      const milestone = milestones.find((m) => m.key === activeMilestoneKey)
+      if (milestone) {
+        const slideTypePrefix = `practice_${activePracticeType}`
+        const existingCount = milestone.slides.filter((s) =>
+          s.slide_type?.startsWith(slideTypePrefix)
+        ).length
+        const nextNum = existingCount + 1
+        practiceSlideType = `${slideTypePrefix}_${nextNum}`
+      }
+    }
+
+    const finalSlide = practiceSlideType
+      ? { ...slide, slide_type: practiceSlideType }
+      : slide
+
     setMilestones((prev) =>
       prev.map((m) => {
         if (m.key !== activeMilestoneKey) return m
@@ -427,14 +619,18 @@ export default function TaskDetailsModal({
         if (editing && editing.milestoneKey === activeMilestoneKey) {
           const next = [...(m.slides ?? [])]
           const old = next[editing.slideIndex]
-          next[editing.slideIndex] = { ...old, ...slide, order: old?.order }
+          next[editing.slideIndex] = {
+            ...old,
+            ...finalSlide,
+            order: old?.order
+          }
           return { ...m, slides: next }
         }
 
         const nextOrder = (m.slides?.length ?? 0) + 1
         return {
           ...m,
-          slides: [...(m.slides ?? []), { ...slide, order: nextOrder }]
+          slides: [...(m.slides ?? []), { ...finalSlide, order: nextOrder }]
         }
       })
     )
@@ -442,6 +638,7 @@ export default function TaskDetailsModal({
     setTextEditorOpen(false)
     setEditing(null)
     setEditorInitial(null)
+    setActivePracticeType(null)
   }
 
   const handleEditSlide = React.useCallback(
@@ -486,6 +683,49 @@ export default function TaskDetailsModal({
         setQuestionEditorOpen(true)
         return
       }
+
+      // practice_case slides
+      if (slide.slide_type === "practice_case") {
+        setPracticeCaseInitial(slide)
+        setPracticeCaseEditorOpen(true)
+        return
+      }
+
+      if (
+        slide.slide_type?.startsWith("practice_inputs") ||
+        slide.slide_type?.startsWith("practice_task") ||
+        slide.slide_type?.startsWith("practice_answer")
+      ) {
+        let template: TextSlideTemplate = "image_1"
+        if (slide.image_3) template = "image_3"
+        else if (slide.image_2) template = "image_2"
+
+        const needed =
+          template === "image_3" ? 3 : template === "image_2" ? 2 : 1
+        const urls = [slide.image_1, slide.image_2, slide.image_3]
+        const descriptions = [
+          slide.image_1_description,
+          slide.image_2_description,
+          slide.image_3_description
+        ]
+
+        const draft: TextSlideDraft = {
+          title: slide.title ?? "",
+          description: slide.description ?? "",
+          template,
+          slide_type: slide.slide_type,
+          slots: Array.from({ length: needed }).map((_, i) => ({
+            subtitle: descriptions[i] ?? "",
+            url: urls[i] ?? "",
+            preview: urls[i] ?? ""
+          }))
+        } as any
+
+        setSelectedTemplate(template)
+        setEditorInitial(draft)
+        setTextEditorOpen(true)
+        return
+      }
     },
     []
   )
@@ -506,6 +746,13 @@ export default function TaskDetailsModal({
     const apiTask = (query.data as any)?.data?.task
     setTitle(String(apiTask?.name ?? initialTaskTitle ?? ""))
 
+    const apiGoals = apiTask?.goals
+    if (Array.isArray(apiGoals) && apiGoals.length > 0) {
+      setGoals(apiGoals.map((g: any) => String(g ?? "")))
+    } else if (initialGoals?.length) {
+      setGoals(initialGoals.slice())
+    }
+
     setMilestones((prev) => buildMilestonesFromApi(apiTask?.milestones, prev))
   }, [
     open,
@@ -513,7 +760,8 @@ export default function TaskDetailsModal({
     taskId,
     query.dataUpdatedAt,
     query.data,
-    initialTaskTitle
+    initialTaskTitle,
+    initialGoals
   ])
 
   const onChangeRef = React.useRef(onChange)
@@ -549,73 +797,9 @@ export default function TaskDetailsModal({
 
   const onSaveTask = () => {
     if (!courseId || !taskId) return
-    const payload = buildSavePayload(milestones)
+    const payload = buildSavePayload(title, goals, milestones)
     saveMutation.mutate(payload)
   }
-
-  // Validation: check if all required data is present
-  const isFormValid = React.useMemo(() => {
-    // Task title is required
-    if (!title.trim()) return false
-
-    // At least one non-empty goal is required
-    const hasAtLeastOneGoal = goals.some((g) => g.trim().length > 0)
-    if (!hasAtLeastOneGoal) return false
-
-    // Validate each milestone
-    for (const m of milestones) {
-      // Milestone title is required
-      if (!m.milestoneTitle?.trim()) return false
-
-      // Milestone description is required
-      if (!m.description?.trim()) return false
-
-      // Each milestone must have at least one video slide
-      const videoCount = m.slides.filter((s) =>
-        s.slide_type?.startsWith("video")
-      ).length
-      if (videoCount < 1) return false
-
-      // Validate each slide in the milestone
-      for (const slide of m.slides) {
-        // Image slides: title and all images required
-        if (
-          slide.slide_type === "image_1" ||
-          slide.slide_type === "image_2" ||
-          slide.slide_type === "image_3"
-        ) {
-          if (!slide.title?.trim()) return false
-          if (!slide.image_1) return false
-          if (
-            (slide.slide_type === "image_2" ||
-              slide.slide_type === "image_3") &&
-            !slide.image_2
-          )
-            return false
-          if (slide.slide_type === "image_3" && !slide.image_3) return false
-        }
-
-        // Video slides: title, video_url, subtitle required (transcription optional)
-        if (slide.slide_type?.startsWith("video")) {
-          if (!slide.title?.trim()) return false
-          if (!slide.video_url?.trim()) return false
-          if (!(slide as any).subtitle?.trim()) return false
-        }
-
-        // Question slides: question_title, all choice images, explanation required
-        if (slide.slide_type === "question") {
-          if (!slide.question_title?.trim()) return false
-          if (!slide.explanation?.trim()) return false
-          const choices = slide.choices ?? []
-          if (choices.length < 3) return false
-          const allChoicesHaveImages = choices.every((c: any) => c?.image)
-          if (!allChoicesHaveImages) return false
-        }
-      }
-    }
-
-    return true
-  }, [title, goals, milestones])
 
   return (
     <>
@@ -692,6 +876,39 @@ export default function TaskDetailsModal({
           setEditing(null)
           setQuestionInitial(null)
         }}
+      />
+
+      <PracticeCaseEditorModal
+        open={practiceCaseEditorOpen}
+        onOpenChange={(v) => {
+          setPracticeCaseEditorOpen(v)
+          if (!v) {
+            setEditing(null)
+            setPracticeCaseInitial(null)
+          }
+        }}
+        initial={practiceCaseInitial}
+        onSave={onSavePracticeCase}
+        onDelete={
+          editing
+            ? () => {
+                setMilestones((prev) =>
+                  prev.map((m) => {
+                    if (m.key !== activeMilestoneKey) return m
+                    return {
+                      ...m,
+                      slides: m.slides.filter(
+                        (_, i) => i !== editing.slideIndex
+                      )
+                    }
+                  })
+                )
+                setPracticeCaseEditorOpen(false)
+                setEditing(null)
+                setPracticeCaseInitial(null)
+              }
+            : undefined
+        }
       />
 
       <Dialog open={open} onOpenChange={onOpenChange}>
@@ -890,6 +1107,9 @@ export default function TaskDetailsModal({
                           onRequestAddQuestionSlide={(key) =>
                             openQuestionSlideFlow(key)
                           }
+                          onRequestAddPracticeSlide={(key, practiceType) =>
+                            openPracticeSlideFlow(key, practiceType)
+                          }
                         />
                       )
                     })}
@@ -913,7 +1133,6 @@ export default function TaskDetailsModal({
                 "disabled:opacity-50"
               )}
               onClick={onSaveTask}
-              disabled={saveMutation.isPending || !isFormValid}
             >
               {saveMutation.isPending && (
                 <Spinner className="h-4 w-4 sm:h-5 sm:w-5 me-2" />
@@ -936,16 +1155,21 @@ function MilestonePanel({
   onRequestAddTextSlide,
   onEditSlide,
   onRequestAddVideoSlide,
-  onRequestAddQuestionSlide
+  onRequestAddQuestionSlide,
+  onRequestAddPracticeSlide
 }: {
   milestone: UiMilestone
-  def: (typeof MILESTONE_DEFS)[number]
+  def: MilestoneDef
   t: (key: string) => string
   onToggle: () => void
   onUpdate: (patch: Partial<UiMilestone>) => void
   onRequestAddTextSlide: (milestoneKey: MilestoneKey) => void
   onRequestAddVideoSlide: (milestoneKey: MilestoneKey) => void
   onRequestAddQuestionSlide: (milestoneKey: MilestoneKey) => void
+  onRequestAddPracticeSlide: (
+    milestoneKey: MilestoneKey,
+    practiceType: "case" | "inputs" | "task" | "answer"
+  ) => void
   onEditSlide: (
     milestoneKey: MilestoneKey,
     slideIndex: number,
@@ -957,6 +1181,20 @@ function MilestonePanel({
   const videoDisabled = counts.video >= def.videoMax
   const textDisabled = counts.text >= def.leftButtonMax
   const questionDisabled = counts.question >= def.questionMax
+
+  const practiceConfig = def.practiceConfig
+  const caseDisabled = practiceConfig
+    ? counts.practiceCase >= practiceConfig.caseMax
+    : true
+  const inputsDisabled = practiceConfig
+    ? counts.practiceInputs >= practiceConfig.inputsMax
+    : true
+  const taskDisabled = practiceConfig
+    ? counts.practiceTask >= practiceConfig.taskMax
+    : true
+  const answerDisabled = practiceConfig
+    ? counts.practiceAnswer >= practiceConfig.answerMax
+    : true
 
   function slideLabel(slideType: string) {
     switch (slideType) {
@@ -971,6 +1209,18 @@ function MilestonePanel({
         return t("video")
       case "question":
         return t("question")
+      case "practice_case":
+        return t("practice-case")
+      case "practice_inputs_1":
+      case "practice_inputs_2":
+      case "practice_inputs_3":
+        return t("practice-inputs")
+      case "practice_task_1":
+        return t("practice-task")
+      case "practice_answer_1":
+      case "practice_answer_2":
+      case "practice_answer_3":
+        return t("practice-answer")
       default:
         return slideType
     }
@@ -1041,82 +1291,107 @@ function MilestonePanel({
 
             {milestone.slides.length ? (
               <div className="space-y-2 sm:space-y-4">
-                {milestone.slides.map((s, idx) => {
-                  console.log(s)
+                {[...milestone.slides]
+                  .sort((a, b) => {
+                    const order = (type: string) => {
+                      if (type === "practice_case") return 0
+                      if (type.startsWith("practice_inputs")) return 1
+                      if (type.startsWith("practice_task")) return 2
+                      if (type.startsWith("practice_answer")) return 3
+                      if (type.includes("video")) return 4
+                      if (type.includes("image")) return 5
+                      if (type.includes("question")) return 6
+                      return 7
+                    }
+                    return order(a.slide_type) - order(b.slide_type)
+                  })
+                  .map((s, idx) => {
+                    const originalIdx = milestone.slides.findIndex(
+                      (slide) => slide === s || (slide.id && slide.id === s.id)
+                    )
+                    return (
+                      <button
+                        key={s.id ?? `${s.slide_type}-${idx}`}
+                        type="button"
+                        onClick={() =>
+                          onEditSlide(milestone.key, originalIdx, s)
+                        }
+                        className={cn(
+                          "w-full rounded-xl border border-base-gray bg-white",
+                          "px-4 py-3 sm:px-5 sm:py-4",
+                          "text-left transition-all",
+                          "hover:border-secondary/40 hover:shadow-sm hover:bg-muted/20",
+                          "focus:outline-none focus-visible:ring-2 focus-visible:ring-secondary/30"
+                        )}
+                      >
+                        <div className="flex items-center justify-between gap-3">
+                          <div className="flex items-center gap-3 min-w-0">
+                            <div
+                              className={cn(
+                                "h-10 w-10 shrink-0 rounded-xl",
+                                "bg-secondary/10 text-secondary",
+                                "grid place-items-center"
+                              )}
+                            >
+                              {s.slide_type === "practice_case" ? (
+                                <FileUp className="h-5 w-5" />
+                              ) : s.slide_type.startsWith("practice_inputs") ? (
+                                <ListChecks className="h-5 w-5" />
+                              ) : s.slide_type.startsWith("practice_task") ? (
+                                <Target className="h-5 w-5" />
+                              ) : s.slide_type.startsWith("practice_answer") ? (
+                                <CheckSquare className="h-5 w-5" />
+                              ) : s.slide_type.includes("image") ? (
+                                <Images className="h-5 w-5" />
+                              ) : s.slide_type.includes("video") ? (
+                                <Clapperboard className="h-5 w-5" />
+                              ) : s.slide_type.includes("question") ? (
+                                <MessageCircleQuestionMark className="h-5 w-5" />
+                              ) : null}
+                            </div>
 
-                  return (
-                    <button
-                      key={s.id ?? `${s.slide_type}-${idx}`}
-                      type="button"
-                      onClick={() => onEditSlide(milestone.key, idx, s)}
-                      className={cn(
-                        "w-full rounded-xl border border-base-gray bg-white",
-                        "px-4 py-3 sm:px-5 sm:py-4",
-                        "text-left transition-all",
-                        "hover:border-secondary/40 hover:shadow-sm hover:bg-muted/20",
-                        "focus:outline-none focus-visible:ring-2 focus-visible:ring-secondary/30"
-                      )}
-                    >
-                      <div className="flex items-center justify-between gap-3">
-                        <div className="flex items-center gap-3 min-w-0">
-                          <div
+                            <div className="min-w-0 flex flex-col items-start">
+                              <div className="truncate text-sm sm:text-base font-semibold text-secondary-foreground/80">
+                                {s.title || s.question_title || t("untitled")}
+                              </div>
+
+                              <div className="hidden sm:block mt-1">
+                                <span className="inline-flex rounded-md border border-base-gray bg-white px-2 py-0.5 text-xs text-muted-foreground">
+                                  {slideLabel(s.slide_type)}
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+
+                          <Button
+                            type="button"
+                            variant="ghost"
                             className={cn(
-                              "h-10 w-10 shrink-0 rounded-xl",
-                              "bg-secondary/10 text-secondary",
-                              "grid place-items-center"
+                              "h-9 w-9 shrink-0 rounded-lg",
+                              "text-muted-foreground hover:text-destructive hover:bg-destructive/10"
                             )}
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              onUpdate({
+                                slides: milestone.slides.filter(
+                                  (_, i) => i !== originalIdx
+                                )
+                              } as any)
+                            }}
+                            aria-label="Delete slide"
                           >
-                            {s.slide_type.includes("image") ? (
-                              <Images className="h-5 w-5" />
-                            ) : s.slide_type.includes("video") ? (
-                              <Clapperboard className="h-5 w-5" />
-                            ) : s.slide_type.includes("question") ? (
-                              <MessageCircleQuestionMark className="h-5 w-5" />
-                            ) : null}
-                          </div>
-
-                          <div className="min-w-0">
-                            <div className="truncate text-sm sm:text-base font-semibold text-secondary-foreground/80">
-                              {s.title || s.question_title || t("untitled")}
-                            </div>
-
-                            <div className="hidden sm:block mt-1">
-                              <span className="inline-flex rounded-md border border-base-gray bg-white px-2 py-0.5 text-xs text-muted-foreground">
-                                {slideLabel(s.slide_type)}
-                              </span>
-                            </div>
-                          </div>
+                            <Trash2 color="red" className="h-4 w-4" />
+                          </Button>
                         </div>
 
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          className={cn(
-                            "h-9 w-9 shrink-0 rounded-lg",
-                            "text-muted-foreground hover:text-destructive hover:bg-destructive/10"
-                          )}
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            onUpdate({
-                              slides: milestone.slides.filter(
-                                (_, i) => i !== idx
-                              )
-                            } as any)
-                          }}
-                          aria-label="Delete slide"
-                        >
-                          <Trash2 color="red" className="h-4 w-4" />
-                        </Button>
-                      </div>
-
-                      <div className="sm:hidden mt-2">
-                        <span className="inline-flex rounded-md border border-base-gray bg-white px-2 py-0.5 text-xs text-muted-foreground">
-                          {slideLabel(s.slide_type)}
-                        </span>
-                      </div>
-                    </button>
-                  )
-                })}
+                        <div className="sm:hidden mt-2">
+                          <span className="inline-flex rounded-md border border-base-gray bg-white px-2 py-0.5 text-xs text-muted-foreground">
+                            {slideLabel(s.slide_type)}
+                          </span>
+                        </div>
+                      </button>
+                    )
+                  })}
               </div>
             ) : (
               <div className="h-[160px] sm:h-[220px] rounded-xl bg-white flex flex-col items-center justify-center gap-2 sm:gap-3 text-center px-4">
@@ -1130,101 +1405,221 @@ function MilestonePanel({
             )}
 
             {/* Buttons row */}
-            <div className="mt-6 sm:mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-3">
-              <Button
-                type="button"
-                disabled={textDisabled}
-                onClick={() => onRequestAddTextSlide(milestone.key)}
-                className={cn(
-                  "w-full h-11 sm:h-12 lg:h-14 px-4",
-                  "rounded-xl font-semibold text-xs sm:text-sm lg:text-base",
-                  "shadow-sm transition",
-                  "bg-[var(--primary)] text-[var(--primary-foreground)]",
-                  "hover:brightness-95 active:brightness-90",
-                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/10",
-                  "disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:brightness-100"
-                )}
-              >
-                <span className="flex w-full items-center justify-between gap-3 min-w-0">
-                  <span className="flex items-center gap-2 min-w-0">
-                    <span className="shrink-0">
-                      <Images className="h-5 w-5" />
+            {def.isPractice && practiceConfig ? (
+              /* Practice Milestone: 4 buttons */
+              <div className="mt-6 sm:mt-10 grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">
+                {/* 1. Your Case Button */}
+                <Button
+                  type="button"
+                  disabled={caseDisabled}
+                  onClick={() =>
+                    onRequestAddPracticeSlide(milestone.key, "case")
+                  }
+                  className={cn(
+                    "w-full h-11 sm:h-12 lg:h-14 px-4",
+                    "rounded-xl font-semibold text-xs sm:text-sm lg:text-base",
+                    "shadow-sm transition",
+                    "bg-[var(--primary)] text-[var(--primary-foreground)]",
+                    "hover:brightness-95 active:brightness-90",
+                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/10",
+                    "disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:brightness-100"
+                  )}
+                >
+                  <span className="flex w-full items-center justify-between gap-3 min-w-0">
+                    <span className="flex items-center gap-2 min-w-0">
+                      <span className="shrink-0">
+                        <FileUp className="h-5 w-5" />
+                      </span>
+                      <span className="truncate">{t("add-your-case")}</span>
                     </span>
-                    <span className="truncate">
-                      {t(def.leftButtonLabelKey)}
+                    <span className="shrink-0 rounded-lg bg-white/15 px-2 py-0.5 text-[11px] sm:text-xs tabular-nums">
+                      {counts.practiceCase}/{practiceConfig.caseMax}
                     </span>
                   </span>
-                  <span className="shrink-0 rounded-lg bg-white/15 px-2 py-0.5 text-[11px] sm:text-xs tabular-nums">
-                    {counts.text}/{def.leftButtonMax}
-                  </span>
-                </span>
-              </Button>
+                </Button>
 
-              <Button
-                type="button"
-                variant="outline"
-                disabled={videoDisabled}
-                onClick={() => onRequestAddVideoSlide(milestone.key)}
-                className={cn(
-                  "w-full h-11 sm:h-12 lg:h-14 px-4",
-                  "rounded-xl font-semibold text-xs sm:text-sm lg:text-base",
-                  "border-black/10 bg-white shadow-sm transition",
-                  "hover:border-black/15 hover:bg-black/[0.02]",
-                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/10",
-                  "disabled:opacity-50 disabled:cursor-not-allowed"
-                )}
-              >
-                <span className="flex w-full items-center justify-between gap-3 min-w-0">
-                  <span className="flex items-center gap-2 min-w-0">
-                    <span className="shrink-0">
-                      <Clapperboard className="h-5 w-5" />
+                {/* 2. Your Inputs Button */}
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={inputsDisabled}
+                  onClick={() =>
+                    onRequestAddPracticeSlide(milestone.key, "inputs")
+                  }
+                  className={cn(
+                    "w-full h-11 sm:h-12 lg:h-14 px-4",
+                    "rounded-xl font-semibold text-xs sm:text-sm lg:text-base",
+                    "border-black/10 bg-white shadow-sm transition",
+                    "hover:border-black/15 hover:bg-black/[0.02]",
+                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/10",
+                    "disabled:opacity-50 disabled:cursor-not-allowed"
+                  )}
+                >
+                  <span className="flex w-full items-center justify-between gap-3 min-w-0">
+                    <span className="flex items-center gap-2 min-w-0">
+                      <span className="shrink-0">
+                        <ListChecks className="h-5 w-5" />
+                      </span>
+                      <span className="truncate">{t("add-your-inputs")}</span>
                     </span>
-                    <span className="truncate">{t("add-video-slide")}</span>
-
-                    <span
-                      className={cn(
-                        "hidden sm:inline-flex shrink-0 items-center",
-                        "rounded-full px-2 py-0.5 text-[11px] font-semibold",
-                        "bg-[var(--secondary)] text-[var(--secondary-foreground)]"
-                      )}
-                    >
-                      {t("required")}
+                    <span className="shrink-0 rounded-lg bg-black/5 px-2 py-0.5 text-[11px] sm:text-xs tabular-nums">
+                      {counts.practiceInputs}/{practiceConfig.inputsMax}
                     </span>
                   </span>
+                </Button>
 
-                  <span className="shrink-0 rounded-lg bg-black/5 px-2 py-0.5 text-[11px] sm:text-xs tabular-nums">
-                    {counts.video}/{def.videoMax}
-                  </span>
-                </span>
-              </Button>
-
-              <Button
-                type="button"
-                disabled={questionDisabled}
-                onClick={() => onRequestAddQuestionSlide(milestone.key)}
-                className={cn(
-                  "w-full h-11 sm:h-12 lg:h-14 px-4",
-                  "rounded-xl font-semibold text-xs sm:text-sm lg:text-base",
-                  "shadow-sm transition",
-                  "bg-[var(--secondary)] text-[var(--primary-foreground)]",
-                  "hover:bg-[var(--secondary-alt)] active:brightness-95",
-                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/10",
-                  "disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-[var(--secondary)]"
-                )}
-              >
-                <span className="flex w-full items-center justify-between gap-3 min-w-0">
-                  <span className="flex items-center gap-2 min-w-0">
-                    <span className="shrink-0">
-                      <MessageCircleQuestionMark className="h-5 w-5" />
+                {/* 3. Your Task Button */}
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={taskDisabled}
+                  onClick={() =>
+                    onRequestAddPracticeSlide(milestone.key, "task")
+                  }
+                  className={cn(
+                    "w-full h-11 sm:h-12 lg:h-14 px-4",
+                    "rounded-xl font-semibold text-xs sm:text-sm lg:text-base",
+                    "border-black/10 bg-white shadow-sm transition",
+                    "hover:border-black/15 hover:bg-black/[0.02]",
+                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/10",
+                    "disabled:opacity-50 disabled:cursor-not-allowed"
+                  )}
+                >
+                  <span className="flex w-full items-center justify-between gap-3 min-w-0">
+                    <span className="flex items-center gap-2 min-w-0">
+                      <span className="shrink-0">
+                        <Target className="h-5 w-5" />
+                      </span>
+                      <span className="truncate">{t("add-your-task")}</span>
                     </span>
-                    <span className="truncate">{t("add-question-slide")}</span>
+                    <span className="shrink-0 rounded-lg bg-black/5 px-2 py-0.5 text-[11px] sm:text-xs tabular-nums">
+                      {counts.practiceTask}/{practiceConfig.taskMax}
+                    </span>
                   </span>
-                  <span className="shrink-0 rounded-lg bg-white/15 px-2 py-0.5 text-[11px] sm:text-xs tabular-nums">
-                    {counts.question}/{def.questionMax}
+                </Button>
+
+                {/* 4. Answer Button */}
+                <Button
+                  type="button"
+                  disabled={answerDisabled}
+                  onClick={() =>
+                    onRequestAddPracticeSlide(milestone.key, "answer")
+                  }
+                  className={cn(
+                    "w-full h-11 sm:h-12 lg:h-14 px-4",
+                    "rounded-xl font-semibold text-xs sm:text-sm lg:text-base",
+                    "shadow-sm transition",
+                    "bg-[var(--secondary)] text-[var(--primary-foreground)]",
+                    "hover:bg-[var(--secondary-alt)] active:brightness-95",
+                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/10",
+                    "disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-[var(--secondary)]"
+                  )}
+                >
+                  <span className="flex w-full items-center justify-between gap-3 min-w-0">
+                    <span className="flex items-center gap-2 min-w-0">
+                      <span className="shrink-0">
+                        <CheckSquare className="h-5 w-5" />
+                      </span>
+                      <span className="truncate">{t("add-answer")}</span>
+                    </span>
+                    <span className="shrink-0 rounded-lg bg-white/15 px-2 py-0.5 text-[11px] sm:text-xs tabular-nums">
+                      {counts.practiceAnswer}/{practiceConfig.answerMax}
+                    </span>
                   </span>
-                </span>
-              </Button>
-            </div>
+                </Button>
+              </div>
+            ) : (
+              /* Standard Milestone: 3 buttons - Order: Video, Reading, Quiz */
+              <div className="mt-6 sm:mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-3">
+                {/* 1. Add Video Button */}
+                <Button
+                  type="button"
+                  disabled={videoDisabled}
+                  onClick={() => onRequestAddVideoSlide(milestone.key)}
+                  className={cn(
+                    "w-full h-11 sm:h-12 lg:h-14 px-4",
+                    "rounded-xl font-semibold text-xs sm:text-sm lg:text-base",
+                    "shadow-sm transition",
+                    "bg-[var(--primary)] text-[var(--primary-foreground)]",
+                    "hover:brightness-95 active:brightness-90",
+                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/10",
+                    "disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:brightness-100"
+                  )}
+                >
+                  <span className="flex w-full items-center justify-between gap-3 min-w-0">
+                    <span className="flex items-center gap-2 min-w-0">
+                      <span className="shrink-0">
+                        <Clapperboard className="h-5 w-5" />
+                      </span>
+                      <span className="truncate">{t("add-video-slide")}</span>
+                    </span>
+                    <span className="shrink-0 rounded-lg bg-white/15 px-2 py-0.5 text-[11px] sm:text-xs tabular-nums">
+                      {counts.video}/{def.videoMax}
+                    </span>
+                  </span>
+                </Button>
+
+                {/* 2. Add Reading/Text Button */}
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={textDisabled}
+                  onClick={() => onRequestAddTextSlide(milestone.key)}
+                  className={cn(
+                    "w-full h-11 sm:h-12 lg:h-14 px-4",
+                    "rounded-xl font-semibold text-xs sm:text-sm lg:text-base",
+                    "border-black/10 bg-white shadow-sm transition",
+                    "hover:border-black/15 hover:bg-black/[0.02]",
+                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/10",
+                    "disabled:opacity-50 disabled:cursor-not-allowed"
+                  )}
+                >
+                  <span className="flex w-full items-center justify-between gap-3 min-w-0">
+                    <span className="flex items-center gap-2 min-w-0">
+                      <span className="shrink-0">
+                        <Images className="h-5 w-5" />
+                      </span>
+                      <span className="truncate">
+                        {t(def.leftButtonLabelKey)}
+                      </span>
+                    </span>
+                    <span className="shrink-0 rounded-lg bg-black/5 px-2 py-0.5 text-[11px] sm:text-xs tabular-nums">
+                      {counts.text}/{def.leftButtonMax}
+                    </span>
+                  </span>
+                </Button>
+
+                {/* 3. Add Quiz/Question Button */}
+                <Button
+                  type="button"
+                  disabled={questionDisabled}
+                  onClick={() => onRequestAddQuestionSlide(milestone.key)}
+                  className={cn(
+                    "w-full h-11 sm:h-12 lg:h-14 px-4",
+                    "rounded-xl font-semibold text-xs sm:text-sm lg:text-base",
+                    "shadow-sm transition",
+                    "bg-[var(--secondary)] text-[var(--primary-foreground)]",
+                    "hover:bg-[var(--secondary-alt)] active:brightness-95",
+                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/10",
+                    "disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-[var(--secondary)]"
+                  )}
+                >
+                  <span className="flex w-full items-center justify-between gap-3 min-w-0">
+                    <span className="flex items-center gap-2 min-w-0">
+                      <span className="shrink-0">
+                        <MessageCircleQuestionMark className="h-5 w-5" />
+                      </span>
+                      <span className="truncate">
+                        {t("add-question-slide")}
+                      </span>
+                    </span>
+                    <span className="shrink-0 rounded-lg bg-white/15 px-2 py-0.5 text-[11px] sm:text-xs tabular-nums">
+                      {counts.question}/{def.questionMax}
+                    </span>
+                  </span>
+                </Button>
+              </div>
+            )}
           </div>
         </div>
       ) : null}

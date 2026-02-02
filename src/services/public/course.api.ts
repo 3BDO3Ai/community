@@ -1,7 +1,7 @@
-import { api } from "@/services/api/auth.api"
 import { Course } from "@/types/Course"
+import { publicApi } from "../api/public.api"
 
 export const getCourseDetails = async (courseId: string | number) => {
-  const res = await api.get<{ data: Course }>(`/instructor/course-management/${courseId}/details`)
+  const res = await publicApi.get<{ data: Course }>(`/courses/${courseId}/details-no-slides`)
   return res.data.data.course
 }

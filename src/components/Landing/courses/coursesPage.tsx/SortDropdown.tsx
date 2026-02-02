@@ -1,67 +1,107 @@
-import React from 'react';
-import { ArrowUpDown, Check } from 'lucide-react';
+"use client"
+
+import React from "react"
+import { ArrowUpDown } from "lucide-react"
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+} from "@/components/ui/dropdown-menu"
 
-export type SortOptionValue = 'popular' | 'rating' | 'newest' | 'price_low';
+export type SortOptionValue =
+  | "popular"
+  | "rating"
+  | "newest"
+  | "price_low"
 
 interface SortOptionItem {
-  id: SortOptionValue;
-  label: string;
+  id: SortOptionValue
+  label: string
 }
 
 const sortOptions: SortOptionItem[] = [
-  { id: 'popular', label: 'Most Popular' },
-  { id: 'rating', label: 'Highest Rated' },
-  { id: 'newest', label: 'Newest' },
-  { id: 'price_low', label: 'Low Price' },
-];
+  { id: "popular", label: "Most Popular" },
+  { id: "rating", label: "Highest Rated" },
+  { id: "newest", label: "Newest" },
+  { id: "price_low", label: "Low Price" },
+]
 
 interface SortDropdownProps {
-  value: SortOptionValue;
-  onChange: (value: SortOptionValue) => void;
+  value: SortOptionValue
+  onChange: (value: SortOptionValue) => void
 }
 
-const SortDropdown: React.FC<SortDropdownProps> = ({ value, onChange }) => {
+const SortDropdown: React.FC<SortDropdownProps> = ({
+  value,
+  onChange,
+}) => {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <button
-          className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium
-            transition-all duration-200 border bg-white text-foreground border-gray-200 
-            hover:border-primary/50"
-        >
+        <button className="filterBtn flex items-center gap-2 px-4 py-2 text-sm font-medium">
           <ArrowUpDown className="w-4 h-4" />
-          <span>Sort By</span>
+          Sort By
         </button>
       </DropdownMenuTrigger>
-      
-      <DropdownMenuContent 
-        align="end" 
-        className="w-48 bg-white border-border shadow-lg z-50"
+
+      <DropdownMenuContent
+        align="end"
+        className="w-56 p-2 bg-white z-50"
+        style={{
+          borderRadius: "20px",
+          border: "0.5px solid rgba(0,0,0,0.05)",
+          boxShadow: "2px 6px 18px rgba(0,0,0,0.10)",
+        }}
       >
-        <div className="p-2 border-b border-gray-200">
-          <span className="text-xs font-medium text-muted-foreground">Sort By</span>
+        <div className="px-3 mb-4 ">
+          <span className="text-xs font-medium text-muted-foreground">
+            Sort By
+          </span>
         </div>
-        {sortOptions.map((option) => (
-          <DropdownMenuItem
-            key={option.id}
-            onClick={() => onChange(option.id)}
-            className="flex items-center justify-between cursor-pointer hover:bg-muted/50"
-          >
-            <span className="text-sm text-foreground">{option.label}</span>
-            {value === option.id && (
-              <Check className="w-4 h-4 text-primary" />
-            )}
-          </DropdownMenuItem>
-        ))}
+
+        <div className=" space-y-1">
+          {sortOptions.map((option) => {
+            const isSelected = value === option.id
+
+            return (
+              <button
+                key={option.id}
+                onClick={() => onChange(option.id)}
+                className={`
+                  w-full flex items-center gap-2
+                  px-3 py-2 rounded-md text-sm
+                  transition-colors
+                  ${isSelected ? "bg-muted/40" : "hover:bg-muted/30"}
+                `}
+              >
+                   {/* Radio Indicator */}
+                <span
+                  className={`
+                    w-4 h-4 rounded-full border
+                    flex items-center justify-center
+                    ${
+                      isSelected
+                        ? "border-primary"
+                        : "border-muted-foreground/40"
+                    }
+                  `}
+                >
+                  {isSelected && (
+                    <span className="w-2 h-2 rounded-full bg-primary" />
+                  )}
+                </span>
+                <span className="text-foreground">
+                  {option.label}
+                </span>
+
+             
+              </button>
+            )
+          })}
+        </div>
       </DropdownMenuContent>
     </DropdownMenu>
-  );
-};
+  )
+}
 
-export default SortDropdown;
+export default SortDropdown

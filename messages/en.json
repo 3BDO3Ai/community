@@ -89,6 +89,38 @@
   },
   "common": {
     "language": "Language",
+    "back_to_careers": "Back to Careers",
+    "Description": "Job Description",
+    "Openings": "Open Positions",
+    "Status": "Status",
+    "ApplyNow": "Apply for this position",
+    "jobApp": "Job Application",
+    "submitApp": "Submit your application",
+    "Resume": "Resume/CV",
+    "Fullname": "Full Name",
+    "Email": "Email Address",
+    "Phone": "Phone Number",
+    "Pronouns": "Gender",
+    "Male": "Male",
+    "Female": "Female",
+    "Currentlocation": "Current Location",
+    "Currentcompany": "Current Company",
+    "LinkedInURL": "LinkedIn URL",
+    "GitHubURL": "GitHub URL",
+    "PortfolioURL": "Portfolio URL",
+    "Otherwebsite": "Other Website",
+    "WhyDelveng": "Why are you interested in Delveng?",
+    "LeaveAnote": "Leave a note for the team",
+    "Teachingsample": "Teaching Sample",
+    "TeachingsampleDetails": "Link to a video or document of you teaching",
+    "Teachingexperience": "Teaching Experience",
+    "TeachingexperienceDetails": "Briefly describe your relevant experience",
+    "Additioninformation": "Additional Information",
+    "Submitapplication": "Submit Application",
+    "loading": "Sending...",
+    "attachResume": "Attach Resume/CV",
+    "success_msg": "Application submitted successfully!",
+    "error_msg": "Something went wrong. Please try again.",
     "english": "English",
     "arabic": "Arabic",
     "en": "EN",
@@ -348,6 +380,7 @@
     "Number": "Number",
     "Actions": "Actions",
     "table-content": "Table Content"
+
   },
   "switch": "Switch language",
   "sidebar": {
@@ -630,5 +663,102 @@
       "next": "Next",
       "retry": "Retry"
     }
+  },
+  "about": {
+    "section": {
+      "word1": "ABOUT",
+      "word2": "US",
+      "description": "Delveng is a leading provider of innovative engineering education, bridging the gap between academic knowledge and real-world application through interactive learning experiences."
+    },
+    "cards": [
+      {
+        "title": {
+          "word1": "Our",
+          "word2": "Mission"
+        },
+        "description": "To be at the forefront of engineering education, driving innovation through practical learning and real-life projects."
+      },
+      {
+        "title": {
+          "word1": "Our",
+          "word2": "Vision"
+        },
+        "description": "Guided by innovation, integrity, and excellence to deliver world-class engineering education."
+      },
+      {
+        "title": {
+          "word1": "Our",
+          "word2": "Values"
+        },
+        "description": "Empowering learners with skills, knowledge, and hands-on experience to excel professionally."
+      },
+      {
+        "title": {
+          "word1": "Join",
+          "word2": "Us"
+        },
+        "description": "Be part of shaping the future of engineering education with Delveng."
+      }
+    ]
+  },
+    "careers": {
+    "section": {
+      "word1": "ASSISTANCE WHEN",
+      "word2": "YOU NEED IT",
+      "description": "At Delveng, we are committed to providing exceptional support to ensure that your experience on our platform is smooth and enjoyable. We understand that learning new concepts or navigating a new platform can sometimes be challenging, and we are here to help every step of the way"
+    }},
+       "benefits": {
+    "items": [
+      {
+        "id": 1,
+        "title": "Flexible Learning Schedule",
+        "description": "Fit your coursework around your existing commitments and obligations."
+      },
+      {
+        "id": 2,
+        "title": "Expert Instructors",
+        "description": "Learn from industry professionals with real-world experience."
+      },
+      {
+        "id": 3,
+        "title": "Hands-on Projects",
+        "description": "Gain practical experience through real-life engineering projects."
+      }
+    ]
+  },
+   "courseDetails": {
+    "breadcrumb": {
+      "home": "Home",
+      "courses": "Courses",
+      "courseDetails": "Course Details"
+    },
+    "levelAssessment": "Level Assessment",
+    "level": "Level:",
+    "levelOptions": {
+      "all": "All",
+      "beginner": "Beginner",
+      "intermediate": "Intermediate",
+      "advanced": "Advanced"
+    },
+    "knowledgeAreas": "Knowledge Areas",
+    "knowledgeArea": {
+      "title": "Knowledge Area",
+      "description": "Explore the knowledge area content and tasks"
+    },
+    "selectChapter": "Select a Chapter",
+    "lessonsInChapter": "lessons in this chapter",
+    "noLessonsAvailable": "No lessons available in this chapter",
+    "lessons": "Lessons",
+    "minutes": "minutes",
+    "freeLessons": "Free Lessons",
+    "paidLessons": "Paid Lessons",
+    "startLesson": "Start Lesson",
+    "courseImage": "Course Image",
+    "category": "Category",
+    "courseTitle": "Course Title",
+    "courseDescription": "Course Description"
+  },
+  "courseDetailsModule": {
+    "courseNotFound": "Course not found"
   }
 }

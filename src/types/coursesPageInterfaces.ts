@@ -71,3 +71,19 @@ export interface CoursesApiResponse {
     webinars: Course[]
   }
 }
+export interface FilterState {
+  priceRange: [number, number] | null
+  durationRange: [number, number] | null
+}
+export interface CoursesQueryParams {
+  category_id?: number
+  subcategory?: string
+
+  min_price?: number
+  max_price?: number
+
+  min_duration?: number
+  max_duration?: number
+
+  sort?: "popular" | "rating" | "newest" | "price_low"
+}

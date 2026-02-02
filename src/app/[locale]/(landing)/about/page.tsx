@@ -6,7 +6,7 @@ import AboutHero from '@/components/Landing/about/AboutHero'
 export default function Page() {
 
   return (
-<section className="max-w-[1600px] mx-auto">
+<section className="max-w-360 mx-auto">
         <AboutHero  />
         <Benefits />
       </section>

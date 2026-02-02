@@ -13,11 +13,11 @@ const ChapterCard: React.FC<ChapterCardProps> = ({ chapter, onBuyClick }) => {
   const hoursDisplay = hours > 0 ? `${hours} H` : `${chapter.duration} min`;
 
   return (
-    <div className="shrink-0 w-[241px] bg-white rounded-xl  p-4 flex flex-col gap-3">
+    <div className="shrink-0 w-[241px] bg-white rounded-xl  p-4 flex flex-col gap-3 h-[154px] course-chapter-card">
       {/* Icon and Title */}
       <div className="flex items-center gap-2">
-        <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
-          <BookOpen className="w-4 h-4 text-primary" />
+        <div className="w-8 h-8 rounded-lg  flex items-center justify-center shrink-0">
+          <BookOpen className="w-4 h-4 text-primary2" />
         </div>
         <h4 className="text-sm font-semibold text-foreground leading-tight line-clamp-2">
           {chapter.title}
@@ -38,7 +38,7 @@ const ChapterCard: React.FC<ChapterCardProps> = ({ chapter, onBuyClick }) => {
 
       {/* Price and Button */}
       <div className="flex items-center justify-between mt-auto">
-        <span className="text-primary font-bold text-base">
+        <span className="text-primary2 font-bold text-base">
           ${chapter.price}
         </span>
          <Button

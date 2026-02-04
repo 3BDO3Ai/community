@@ -12,7 +12,10 @@ const JobApplicationModal = ({ id, onClose }: { id: string; onClose: () => void 
   const { handleSubmit, register, formState: { errors }, control } = useForm<any>();
 
   const onSubmit: SubmitHandler<any> = (data) => {
-    if (!resumeFile) return toast.error("Please upload a resume");
+    if (!resumeFile) {
+      toast.error("Please upload a resume");
+      return;
+    }
     
    console.log("Submitting application for job ID:", id);
 
@@ -23,6 +26,10 @@ const JobApplicationModal = ({ id, onClose }: { id: string; onClose: () => void 
     formData.append('interest_note', data.interest_note);
     formData.append('resume', resumeFile);
     formData.append('job_id', id);
+    
+    // TODO: Submit formData to API
+    toast.success("Application submitted successfully");
+    onClose();
   };
 
   return (

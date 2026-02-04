@@ -23,13 +23,13 @@ const CourseCard: React.FC<CourseCardProps> = ({
   const scrollRef = useRef<HTMLDivElement>(null)
 
   const totalHours = Math.floor(course.duration / 60)
-  const topicsCount = course.chapters.reduce(
+  const topicsCount = course.purchasable_chapters.reduce(
     (sum, ch) => sum + ch.topics_count,
     0
   )
 
   // Calculate total savings if buying full course
-  const totalChapterPrice = course.chapters.reduce(
+  const totalChapterPrice = course.purchasable_chapters.reduce(
     (sum, ch) => sum + ch.price,
     0
   )
@@ -144,15 +144,15 @@ const CourseCard: React.FC<CourseCardProps> = ({
             className="flex items-center overflow-x-auto scrollbar-hide pb-2"
             style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
           >
-            {course.chapters.map((chapter, index) => {
-                      const isLast = index === course.chapters.length - 1
+            {course.purchasable_chapters.map((chapter: PurchasableChapter, index: number) => {
+                      const isLast = index === course.purchasable_chapters.length - 1
              return <>
               <ChapterCard
                 key={chapter.id}
                 chapter={chapter}
                 onBuyClick={(chapterId) => {
-                  const chapter = course.chapters.find(
-                    (ch) => ch.id === chapterId
+                  const chapter = course.purchasable_chapters.find(
+                    (ch: PurchasableChapter) => ch.id === chapterId
                   )
                   if (chapter) {
                     setSelectedChapter(chapter)

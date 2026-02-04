@@ -3,5 +3,5 @@ import { publicApi } from "../api/public.api"
 
 export const getCourseDetails = async (courseId: string | number) => {
   const res = await publicApi.get<{ data: Course }>(`/courses/${courseId}/details-no-slides`)
-  return res.data.data.course
+  return res.data.data
 }

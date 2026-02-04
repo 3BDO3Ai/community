@@ -91,7 +91,7 @@ const CourseDetailsCard = ({
 
             <div className="flex-1 space-y-3">
               <span className="inline-flex bg-primary/10 text-primary text-xs px-3 py-1 rounded-full">
-                {courseData.category.title}
+                {courseData.category}
               </span>
 
               <div className="flex justify-between items-start gap-4">
@@ -206,7 +206,9 @@ const CourseDetailsCard = ({
             lessons={activeChapter.lessons.map((lesson: Lesson) => ({
               id: lesson.id,
               title: lesson.title,
-              duration: lesson.duration
+              duration: lesson.duration,
+              summary: lesson.summary,
+              milestones_count: 0
             }))}
             chapterTitle={activeChapter.title}
             courseId={courseId}

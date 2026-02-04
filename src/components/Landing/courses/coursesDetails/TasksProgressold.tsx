@@ -159,6 +159,7 @@ const TasksProgress: React.FC<{ lessons: Lesson[], chapterTitle: string, courseI
   const router = useRouter();
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [selectedLesson, setSelectedLesson] = useState<Lesson | null>(null);
+  const [selectedLessonIndex, setSelectedLessonIndex] = useState<number>(0);
   const [lessonStates, setLessonStates] = useState<LessonState[]>([]);
 
   useEffect(() => {
@@ -168,12 +169,14 @@ const TasksProgress: React.FC<{ lessons: Lesson[], chapterTitle: string, courseI
       const saved = localStorage.getItem(getStorageKey(chapterTitle));
       const idx = saved ? parseInt(saved, 10) : 0;
       setSelectedLesson(lessons[idx] || lessons[0]);
+      setSelectedLessonIndex(idx);
       setLessonStates(lessons.map((_, i) => i < idx ? 'completed' : i === idx ? 'inProgress' : 'locked'));
     }
   }, [lessons, chapterTitle]);
 
   const handleLessonClick = (idx: number, lesson: Lesson) => {
     setSelectedLesson(lesson);
+    setSelectedLessonIndex(idx);
     setLessonStates(lessons.map((_, i) => i < idx ? 'completed' : i === idx ? 'inProgress' : 'locked'));
     localStorage.setItem(getStorageKey(chapterTitle), String(idx));
   };
@@ -247,7 +250,7 @@ const TasksProgress: React.FC<{ lessons: Lesson[], chapterTitle: string, courseI
                     src={connector.src} 
                     top={connector.top} 
                     left={connector.left} 
-                    isActive={index < selectedLesson?.order}
+                    isActive={index < selectedLessonIndex}
                   />
                 )}
               </React.Fragment>

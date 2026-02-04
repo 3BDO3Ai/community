@@ -6,7 +6,7 @@ interface Props {
 
 export default function BenefitCard({ item }: Props) {
   return (
-    <div className="bg-white shadow-sm py-7 px-10 rounded-[40px] flex flex-col gap-4">
+    <div className="bg-white shadow-sm py-7 px-4 rounded-lg flex flex-col gap-4">
       
       <span className="text-right text-[40px] font-bold text-secondary">
         {item.id}

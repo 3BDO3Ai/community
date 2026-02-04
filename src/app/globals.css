@@ -9,13 +9,117 @@
    Utilities
 ========================= */
 @layer utilities {
+  .dialog-start-course {
+    border-radius: 16px;
+    border-right: 1px solid #051d73;
+    border-bottom: 4px solid #051d73;
+    background: #0027b2;
+    box-shadow: 0 4px 25px 0 rgba(0, 0, 0, 0.1);
+  }
   .text-balance {
     text-wrap: balance;
   }
 
+  .category-base {
+    border-radius: var(--category-radius);
+    transition: all 0.2s ease;
+  }
+
+  .category-selected {
+    background: var(--category-selected-bg);
+    border-right: 1.5px solid var(--category-selected-border);
+    border-bottom: 4px solid var(--category-selected-border);
+    border-left: 2px solid var(--category-selected-border);
+    border-top: 0;
+    color: #ffffff;
+  }
+
+  .category-unselected {
+    background: var(--category-bg);
+    border-top: 1px solid var(--category-border);
+    border-right: 1px solid var(--category-border);
+    border-bottom: 2px solid var(--category-border);
+    border-left: 1px solid var(--category-border);
+    box-shadow: var(--category-shadow);
+    color: #111111;
+  }
+  /* =========================
+     Subcategory Container
+  ========================= */
+  .subcategory-container {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px;
+    border-radius: var(--sub-radius-container);
+    background: var(--sub-bg-container);
+    width: fit-content;
+  }
+
+  /* =========================
+     Subcategory Item
+  ========================= */
+  .subcategory-container {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px;
+    border-radius: 999px;
+    background: #f6f6f6;
+  }
+
+  .subcategory-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 40px;
+    border-radius: 31px;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+  }
+
+  .subcategory-selected {
+    padding: 14px 20px;
+    background: #ffffff;
+    color: #111;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
+  }
+
+  .subcategory-unselected {
+    padding: 10px 20px;
+    color: #6b7280;
+  }
+  .filterBtn {
+    border-radius: 16px;
+    border: 1px solid rgba(0, 0, 0, 0.15) !important;
+    background: #fff;
+    box-shadow: 0 4px 4px 0 rgba(0, 0, 0, 0.05) !important;
+  }
+  .startBtn {
+    border-width: 0.5px, 1.5px, 4.5px, 1.5px !important;
+    border-radius: 16px;
+    border-top: 0.5px solid #0062cc;
+    border-right: 1.5px solid #0062cc;
+    border-bottom: 4.5px solid #0062cc;
+    border-left: 1.5px solid #0062cc;
+    background: #007bff;
+    /* Shadow 01 */
+    box-shadow: 0 2px 2px 0 rgba(0, 0, 0, 0.2);
+    height: 44px;
+  }
+  .course-chapter-card {
+    border-radius: 20px;
+    border-top: 1px solid #e5e5e5;
+    border-right: 3px solid #e5e5e5;
+    border-bottom: 10px solid #e5e5e5;
+    border-left: 3px solid #e5e5e5;
+    background: #fff;
   .font-montserrat {
     font-family: var(--font-montserrat), system-ui, sans-serif;
   }
+}
 }
 
 /* =========================
@@ -41,6 +145,7 @@
 
     /* Brand */
     --primary: #0b51ff;
+    --primary2: #007bff;
     --primary-foreground: #ffffff;
 
     --secondary: #ffaf24;
@@ -67,6 +172,20 @@
     --chart-3: 197 37% 24%;
     --chart-4: 43 74% 66%;
     --chart-5: 27 87% 67%;
+    --category-selected-bg: #007bff;
+    --category-selected-border: #0062cc;
+
+    --category-bg: #ffffff;
+    --category-border: #afafaf;
+
+    --category-radius: 31px;
+    --category-shadow: 0 2px 2px 0 rgba(0, 0, 0, 0.2);
+    --sub-bg-container: #f4f4f4;
+    --sub-bg-selected: #ffffff;
+    --sub-text-unselected: #5a5a5a;
+    --sub-radius-container: 37px;
+    --sub-radius-item: 31px;
+    --sub-shadow-selected: 0 4px 4px 0 rgba(0, 0, 0, 0.03);
   }
 
   /* =========================
@@ -124,6 +243,7 @@
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
+  --color-primary2: var(--primary2);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-alt: var(--secondary-alt);

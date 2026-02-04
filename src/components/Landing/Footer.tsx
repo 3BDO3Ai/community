@@ -4,7 +4,7 @@ import Image from "next/image";
 
 export default function Footer() {
   return (
-    <footer className="w-full bg-gray-50 py-12 md:py-20 lg:py-21.5 px-4 md:px-10 lg:px-20 mt-8" >
+    <footer className="w-full bg-gray-50 py-12 md:py-20 lg:py-21.5 px-4 md:px-10 lg:px-20 " >
       <div className=" mx-auto flex flex-col items-center gap-6 md:gap-8">
         <div className="flex flex-col items-center gap-3 md:gap-4">
           <div className="relative w-45 md:w-57.5 h-13.5 md:h-17">

@@ -1,187 +1,202 @@
-import React, { useState } from 'react';
-import { SlidersHorizontal, ChevronDown, ChevronUp, Clock, DollarSign } from 'lucide-react';
+
+"use client"
+
+import React, { useState } from "react"
+import {
+  SlidersHorizontal,
+  ChevronDown,
+  ChevronUp,
+  Clock,
+  DollarSign,
+} from "lucide-react"
+
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import { Slider } from '@/components/ui/slider';
-import { Button } from '@/components/ui/button';
+} from "@/components/ui/dropdown-menu"
 
-export interface FilterState {
-  priceRange: [number, number] | null;
-  durationRange: [number, number] | null;
-}
+import { Slider } from "@/components/ui/slider"
+import { Button } from "@/components/ui/button"
+
+import { FilterState } from "@/types/coursesPageInterfaces"
+import Histogram from "@/components/ui/Histogram"
+const priceData = [10, 20, 45, 30, 60, 80, 65, 40, 55, 70, 50, 40, 35, 60, 40, 20, 40, 30];
+const DURATION_OPTIONS = [
+  { label: "All durations", value: null },
+  { label: "1–7 days", value: [1, 7] },
+  { label: "1–4 weeks", value: [7, 28] },
+  { label: "1–3 months", value: [30, 90] },
+  { label: "3–6 months", value: [90, 180] },
+] as const
 
 interface FilterDropdownProps {
-  filters: FilterState;
-  onFiltersChange: (filters: FilterState) => void;
+  filters: FilterState
+  onFiltersChange: (filters: FilterState) => void
 }
 
 const FilterDropdown: React.FC<FilterDropdownProps> = ({
   filters,
   onFiltersChange,
 }) => {
-  const [isOpen, setIsOpen] = useState(false);
-  const [expandedFilter, setExpandedFilter] = useState<'price' | 'duration' | null>(null);
-  const [localPriceRange, setLocalPriceRange] = useState<[number, number]>(filters.priceRange || [0, 500]);
-  const [localDurationRange, setLocalDurationRange] = useState<[number, number]>(filters.durationRange || [0, 100]);
+  const [isOpen, setIsOpen] = useState(false)
+  const [expanded, setExpanded] = useState<"price" | "duration" | null>(null)
 
-  const hasActiveFilters = filters.priceRange !== null || filters.durationRange !== null;
+  const [localPrice, setLocalPrice] = useState<[number, number]>(
+    filters.priceRange ?? [20, 500]
+  )
 
-  const handleApply = () => {
+  const [localDuration, setLocalDuration] = useState<[number, number] | null>(
+    filters.durationRange
+  )
+
+  const hasActiveFilters = !!filters.priceRange || !!filters.durationRange
+
+  const applyFilters = () => {
     onFiltersChange({
-      priceRange: expandedFilter === 'price' || filters.priceRange ? localPriceRange : null,
-      durationRange: expandedFilter === 'duration' || filters.durationRange ? localDurationRange : null,
-    });
-    setIsOpen(false);
-  };
+      priceRange: localPrice,
+      durationRange: localDuration,
+    })
+    setIsOpen(false)
+  }
 
-  const handleReset = () => {
-    setLocalPriceRange([0, 500]);
-    setLocalDurationRange([0, 100]);
-    onFiltersChange({ priceRange: null, durationRange: null });
-    setExpandedFilter(null);
-  };
+  const resetFilters = () => {
+    setLocalPrice([20, 500])
+    setLocalDuration(null)
+    onFiltersChange({ priceRange: null, durationRange: null })
+    setExpanded(null)
+  }
 
   return (
     <DropdownMenu open={isOpen} onOpenChange={setIsOpen}>
       <DropdownMenuTrigger asChild>
-        <button
-          className={`
-            flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium
-            transition-all duration-200 border
-            ${hasActiveFilters
-              ? 'bg-primary/10 text-primary border-primary/50'
-              : 'bg-card text-foreground border-border hover:border-primary/50'
-            }
-          `}
-        >
+        <button className="filterBtn flex items-center gap-2 px-4 py-2 text-sm">
           <SlidersHorizontal className="w-4 h-4" />
-          <span>Filters</span>
+          Filters
           {hasActiveFilters && (
             <span className="w-2 h-2 rounded-full bg-primary" />
           )}
         </button>
       </DropdownMenuTrigger>
-      
-      <DropdownMenuContent 
-        align="start" 
-        className="w-64 p-4 bg-white  shadow-lg z-50"
+
+      <DropdownMenuContent
+        align="start"
+        className="w-72 p-4 bg-white z-50"
+        style={{
+          borderRadius: "20px",
+          border: "0.5px solid rgba(0,0,0,0.05)",
+          boxShadow: "2px 6px 18px rgba(0,0,0,0.10)",
+        }}
       >
-        {/* Price Filter */}
-        <div className="border-b border-gray-200">
+        {/* ================= PRICE ================= */}
+        <div className="border-b border-gray-100">
           <button
-            onClick={() => setExpandedFilter(expandedFilter === 'price' ? null : 'price')}
-            className="w-full flex items-center justify-between px-4 py-3 hover:bg-muted/30 transition-colors"
+            onClick={() =>
+              setExpanded(expanded === "price" ? null : "price")
+            }
+            className="w-full flex items-center justify-between py-3 text-gray-500"
           >
             <div className="flex items-center gap-2">
               <DollarSign className="w-4 h-4 text-muted-foreground" />
-              <span className="text-sm font-medium text-foreground">Price</span>
+              <span className="text-sm font-medium">Price</span>
             </div>
-            {expandedFilter === 'price' ? (
-              <ChevronUp className="w-4 h-4 text-muted-foreground" />
-            ) : (
-              <ChevronDown className="w-4 h-4 text-muted-foreground" />
-            )}
+            {expanded === "price" ? <ChevronUp /> : <ChevronDown />}
           </button>
-          
-          {expandedFilter === 'price' && (
-            <div className="px-4 pb-4 space-y-4 animate-fade-in">
-              <p className="text-xs text-muted-foreground">Select Price Range</p>
-              <Slider
-                value={localPriceRange}
-                onValueChange={(value) => setLocalPriceRange(value as [number, number])}
-                min={0}
-                max={500}
-                step={10}
-                className="w-full"
-              />
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex-1">
-                  <label className="text-xs text-muted-foreground mb-1 block">Minimum</label>
-                  <div className="px-3 py-2 bg-muted/50 rounded-lg text-sm text-foreground border border-border">
-                    $ {localPriceRange[0]}
-                  </div>
-                </div>
-                <div className="flex-1">
-                  <label className="text-xs text-muted-foreground mb-1 block">Maximum</label>
-                  <div className="px-3 py-2 bg-muted/50 rounded-lg text-sm text-foreground border border-border">
-                    $ {localPriceRange[1]}
-                  </div>
-                </div>
-              </div>
-            </div>
+
+          {expanded === "price" && (
+           <div className="pb-4 space-y-4 animate-fade-in pt-2">
+    <p className="text-xs text-muted-foreground">Select Price Range</p>
+
+    <div className="relative pt-6 px-1">
+      {/* 1. The Visual Bars */}
+      <Histogram 
+        data={priceData} 
+        range={localPrice} 
+        min={20} 
+        max={500} 
+      />
+
+      {/* 2. The Slider positioned over the bars */}
+      <Slider
+        value={localPrice}
+        onValueChange={(v) => setLocalPrice(v as [number, number])}
+        min={20}
+        max={500}
+        step={10}
+        className="relative z-10 top-2.5"
+      />
+    </div>
+
+    <div className="flex gap-3 mt-6">
+      <PriceBox label="Minimum" value={localPrice[0]} />
+      <PriceBox label="Maximum" value={localPrice[1]} />
+    </div>
+  </div>
           )}
         </div>
 
-        {/* Duration Filter */}
-        <div className="border-b border-gray-200">
+        {/* ================= DURATION ================= */}
+        <div className="border-b  border-gray-100">
           <button
-            onClick={() => setExpandedFilter(expandedFilter === 'duration' ? null : 'duration')}
-            className="w-full flex items-center justify-between px-4 py-3 hover:bg-muted/30 transition-colors"
+            onClick={() =>
+              setExpanded(expanded === "duration" ? null : "duration")
+            }
+            className="w-full flex items-center justify-between py-3 text-gray-500"
           >
             <div className="flex items-center gap-2">
               <Clock className="w-4 h-4 text-muted-foreground" />
-              <span className="text-sm font-medium text-foreground">Duration</span>
+              <span className="text-sm font-medium">Duration</span>
             </div>
-            {expandedFilter === 'duration' ? (
-              <ChevronUp className="w-4 h-4 text-muted-foreground" />
-            ) : (
-              <ChevronDown className="w-4 h-4 text-muted-foreground" />
-            )}
+            {expanded === "duration" ? <ChevronUp /> : <ChevronDown />}
           </button>
-          
-          {expandedFilter === 'duration' && (
-            <div className="px-4 pb-4 space-y-4 animate-fade-in">
-              <p className="text-xs text-muted-foreground">Select Duration Range (hours)</p>
-              <Slider
-                value={localDurationRange}
-                onValueChange={(value) => setLocalDurationRange(value as [number, number])}
-                min={0}
-                max={100}
-                step={5}
-                className="w-full"
-              />
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex-1">
-                  <label className="text-xs text-muted-foreground mb-1 block">Minimum</label>
-                  <div className="px-3 py-2 bg-muted/50 rounded-lg text-sm text-foreground border border-border">
-                    {localDurationRange[0]} h
-                  </div>
-                </div>
-                <div className="flex-1">
-                  <label className="text-xs text-muted-foreground mb-1 block">Maximum</label>
-                  <div className="px-3 py-2 bg-muted/50 rounded-lg text-sm text-foreground border border-border">
-                    {localDurationRange[1]} h
-                  </div>
-                </div>
-              </div>
+
+          {expanded === "duration" && (
+            <div className="pb-4 space-y-3 animate-fade-in">
+              {DURATION_OPTIONS.map((opt) => {
+                const isChecked =
+                  JSON.stringify(opt.value) ===
+                  JSON.stringify(localDuration)
+
+                return (
+                  <label
+                    key={opt.label}
+                    className="flex items-center gap-3 cursor-pointer text-sm"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={isChecked}
+                      onChange={() => setLocalDuration(opt.value as [number, number] | null)}
+                      className="accent-primary w-4 h-4"
+                    />
+                    {opt.label}
+                  </label>
+                )
+              })}
             </div>
           )}
         </div>
 
-        {/* Actions */}
-        <div className="flex items-center gap-2 p-3">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleReset}
-            className="flex-1 text-xs"
-          >
+        {/* ================= ACTIONS ================= */}
+        <div className="flex gap-2 pt-3">
+          <Button variant="outline" size="sm" onClick={resetFilters} className="flex-1 border-primary text-primary">
             Reset
           </Button>
-          <Button
-            size="sm"
-            onClick={handleApply}
-            className="flex-1 text-xs bg-primary text-primary-foreground"
-          >
+          <Button size="sm" onClick={applyFilters} className="flex-1">
             Apply
           </Button>
         </div>
       </DropdownMenuContent>
     </DropdownMenu>
-  );
-};
+  )
+}
 
-export default FilterDropdown;
+export default FilterDropdown
+
+const PriceBox = ({ label, value }: { label: string; value: number }) => (
+  <div className="flex-1">
+    <p className="text-[10px] text-muted-foreground mb-1">{label}</p>
+    <div className="px-3 py-2 rounded-lg border border-gray-200 bg-muted/40 text-sm">
+      $ {value}
+    </div>
+  </div>
+)

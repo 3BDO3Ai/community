@@ -87,7 +87,7 @@ const ChapterDialog: React.FC<ChapterDialogProps> = ({
                 className="flex items-center justify-between py-3 px-4 rounded-xl bg-muted/50 hover:bg-muted transition-colors"
               >
                 <div className="flex items-center gap-3">
-                  <span className="w-7 h-7 rounded-full bg-primary text-primary-foreground text-sm font-medium flex items-center justify-center">
+                  <span className="w-7 h-7 rounded-full bg-primary/10 text-primary2 text-sm font-medium flex items-center justify-center">
                     {index + 1}
                   </span>
                   <span className="text-sm font-medium text-foreground">
@@ -106,7 +106,7 @@ const ChapterDialog: React.FC<ChapterDialogProps> = ({
         {/* Footer Actions */}
         <div className="p-6 pt-4 -t ">
           <Button
-            className="w-full h-12 text-base font-semibold"
+            className="dialog-start-course w-full h-12 text-base font-semibold"
             onClick={onStartFree}
           >
             Start Free Now

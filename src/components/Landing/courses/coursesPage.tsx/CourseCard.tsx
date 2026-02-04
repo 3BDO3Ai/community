@@ -23,13 +23,13 @@ const CourseCard: React.FC<CourseCardProps> = ({
   const scrollRef = useRef<HTMLDivElement>(null)
 
   const totalHours = Math.floor(course.duration / 60)
-  const topicsCount = course.purchasable_chapters.reduce(
+  const topicsCount = course.chapters.reduce(
     (sum, ch) => sum + ch.topics_count,
     0
   )
 
   // Calculate total savings if buying full course
-  const totalChapterPrice = course.purchasable_chapters.reduce(
+  const totalChapterPrice = course.chapters.reduce(
     (sum, ch) => sum + ch.price,
     0
   )
@@ -104,11 +104,11 @@ const CourseCard: React.FC<CourseCardProps> = ({
           </div>
 
           {/* Price Badge */}
-          <div className="flex flex-col items-end justify-center shrink-0 bg-primary/5 rounded-lg px-2 h-fit py-4">
+          <div className="flex flex-col items-end justify-center shrink-0 bg-primary2/5 rounded-lg px-2 h-fit py-4">
             <span className="text-xs text-muted-foreground mb-1">
               Full Course
             </span>
-            <span className="text-2xl font-bold text-primary">
+            <span className="text-2xl font-bold text-primary2">
               ${displayPrice}
             </span>
           </div>
@@ -125,13 +125,13 @@ const CourseCard: React.FC<CourseCardProps> = ({
             <div className="flex items-center gap-2">
               <button
                 onClick={() => scroll("left")}
-                className="w-8 h-8 rounded-full   bg-primary/10 flex items-center justify-center hover:bg-muted transition-colors"
+                className="w-8 h-8 rounded-full   bg-primary2/10 flex items-center justify-center hover:bg-muted transition-colors"
               >
-                <ChevronLeft className="w-4 h-4 text-primary" />
+                <ChevronLeft className="w-4 h-4 text-primary2" />
               </button>
               <button
                 onClick={() => scroll("right")}
-                className="w-8 h-8 rounded-full border border-primary bg-primary flex items-center justify-center hover:bg-primary/90 transition-colors"
+                className="w-8 h-8 rounded-full border border-primary2 bg-primary2 flex items-center justify-center hover:bg-primary2/90 transition-colors"
               >
                 <ChevronRight className="w-4 h-4 text-primary-foreground" />
               </button>
@@ -141,15 +141,17 @@ const CourseCard: React.FC<CourseCardProps> = ({
           {/* Scrollable Chapters */}
           <div
             ref={scrollRef}
-            className="flex gap-3 overflow-x-auto scrollbar-hide pb-2"
+            className="flex items-center overflow-x-auto scrollbar-hide pb-2"
             style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
           >
-            {course.purchasable_chapters.map((chapter) => (
+            {course.chapters.map((chapter, index) => {
+                      const isLast = index === course.chapters.length - 1
+             return <>
               <ChapterCard
                 key={chapter.id}
                 chapter={chapter}
                 onBuyClick={(chapterId) => {
-                  const chapter = course.purchasable_chapters.find(
+                  const chapter = course.chapters.find(
                     (ch) => ch.id === chapterId
                   )
                   if (chapter) {
@@ -159,7 +161,12 @@ const CourseCard: React.FC<CourseCardProps> = ({
                   onBuyChapter?.(chapterId)
                 }}
               />
-            ))}
+                {/* Connector Line (except last) */}
+            {!isLast && (
+              <div className="w-8 h-[2px] bg-gray-300 shrink-0" />
+            )}
+             </>
+})}
           </div>
         </div>
 
@@ -177,7 +184,7 @@ const CourseCard: React.FC<CourseCardProps> = ({
           </div>
 
           <Button
-            className="bg-primary hover:bg-primary/90 text-primary-foreground px-6 py-2.5 rounded-lg font-medium whitespace-nowrap"
+            className="startBtn px-6 py-2.5 rounded-lg font-medium whitespace-nowrap"
             onClick={() => onStartLearning?.(course.id)}
           >
             Start Learning Now

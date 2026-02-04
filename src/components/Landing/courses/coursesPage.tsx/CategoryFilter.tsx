@@ -1,45 +1,16 @@
-import React from 'react';
-import { Zap, Settings, Building2, HardHat } from 'lucide-react';
 
-export interface Category {
-  id: string;
-  name: string;
-  icon: React.ReactNode;
-  subcategories?: string[];
-}
+"use client"
 
-export const categories: Category[] = [
-  { 
-    id: 'electrical', 
-    name: 'Electrical', 
-    icon: <Zap className="w-4 h-4" />,
-    subcategories: ['Design', 'Supervision', 'Installation', 'Maintenance']
-  },
-  { 
-    id: 'mechanical', 
-    name: 'Mechanical', 
-    icon: <Settings className="w-4 h-4" />,
-    subcategories: ['HVAC', 'Plumbing', 'Fire Protection']
-  },
-  { 
-    id: 'architectural', 
-    name: 'Architectural', 
-    icon: <Building2 className="w-4 h-4" />,
-    subcategories: ['Interior', 'Exterior', 'Landscape']
-  },
-  { 
-    id: 'construction', 
-    name: 'Construction', 
-    icon: <HardHat className="w-4 h-4" />,
-    subcategories: ['Site Management', 'Safety', 'Materials']
-  },
-];
+import React from "react"
+import { useCategories } from "@/hooks/landing/useCategories"
+import { CATEGORY_UI, SUBCATEGORY_UI } from "./category-ui"
+import type { Category } from "@/types/categories"
 
 interface CategoryFilterProps {
-  selectedCategory: string | null;
-  selectedSubcategory: string | null;
-  onCategoryChange: (categoryId: string | null) => void;
-  onSubcategoryChange: (subcategory: string | null) => void;
+  selectedCategory: any
+  selectedSubcategory: any
+  onCategoryChange: (categoryId: any) => void
+  onSubcategoryChange: (subcategoryId: any) => void
 }
 
 const CategoryFilter: React.FC<CategoryFilterProps> = ({
@@ -48,68 +19,87 @@ const CategoryFilter: React.FC<CategoryFilterProps> = ({
   onCategoryChange,
   onSubcategoryChange,
 }) => {
-  const activeCategory = categories.find(c => c.id === selectedCategory);
+const { data, isLoading } = useCategories()
+ const categories: Category[] = data?.data?.categories ?? []
+
+const activeCategory = categories.find(
+    (c) => c.id === selectedCategory
+  )
+
+  if (isLoading) {
+    return <div className="text-sm text-muted-foreground">Loading…</div>
+  }
 
   return (
-    <div className="space-y-3">
-      {/* Main Categories */}
-      <div className="flex flex-wrap items-center gap-2">
-        {categories.map((category) => (
-          <button
-            key={category.id}
-            onClick={() => {
-              if (selectedCategory === category.id) {
-                onCategoryChange(null);
-                onSubcategoryChange(null);
-              } else {
-                onCategoryChange(category.id);
-                onSubcategoryChange(null);
-              }
-            }}
-            className={`
-              flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium
-              transition-all duration-200 border
-              ${selectedCategory === category.id
-                ? 'bg-primary text-primary-foreground border-primary shadow-md'
-                : 'bg-card text-gray-900 border-gray-200 hover:border-primary/50 hover:bg-muted/50'
-              }
-            `}
-          >
-            {category.icon}
-            <span>{category.name}</span>
-          </button>
-        ))}
-      </div>
+    <div className="space-y-4">
+      {/* ===== MAIN CATEGORIES ===== */}
+      <div className="flex flex-wrap items-center gap-3">
+        {categories.map((category) => {
+          const isSelected = selectedCategory === category.id
+          const ui = CATEGORY_UI[category.title]
 
-      {/* Subcategories - Only show when a category is selected */}
-      {activeCategory && activeCategory.subcategories && (
-        <div className="flex flex-wrap items-center gap-2 pl-2 animate-fade-in">
-          {activeCategory.subcategories.map((sub) => (
+          return (
             <button
-              key={sub}
+              key={category.id}
               onClick={() => {
-                if (selectedSubcategory === sub) {
-                  onSubcategoryChange(null);
+                if (isSelected) {
+                  onCategoryChange(null)
+                  onSubcategoryChange(null)
                 } else {
-                  onSubcategoryChange(sub);
+                  onCategoryChange(category.id)
+                  onSubcategoryChange(null)
                 }
               }}
               className={`
-                flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium
-                transition-all duration-200 border
-                ${selectedSubcategory === sub
-                  ? 'bg-primary/20 text-primary border-primary/50'
-                  : 'bg-muted/30 text-gray-800 border-gray-200 hover:border-primary/30'
-                }
+                category-base
+                flex items-center gap-2 px-4 py-2
+                text-sm font-medium
+                transition-all duration-200
+                ${isSelected
+                  ? "category-selected"
+                  : "category-unselected"}
               `}
             >
-              <span>{sub}</span>
+              {ui?.icon}
+              <span>{category.title}</span>
             </button>
-          ))}
+          )
+        })}
+      </div>
+
+      {/* ===== SUBCATEGORIES ===== */}
+      {activeCategory && (
+        <div className="subcategory-container animate-fade-in">
+          {activeCategory.subcategories.map((sub) => {
+            const isSelected = selectedSubcategory === sub.id
+            const ui = SUBCATEGORY_UI[sub.title]
+
+            return (
+              <button
+                key={sub.id}
+                onClick={() =>
+                  onSubcategoryChange(isSelected ? null : sub.id)
+                }
+                className={`
+                  subcategory-item
+                  flex items-center gap-2 px-3 py-2 text-sm
+                  transition-all duration-200
+                  ${
+                    isSelected
+                      ? "subcategory-selected"
+                      : "subcategory-unselected"
+                  }
+                `}
+              >
+                {ui?.icon}
+                <span>{ui?.label ?? sub.title}</span>
+              </button>
+            )
+          })}
         </div>
       )}
     </div>
-  );
-};
+  )
+}
 
-export default CategoryFilter;
+export default CategoryFilter

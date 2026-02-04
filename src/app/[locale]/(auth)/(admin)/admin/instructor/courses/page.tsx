@@ -160,15 +160,15 @@ export default function Page() {
                 />
               </div>
 
-              <Button variant="outline" className="h-10 gap-2">
+              {/* <Button variant="outline" className="h-10 gap-2">
                 <SlidersHorizontal className="h-4 w-4" />
                 {tPage("filter")}
-              </Button>
+              </Button> */}
 
-              <Button variant="outline" className="h-10 gap-2">
+              {/* <Button variant="outline" className="h-10 gap-2">
                 <ArrowUpDown className="h-4 w-4" />
                 {tPage("sort-by")}
-              </Button>
+              </Button> */}
             </>
           }
           headTitle=""

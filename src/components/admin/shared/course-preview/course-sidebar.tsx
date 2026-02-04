@@ -57,11 +57,29 @@ function MilestoneCard({
   collapsed: boolean
 }) {
   const t = useTranslations("taskPreview")
+  const { milestones } = useTaskPreview()
   const isGoalsMilestone = milestone.milestone_type === "goals"
 
-  const milestoneTitle = isGoalsMilestone
-    ? t("goalsMilestoneTitle")
-    : milestone.title
+  // Hardcoded milestone names based on order
+  const getMilestoneTitle = () => {
+    if (isGoalsMilestone) return t("goalsMilestoneTitle")
+    
+    const milestoneNames = [
+      "Foundation",
+      "The Task", 
+      "Input Collection",
+      "Task Processing",
+      "Practice"
+    ]
+    
+    // Adjust index if Goals milestone is present at index 0
+    const hasGoals = milestones[0]?.milestone_type === "goals"
+    const actualIndex = hasGoals ? milestoneIndex - 1 : milestoneIndex
+    
+    return milestoneNames[actualIndex] || milestone.title
+  }
+
+  const milestoneTitle = getMilestoneTitle()
 
   if (collapsed) {
     return (

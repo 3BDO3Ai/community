@@ -13,7 +13,9 @@ import {
   SelectTrigger,
   SelectValue,
   SelectContent,
-  SelectItem
+  SelectItem,
+  SelectGroup,
+  SelectLabel
 } from "@/components/ui/select"
 
 import { Plus, ChevronDown } from "lucide-react"
@@ -37,11 +39,15 @@ import {
   getCategories,
   type CategoryDto
 } from "@/services/instructor/categories.api"
+import { useProfile } from "@/hooks/auth/useProfile"
 
 export default function CoursesHeaderActions() {
   const router = useRouter()
   const locale = useLocale()
   const t = useTranslations("adminInstructorShell.courses-page")
+
+  const { data: profileData, isLoading: isProfileLoading } = useProfile()
+  const isSupervisor = profileData?.data?.role_name === "superVisor"
 
   const [open, setOpen] = React.useState(false)
   const [courseName, setCourseName] = React.useState("")
@@ -91,7 +97,7 @@ export default function CoursesHeaderActions() {
 
   return (
     <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
-      <DropdownMenu>
+      {/* <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button
             variant="outline"
@@ -110,14 +116,17 @@ export default function CoursesHeaderActions() {
             {t("export-csv")}
           </DropdownMenuItem>
         </DropdownMenuContent>
-      </DropdownMenu>
+      </DropdownMenu> */}
 
-      <Button
-        className="w-full gap-2 bg-secondary hover:bg-secondary-alt sm:w-auto"
-        onClick={onOpen}
-      >
-        <Plus className="h-4 w-4" /> {t("create-new-course")}
-      </Button>
+      {!isSupervisor && !isProfileLoading && (
+        <Button
+          className="w-full gap-2 bg-secondary hover:bg-secondary-alt sm:w-auto"
+          onClick={onOpen}
+        >
+          <Plus className="h-4 w-4" /> {t("create-new-course")}
+        </Button>
+      )}
+
 
       <Dialog
         open={open}
@@ -131,7 +140,7 @@ export default function CoursesHeaderActions() {
       >
         <DialogContent className="sm:max-w-[720px] bg-white">
           <DialogHeader>
-            <DialogTitle>{t("create-new-course")}</DialogTitle>
+            <DialogTitle>{t("create-new-course")} map</DialogTitle>
           </DialogHeader>
 
           <form onSubmit={onSubmit} className="space-y-4">
@@ -275,19 +284,26 @@ export default function CoursesHeaderActions() {
                         Loading...
                       </div>
                     ) : categories.length ? (
-                      categories.map((c) => (
-                        <SelectItem
-                          key={c.id}
-                          value={String(c.id)}
-                          className={cn(
-                            "cursor-pointer rounded-lg px-3 py-2 text-sm",
-                            "focus:bg-secondary focus:text-white",
-                            "data-[highlighted]:bg-secondary data-[highlighted]:text-white",
-                            "data-[state=checked]:bg-secondary/10 data-[state=checked]:text-secondary"
-                          )}
-                        >
-                          {c.title}
-                        </SelectItem>
+                      categories.map((category) => (
+                        <SelectGroup key={category.id}>
+                          <SelectLabel className="px-3 py-2 text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                            {category.title}
+                          </SelectLabel>
+                          {category.subcategories.map((subcategory) => (
+                            <SelectItem
+                              key={subcategory.id}
+                              value={String(subcategory.id)}
+                              className={cn(
+                                "cursor-pointer rounded-lg px-3 py-2 text-sm pl-6",
+                                "focus:bg-secondary focus:text-white",
+                                "data-[highlighted]:bg-secondary data-[highlighted]:text-white",
+                                "data-[state=checked]:bg-secondary/10 data-[state=checked]:text-secondary"
+                              )}
+                            >
+                              {subcategory.title}
+                            </SelectItem>
+                          ))}
+                        </SelectGroup>
                       ))
                     ) : (
                       <div className="px-3 py-2 text-sm text-muted-foreground">
@@ -305,7 +321,7 @@ export default function CoursesHeaderActions() {
                 className="w-full sm:w-auto bg-white border border-secondary hover:bg-secondary text-secondary hover:text-white"
                 disabled={!isValid}
               >
-                {t("open-pre-articulation-map")}
+                {t("continue")}
               </Button>
             </DialogFooter>
           </form>

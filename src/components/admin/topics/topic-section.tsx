@@ -80,14 +80,17 @@ export default function TopicSection({
   topicId: _topicId,
   topicIndex,
   control,
-  removeTopic
+  removeTopic,
+  isOpen,
+  onToggle
 }: {
   topicId: string
   topicIndex: number
   control: Control<CourseMapFormValues>
   removeTopic: UseFieldArrayRemove
+  isOpen: boolean
+  onToggle: () => void
 }) {
-  const [open, setOpen] = React.useState(true)
   const tAddTopic = useTranslations("adminInstructorShell.add-topic")
 
   const tasksFA = useFieldArray({
@@ -137,7 +140,8 @@ export default function TopicSection({
       name,
       level,
       value: Number(valueStr),
-      type: "slide_lesson"
+      type: "slide_lesson",
+      has_content: false
     })
 
     setTaskDraft((p) => ({ ...p, name: "", value: "" }))
@@ -147,12 +151,12 @@ export default function TopicSection({
   return (
     <Card className="shadow-none border border-base-gray ">
       <CardContent className="p-4">
-        <Collapsible open={open} onOpenChange={setOpen}>
+        <Collapsible open={isOpen} onOpenChange={onToggle}>
           <div className="flex items-center justify-between gap-3">
             <div className="flex min-w-0 items-center gap-2 flex-1">
               <CollapsibleTrigger asChild>
                 <button type="button" className="shrink-0">
-                  {open ? (
+                  {isOpen ? (
                     <ChevronUp className="h-4 w-4" />
                   ) : (
                     <ChevronDown className="h-4 w-4" />
@@ -196,7 +200,7 @@ export default function TopicSection({
             </Button>
           </div>
 
-          <CollapsibleContent className="mt-4 space-y-4">
+          <CollapsibleContent className="mt-4 space-y-4 data-[state=closed]:hidden data-[state=open]:block">
             <Card className="rounded-2xl border border-orange-400/60">
               <CardContent className="p-4 space-y-3">
                 <div className="flex gap-2">
@@ -337,7 +341,7 @@ export default function TopicSection({
                   <Card
                     key={task.id}
                     className={cn(
-                      "rounded-2xl border bg-white shadow-none transition-colors hover:bg-muted/10",
+                      "rounded-2xl border bg-white shadow-none hover:bg-muted/10",
                       levelBorder(currentLevel)
                     )}
                   >

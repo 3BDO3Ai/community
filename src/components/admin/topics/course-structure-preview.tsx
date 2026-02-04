@@ -223,43 +223,45 @@ function TopicNode({
 
   return (
     <Collapsible defaultOpen={defaultOpen}>
-      <div className="relative rounded-2xl bg-muted/30 px-3 py-3">
-        <div className="absolute start-0 top-3 bottom-3 w-[3px] rounded-full bg-secondary/70" />
+      <div className="relative rounded-2xl px-3 py-3">
+        <div className="relative rounded-2xl bg-primary/10 px-3 py-3">
+          <div className="absolute start-0 top-3 bottom-3 w-[3px] rounded-full bg-secondary/70" />
 
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <CollapsibleTrigger asChild>
-            <button
-              type="button"
-              className="group flex min-w-0 items-center gap-3 text-left"
-            >
-              <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white">
-                <Folder className="h-5 w-5 text-foreground" />
-              </div>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <CollapsibleTrigger asChild>
+              <button
+                type="button"
+                className="group flex min-w-0 items-center gap-3 text-left"
+              >
+                <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white">
+                  <Folder className="h-5 w-5 text-foreground" />
+                </div>
 
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <div className="min-w-0 truncate font-semibold text-foreground">
-                    {topic.name}
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <div className="min-w-0 truncate font-semibold text-foreground">
+                      {topic.name}
+                    </div>
                   </div>
                 </div>
-              </div>
 
-              <ChevronDown className="mt-1 h-4 w-4 shrink-0 opacity-70 transition-transform group-data-[state=open]:rotate-180" />
-            </button>
-          </CollapsibleTrigger>
+                <ChevronDown className="mt-1 h-4 w-4 shrink-0 opacity-70 group-data-[state=open]:rotate-180" />
+              </button>
+            </CollapsibleTrigger>
 
-          <div className="flex flex-wrap items-center gap-2 sm:justify-end">
-            <Pill className="border-border bg-white text-muted-foreground">
-              {tAddTopic("value")}: {computedTopicValue}
-            </Pill>
+            <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+              <Pill className="border-border bg-white text-muted-foreground">
+                {tAddTopic("value")}: {computedTopicValue}
+              </Pill>
 
-            <Pill className="border-border bg-white text-muted-foreground">
-              {tAddTopic("tasks")}: {tasksCount}
-            </Pill>
+              <Pill className="border-border bg-white text-muted-foreground">
+                {tAddTopic("tasks")}: {tasksCount}
+              </Pill>
+            </div>
           </div>
         </div>
 
-        <CollapsibleContent className="mt-3">
+        <CollapsibleContent className="mt-3 data-[state=closed]:hidden data-[state=open]:block">
           <div className="relative ms-3 space-y-2 ps-4">
             {topic.tasks?.map((task: CourseMapFormTask, taskIndex: number) => {
               console.log({ task })
@@ -309,7 +311,6 @@ function TopicNode({
                   className={cn(
                     "relative w-full text-left",
                     "rounded-xl bg-white px-3 py-2",
-                    "transition-colors",
                     isClickable && [
                       "cursor-pointer",
                       "hover:bg-base-gray",

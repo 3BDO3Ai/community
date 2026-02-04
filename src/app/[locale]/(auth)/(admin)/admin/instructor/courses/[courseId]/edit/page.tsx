@@ -14,12 +14,16 @@ import { useUpdateCourseMap } from "@/hooks/instructor/useUpdateCourseMap"
 import toApiTopics from "@/types/toApiTopics"
 import { CourseMapFormValues } from "@/types/admin/courses/coursesTypes"
 import { Spinner } from "@/components/ui/Spinner"
+import { useProfile } from "@/hooks/auth/useProfile"
 
 export default function Page() {
   const locale = useLocale()
   const params = useParams()
   const courseId = params.courseId as string
   const tAddTopic = useTranslations("adminInstructorShell.add-topic")
+
+  const { data: profileData, isLoading: isProfileLoading } = useProfile()
+  const isSupervisor = profileData?.data?.role_name === "superVisor"
 
   const { data: courseData, isLoading, isError } = useCourseMap(courseId)
 
@@ -152,9 +156,11 @@ export default function Page() {
       />
 
       <div className="flex w-full flex-col gap-2 lg:flex-row">
-        <div className="w-full rounded-lg bg-white p-4 shadow-sm">
-          <TopicsTasksForm form={form} showCourseName />
-        </div>
+        {!isSupervisor && !isProfileLoading && (
+          <div className="w-full rounded-lg bg-white p-4 shadow-sm">
+            <TopicsTasksForm form={form} showCourseName />
+          </div>
+        )}
 
         <div className="w-full rounded-lg bg-white">
           <CourseStructurePreview

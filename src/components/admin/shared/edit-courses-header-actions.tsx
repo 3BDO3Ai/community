@@ -28,7 +28,7 @@ export default function EditCoursesHeaderActions({
 
   return (
     <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
-      <DropdownMenu>
+      {/* <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button
             variant="outline"
@@ -47,7 +47,7 @@ export default function EditCoursesHeaderActions({
             {t("export-csv")}
           </DropdownMenuItem>
         </DropdownMenuContent>
-      </DropdownMenu>
+      </DropdownMenu> */}
 
       <Button
         className="w-full flex justify-center items-center gap-2 bg-secondary hover:bg-secondary-alt sm:w-auto"

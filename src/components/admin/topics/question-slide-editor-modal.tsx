@@ -216,22 +216,37 @@ export default function QuestionSlideEditorModal({
           <div className="space-y-6 sm:space-y-8">
             {/* Question title */}
             <div className="space-y-2 sm:space-y-3">
-              <label className="text-sm sm:text-base font-semibold text-slate-700">
-                {t("question-title")} *
-              </label>
+              <div className="flex items-center justify-between">
+                <label className="text-sm sm:text-base font-semibold text-slate-700">
+                  {t("question-title")} *
+                </label>
+                <span className={cn(
+                  "text-xs sm:text-sm",
+                  questionTitle.length > 88 ? "text-red-500 font-semibold" : "text-slate-400"
+                )}>
+                  {questionTitle.length}/88
+                </span>
+              </div>
               <Input
                 value={questionTitle}
                 onChange={(e) => setQuestionTitle(e.target.value)}
                 placeholder={t("question-title-placeholder")}
                 required
+                maxLength={88}
                 className={cn(
                   "h-11 sm:h-12 md:h-14 text-sm sm:text-base md:text-lg",
                   "rounded-xl border-black/[0.08] bg-white",
                   "shadow-[0_1px_2px_rgba(0,0,0,0.04)]",
                   "focus-visible:border-[var(--primary)]/30 focus-visible:ring-2 focus-visible:ring-[var(--primary)]/20",
-                  "transition-all duration-200"
+                  "transition-all duration-200",
+                  questionTitle.length > 88 && "border-red-300 focus-visible:border-red-400 focus-visible:ring-red-200"
                 )}
               />
+              {questionTitle.length > 88 && (
+                <p className="text-xs text-red-500 mt-1">
+                  Character limit exceeded. Maximum 88 characters allowed.
+                </p>
+              )}
             </div>
 
             {/* Choices */}
@@ -475,30 +490,48 @@ export default function QuestionSlideEditorModal({
                         )}
 
                         {/* Choice text - required when text-only, optional when with images */}
-                        <Input
-                          value={c.text}
-                          onChange={(e) =>
-                            updateChoice(i, { text: e.target.value })
-                          }
-                          placeholder={
-                            withImages
-                              ? t("choice-text-placeholder", { n: i + 1 })
-                              : t("choice-text-required-placeholder", {
-                                  n: i + 1
-                                })
-                          }
-                          required={!withImages}
-                          className={cn(
-                            "text-sm sm:text-base",
-                            "rounded-lg border-black/[0.06]",
-                            "focus-visible:bg-white focus-visible:border-[var(--primary)]/30",
-                            "focus-visible:ring-2 focus-visible:ring-[var(--primary)]/20",
-                            "transition-all duration-200",
-                            withImages
-                              ? "h-10 sm:h-11 bg-slate-50/50"
-                              : "h-12 sm:h-14 bg-white"
+                        <div className="space-y-1">
+                          <div className="flex items-center justify-between mb-1">
+                            <span className="text-xs text-slate-500">Choice text</span>
+                            <span className={cn(
+                              "text-xs",
+                              c.text.length > 88 ? "text-red-500 font-semibold" : "text-slate-400"
+                            )}>
+                              {c.text.length}/88
+                            </span>
+                          </div>
+                          <Input
+                            value={c.text}
+                            onChange={(e) =>
+                              updateChoice(i, { text: e.target.value })
+                            }
+                            placeholder={
+                              withImages
+                                ? t("choice-text-placeholder", { n: i + 1 })
+                                : t("choice-text-required-placeholder", {
+                                    n: i + 1
+                                  })
+                            }
+                            required={!withImages}
+                            maxLength={88}
+                            className={cn(
+                              "text-sm sm:text-base",
+                              "rounded-lg border-black/[0.06]",
+                              "focus-visible:bg-white focus-visible:border-[var(--primary)]/30",
+                              "focus-visible:ring-2 focus-visible:ring-[var(--primary)]/20",
+                              "transition-all duration-200",
+                              withImages
+                                ? "h-10 sm:h-11 bg-slate-50/50"
+                                : "h-12 sm:h-14 bg-white",
+                              c.text.length > 88 && "border-red-300 focus-visible:border-red-400 focus-visible:ring-red-200"
+                            )}
+                          />
+                          {c.text.length > 88 && (
+                            <p className="text-xs text-red-500">
+                              Character limit exceeded
+                            </p>
                           )}
-                        />
+                        </div>
                       </div>
                     </div>
                   )
@@ -508,22 +541,37 @@ export default function QuestionSlideEditorModal({
 
             {/* Explanation */}
             <div className="space-y-2 sm:space-y-3">
-              <label className="text-sm sm:text-base font-semibold text-slate-700">
-                {t("explanation-title")}
-              </label>
+              <div className="flex items-center justify-between">
+                <label className="text-sm sm:text-base font-semibold text-slate-700">
+                  {t("explanation-title")}
+                </label>
+                <span className={cn(
+                  "text-xs sm:text-sm",
+                  explanation.length > 88 ? "text-red-500 font-semibold" : "text-slate-400"
+                )}>
+                  {explanation.length}/88
+                </span>
+              </div>
               <textarea
                 className={cn(
                   "w-full rounded-xl border border-black/[0.08] bg-white",
                   "px-4 sm:px-5 py-3 sm:py-4 text-sm sm:text-base md:text-lg",
                   "shadow-[0_1px_2px_rgba(0,0,0,0.04)]",
                   "focus-visible:border-[var(--primary)]/30 focus-visible:ring-2 focus-visible:ring-[var(--primary)]/20",
-                  "outline-none transition-all duration-200 resize-none"
+                  "outline-none transition-all duration-200 resize-none",
+                  explanation.length > 88 && "border-red-300 focus-visible:border-red-400 focus-visible:ring-red-200"
                 )}
                 rows={4}
                 value={explanation}
                 onChange={(e) => setExplanation(e.target.value)}
                 placeholder={t("explanation-placeholder")}
+                maxLength={88}
               />
+              {explanation.length > 88 && (
+                <p className="text-xs text-red-500 mt-1">
+                  Character limit exceeded. Maximum 88 characters allowed.
+                </p>
+              )}
             </div>
           </div>
         </div>

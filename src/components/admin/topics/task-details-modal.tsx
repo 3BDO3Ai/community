@@ -370,16 +370,14 @@ function buildSavePayload(
     goals: goals.filter((g) => g.trim().length > 0),
     milestones: milestones
       .filter((m) => {
-        // Include milestone if it has custom title, description, or slides
-        const hasCustomTitle = m.milestoneTitle?.trim() && m.milestoneTitle.trim() !== m.label
-        const hasDescription = m.description?.trim()
+        // Include milestone only if it has slides
         const hasSlides = m.slides && m.slides.length > 0
-        return hasCustomTitle || hasDescription || hasSlides
+        return hasSlides
       })
       .map((m) => ({
-        title: (m.milestoneTitle?.trim() || m.label).trim(),
-        description: m.description ?? "",
-        study_time: secondsFromDescription(m.description ?? ""),
+        title: m.label,
+        description: "",
+        study_time: 1,
         milestone_type: m.milestoneType ?? "standard",
         slides: sortSlides(m.slides ?? []).map(toSlidePayload)
       }))
@@ -403,6 +401,7 @@ export default function TaskDetailsModal({
   const query = useTaskContent(courseId, taskId, open)
   const loading = query.isLoading || query.isFetching
   const error = query.isError
+  const topicId = (query.data as any)?.data?.task?.topic_id
 
   const [title, setTitle] = React.useState(initialTaskTitle ?? "")
   const [goals, setGoals] = React.useState<string[]>(
@@ -852,6 +851,9 @@ export default function TaskDetailsModal({
         }}
         initial={videoInitial}
         onSave={onSaveVideoSlide}
+        courseId={courseId}
+        taskId={taskId}
+        topicId={topicId}
       />
 
       <QuestionSlideEditorModal
@@ -1253,16 +1255,6 @@ function MilestonePanel({
       >
         <div className="flex flex-col items-start sm:flex-row sm:items-center gap-1 sm:gap-6 min-w-0 flex-1">
           <div className="text-sm truncate">{t(milestone.label)}</div>
-
-          <div className="flex items-center gap-1.5 sm:gap-2 rounded-md border border-base-gray bg-white px-2 sm:px-3 py-1 sm:py-2 text-xs sm:text-sm text-muted-foreground">
-            <Clock className="h-3 w-3 sm:h-4 sm:w-4" />
-            <span className="text-foreground">
-              {formatDuration(seconds, t("min"), t("sec"))}
-            </span>
-            <span className="italic text-[10px] sm:text-xs hidden xs:inline">
-              {t("auto-calc")}
-            </span>
-          </div>
         </div>
 
         <ChevronDown
@@ -1276,37 +1268,6 @@ function MilestonePanel({
       {milestone.open ? (
         <div className="border-t border-base-gray bg-white">
           <div className="px-3 sm:px-6 py-4 sm:py-6">
-            {/* Editable milestone info */}
-            <div className="grid gap-3 sm:gap-4 sm:grid-cols-12 mb-4 sm:mb-6">
-              <div className="sm:col-span-12 space-y-1.5 sm:space-y-2">
-                <div className="text-xs sm:text-sm font-medium">
-                  {t("milestone-title")}
-                </div>
-                <Input
-                  value={milestone.milestoneTitle}
-                  onChange={(e) => onUpdate({ milestoneTitle: e.target.value })}
-                  placeholder={t("milestone-title-placeholder")}
-                  className="text-sm sm:text-base h-9 sm:h-10"
-                />
-              </div>
-
-              <div className="sm:col-span-12 space-y-1.5 sm:space-y-2">
-                <div className="text-xs sm:text-sm font-medium">
-                  {t("description")}
-                </div>
-                <textarea
-                  className={cn(
-                    "w-full rounded-md border border-base-gray bg-white px-2 sm:px-3 py-2 text-xs sm:text-sm",
-                    "focus-visible:border-secondary focus-visible:ring-2 focus-visible:ring-secondary/30 outline-none"
-                  )}
-                  rows={3}
-                  value={milestone.description}
-                  onChange={(e) => onUpdate({ description: e.target.value })}
-                  placeholder={t("description-placeholder")}
-                />
-              </div>
-            </div>
-
             {milestone.slides.length ? (
               <div className="space-y-2 sm:space-y-4">
                 {[...milestone.slides]

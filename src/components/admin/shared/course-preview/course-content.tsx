@@ -37,9 +37,27 @@ export default function CourseContent() {
   const isGoalsMilestone = currentMilestone.milestone_type === "goals"
   const isPracticeMilestone = currentMilestone.milestone_type === "standard"
   const isPracticeTask1 = currentSlide.slide_type === "practice_task_1"
-  const milestoneTitle = isGoalsMilestone
-    ? t("goalsMilestoneTitle")
-    : currentMilestone.title
+  
+  const getMilestoneTitle = () => {
+    if (isGoalsMilestone) return t("goalsMilestoneTitle")
+    
+    const milestoneNames = [
+      "Foundation",
+      "The Task",
+      "Input Collection",
+      "Task Processing",
+      "Practice"
+    ]
+    
+    // Find the actual milestone index (excluding goals)
+    const { milestones, currentMilestoneIndex } = useTaskPreview()
+    const hasGoals = milestones[0]?.milestone_type === "goals"
+    const actualIndex = hasGoals ? currentMilestoneIndex - 1 : currentMilestoneIndex
+    
+    return milestoneNames[actualIndex] || currentMilestone.title
+  }
+  
+  const milestoneTitle = getMilestoneTitle()
 
   return (
     <div className="flex-1 flex flex-col px-8 py-8">

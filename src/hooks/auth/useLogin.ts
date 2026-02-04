@@ -42,7 +42,12 @@ export const useLogin = () => {
 
       toast.success(response.message || "Login successful")
 
-      router.push("/")
+      // Redirect based on user role
+      if (role === "teacher" || role === "supervisor") {
+        router.push("/admin/instructor/courses")
+      } else {
+        router.push("/")
+      }
     },
 
     onError: (error: any) => {

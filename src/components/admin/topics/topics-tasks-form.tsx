@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input"
 import { Plus } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useTranslations } from "next-intl"
+import { Reorder } from "framer-motion"
 
 import TopicSection from "./topic-section"
 import { CourseMapFormValues } from "@/types/admin/courses/coursesTypes"
@@ -40,6 +41,7 @@ export default function TopicsTasksForm({
 
   const topicsFA = useFieldArray({ control, name: "topics" })
 
+  const [openTopicId, setOpenTopicId] = React.useState<string | null>(null)
   const [topicDraft, setTopicDraft] = React.useState({ name: "", value: "" })
   const [topicErrors, setTopicErrors] = React.useState<{
     name?: TopicErrorKey
@@ -159,27 +161,50 @@ export default function TopicsTasksForm({
             <div className="sm:col-span-12">
               <Button
                 type="button"
-                className="w-full gap-2 bg-black"
+                className="w-full gap-2 bg-primary hover:bg-black"
                 onClick={addTopic}
               >
-                <Plus className="h-4 w-4" /> {tAddTopic("add-new")}
+                <Plus className="h-4 w-4" /> {tAddTopic("add")}
               </Button>
             </div>
           </div>
         </CardContent>
       </Card>
 
-      <div className="space-y-3">
+      <Reorder.Group
+        axis="y"
+        values={topicsFA.fields}
+        onReorder={(newOrder) => {
+          const reorderedTopics = newOrder.map((item) => {
+            const index = topicsFA.fields.findIndex((f) => f.id === item.id)
+            return topicsFA.fields[index]
+          })
+          topicsFA.replace(reorderedTopics as any)
+        }}
+        className="space-y-3"
+      >
         {topicsFA.fields.map((topicField, topicIndex) => (
-          <TopicSection
+          <Reorder.Item
             key={topicField.id}
-            topicId={topicField.id}
-            topicIndex={topicIndex}
-            control={control}
-            removeTopic={topicsFA.remove}
-          />
+            value={topicField}
+            layout="position"
+            className="cursor-move"
+          >
+            <TopicSection
+              topicId={topicField.id}
+              topicIndex={topicIndex}
+              control={control}
+              removeTopic={topicsFA.remove}
+              isOpen={openTopicId === topicField.id}
+              onToggle={() => {
+                setOpenTopicId(
+                  openTopicId === topicField.id ? null : topicField.id
+                )
+              }}
+            />
+          </Reorder.Item>
         ))}
-      </div>
+      </Reorder.Group>
     </form>
   )
 }

@@ -245,9 +245,17 @@ export default function TextSlideEditorModal({
           <div className="space-y-6 sm:space-y-8">
             {/* Title Field */}
             <div className="space-y-2 sm:space-y-3">
-              <label className="text-sm sm:text-base font-semibold text-slate-700">
-                {t("title")} *
-              </label>
+              <div className="flex items-center justify-between">
+                <label className="text-sm sm:text-base font-semibold text-slate-700">
+                  {t("title")} *
+                </label>
+                <span className={cn(
+                  "text-xs sm:text-sm",
+                  draft.title.length > 88 ? "text-red-500 font-semibold" : "text-slate-400"
+                )}>
+                  {draft.title.length}/88
+                </span>
+              </div>
               <Input
                 value={draft.title}
                 onChange={(e) =>
@@ -255,14 +263,21 @@ export default function TextSlideEditorModal({
                 }
                 placeholder={t("title-placeholder")}
                 required
+                maxLength={88}
                 className={cn(
                   "h-11 sm:h-12 md:h-14 text-sm sm:text-base md:text-lg",
                   "rounded-xl border-black/[0.08] bg-white",
                   "shadow-[0_1px_2px_rgba(0,0,0,0.04)]",
                   "focus-visible:border-[var(--primary)]/30 focus-visible:ring-2 focus-visible:ring-[var(--primary)]/20",
-                  "transition-all"
+                  "transition-all",
+                  draft.title.length > 88 && "border-red-300 focus-visible:border-red-400 focus-visible:ring-red-200"
                 )}
               />
+              {draft.title.length > 88 && (
+                <p className="text-xs text-red-500 mt-1">
+                  Character limit exceeded. Maximum 88 characters allowed.
+                </p>
+              )}
             </div>
 
             {/* Description Field */}

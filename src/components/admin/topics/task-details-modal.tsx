@@ -107,7 +107,7 @@ const MILESTONE_DEFS: MilestoneDef[] = [
     leftButtonLabelKey: "add-text-slide",
     leftButtonMax: 3,
     videoMax: 1,
-    questionMax: 1
+    questionMax: 5
   },
   {
     key: "the_task",
@@ -116,7 +116,7 @@ const MILESTONE_DEFS: MilestoneDef[] = [
     leftButtonLabelKey: "add-text-slide",
     leftButtonMax: 3,
     videoMax: 1,
-    questionMax: 1
+    questionMax: 5
   },
   {
     key: "input_collection",
@@ -125,7 +125,7 @@ const MILESTONE_DEFS: MilestoneDef[] = [
     leftButtonLabelKey: "add-input-slide",
     leftButtonMax: 3,
     videoMax: 1,
-    questionMax: 1
+    questionMax: 5
   },
   {
     key: "task_processing",
@@ -134,7 +134,7 @@ const MILESTONE_DEFS: MilestoneDef[] = [
     leftButtonLabelKey: "add-text-slide",
     leftButtonMax: 3,
     videoMax: 1,
-    questionMax: 1
+    questionMax: 5
   },
   {
     key: "practice",

@@ -18,6 +18,7 @@ export const useLogin = () => {
     onSuccess: (response) => {
       const token = response.data?.token
       const role = response.data?.usertype
+      const roleName = response.data?.role_name
       const user = response.data
 
       if (!token) {
@@ -42,8 +43,8 @@ export const useLogin = () => {
 
       toast.success(response.message || "Login successful")
 
-      // Redirect based on user role
-      if (role === "teacher" || role === "supervisor") {
+      // Redirect based on user role_name
+      if (roleName === "teacher" || roleName === "superVisor") {
         router.push("/admin/instructor/courses")
       } else {
         router.push("/")

@@ -5,7 +5,11 @@ import { updateCourseMap } from "@/services/instructor/course-map.api"
 import type { CreateCourseMapDto } from "@/types/admin/courses/coursesTypes"
 import nProgress from "nprogress"
 
-export const useUpdateCourseMap = (courseId: number | string, locale: string) => {
+export const useUpdateCourseMap = (
+  courseId: number | string,
+  locale: string,
+  onSuccessCallback?: () => void
+) => {
   const router = useRouter()
   const queryClient = useQueryClient()
 
@@ -14,11 +18,17 @@ export const useUpdateCourseMap = (courseId: number | string, locale: string) =>
       updateCourseMap(courseId, payload),
     onSuccess: (res) => {
       if (res.data.success) {
-        toast.success(res?.data?.message ?? "Course updated")
         queryClient.invalidateQueries({ queryKey: ["course-map", courseId] })
-        nProgress.start()
-        router.push(`/${locale}/admin/instructor/courses`)
-        router.refresh()
+        
+        // If callback provided, call it instead of redirecting immediately
+        if (onSuccessCallback) {
+          onSuccessCallback()
+        } else {
+          toast.success(res?.data?.message ?? "Course updated")
+          nProgress.start()
+          router.push(`/${locale}/admin/instructor/courses`)
+          router.refresh()
+        }
       } else {
         toast.error(res?.data?.message ?? "")
       }

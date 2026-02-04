@@ -15,12 +15,16 @@ import toApiTopics from "@/types/toApiTopics"
 import { CourseMapFormValues } from "@/types/admin/courses/coursesTypes"
 import { Spinner } from "@/components/ui/Spinner"
 import { useProfile } from "@/hooks/auth/useProfile"
+import { useRouter } from "next/navigation"
+import nProgress from "nprogress"
 
 export default function Page() {
   const locale = useLocale()
+  const router = useRouter()
   const params = useParams()
   const courseId = params.courseId as string
   const tAddTopic = useTranslations("adminInstructorShell.add-topic")
+  const [showPublishDialog, setShowPublishDialog] = React.useState(false)
 
   const { data: profileData, isLoading: isProfileLoading } = useProfile()
   const isSupervisor = profileData?.data?.role_name === "superVisor"
@@ -76,7 +80,15 @@ export default function Page() {
   const courseName =
     (courseData as any)?.course?.name ?? (courseData as any)?.name ?? ""
 
-  const updateMap = useUpdateCourseMap(courseId, locale)
+  const handleRedirect = () => {
+    nProgress.start()
+    router.push(`/${locale}/admin/instructor/courses`)
+    router.refresh()
+  }
+
+  const updateMap = useUpdateCourseMap(courseId, locale, () => {
+    setShowPublishDialog(true)
+  })
 
   const onSave = form.handleSubmit((values) => {
     const topicsWithComputedValue = (values.topics ?? []).map((topic) => {
@@ -150,6 +162,9 @@ export default function Page() {
           <EditCoursesHeaderActions
             onSave={onSave}
             isSaving={updateMap.isPending}
+            showPublishDialog={showPublishDialog}
+            setShowPublishDialog={setShowPublishDialog}
+            onContinue={handleRedirect}
           />
         }
         backHref={`/${locale}/admin/instructor/courses`}

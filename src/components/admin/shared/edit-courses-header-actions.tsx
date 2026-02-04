@@ -23,20 +23,29 @@ import { Spinner } from "@/components/ui/Spinner"
 
 export default function EditCoursesHeaderActions({
   onSave,
-  isSaving
+  isSaving,
+  showPublishDialog,
+  setShowPublishDialog,
+  onContinue
 }: {
   onSave: () => void
   isSaving?: boolean
+  showPublishDialog?: boolean
+  setShowPublishDialog?: (show: boolean) => void
+  onContinue?: () => void
 }) {
   const t = useTranslations("adminInstructorShell.courses-page")
-  const [showPublishDialog, setShowPublishDialog] = React.useState(false)
 
   const exportPdf = () => console.log("Export PDF")
   const exportCsv = () => console.log("Export CSV")
 
   const handlePublish = () => {
     onSave()
-    setShowPublishDialog(true)
+  }
+
+  const handleContinue = () => {
+    setShowPublishDialog?.(false)
+    onContinue?.()
   }
 
   return (
@@ -72,31 +81,33 @@ export default function EditCoursesHeaderActions({
         <Save className="h-4 w-4" /> {t("publish")}
       </Button>
 
-      <Dialog open={showPublishDialog} onOpenChange={setShowPublishDialog}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <div className="flex items-center justify-center mb-4">
-              <div className="rounded-full bg-green-100 p-3">
-                <CheckCircle className="h-8 w-8 text-green-600" />
+      {showPublishDialog !== undefined && setShowPublishDialog && (
+        <Dialog open={showPublishDialog} onOpenChange={setShowPublishDialog}>
+          <DialogContent className="sm:max-w-md bg-white border border-gray-200 shadow-lg">
+            <DialogHeader>
+              <div className="flex items-center justify-center mb-4">
+                <div className="rounded-full bg-green-100 p-3">
+                  <CheckCircle className="h-8 w-8 text-green-600" />
+                </div>
               </div>
+              <DialogTitle className="text-center text-xl font-bold text-gray-900">
+                {t("publish-success")}
+              </DialogTitle>
+              <DialogDescription className="text-center pt-2 text-gray-600">
+                {t("publish-confirmation")}
+              </DialogDescription>
+            </DialogHeader>
+            <div className="flex justify-center mt-4">
+              <Button
+                onClick={handleContinue}
+                className="bg-secondary hover:bg-secondary-alt text-white px-8"
+              >
+                {t("continue")}
+              </Button>
             </div>
-            <DialogTitle className="text-center text-xl">
-              {t("publish-success")}
-            </DialogTitle>
-            <DialogDescription className="text-center pt-2">
-              {t("publish-confirmation")}
-            </DialogDescription>
-          </DialogHeader>
-          <div className="flex justify-center mt-4">
-            <Button
-              onClick={() => setShowPublishDialog(false)}
-              className="bg-secondary hover:bg-secondary-alt"
-            >
-              {t("continue")}
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
+          </DialogContent>
+        </Dialog>
+      )}
     </div>
   )
 }

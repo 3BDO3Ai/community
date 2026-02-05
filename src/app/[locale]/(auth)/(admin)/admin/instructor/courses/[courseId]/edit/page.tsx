@@ -48,24 +48,49 @@ export default function Page() {
 
     if (!course?.name) return
 
+    // Parse regular topics
+    const regularTopics = (course.topics ?? []).map((topic: any) => ({
+      name: topic.name,
+      type: topic.type,
+      order: topic.order,
+      isClosed: false,
+      tasks: (topic.tasks ?? []).map((task: any) => ({
+        id: task.id ?? 0,
+        name: task.name,
+        level: task.level,
+        value: task.value,
+        type: task.type,
+        has_content: task.has_content
+      }))
+    }))
+
+    // Parse closed topics
+    const closedTopics = (course.closed ?? []).map((topic: any) => ({
+      name: topic.name,
+      type: topic.type,
+      order: topic.order,
+      isClosed: true,
+      tasks: (topic.tasks ?? []).map((task: any) => ({
+        id: task.id ?? 0,
+        name: task.name,
+        level: task.level,
+        value: task.value,
+        type: task.type,
+        has_content: task.has_content
+      }))
+    }))
+
+    // Merge and sort by order
+    const allTopics = [...regularTopics, ...closedTopics].sort(
+      (a, b) => (a.order ?? 0) - (b.order ?? 0)
+    )
+
     form.reset(
       {
         name: course.name ?? "",
         category_id: course.category_id ?? undefined,
         price: course.price ?? 0,
-        topics: (course.topics ?? []).map((topic: any) => ({
-          name: topic.name,
-          type: topic.type,
-          order: topic.order,
-          tasks: (topic.tasks ?? []).map((task: any) => ({
-            id: task.id ?? 0,
-            name: task.name,
-            level: task.level,
-            value: task.value,
-            type: task.type,
-            has_content: task.has_content
-          }))
-        }))
+        topics: allTopics
       },
       { keepDefaultValues: false }
     )
@@ -91,7 +116,10 @@ export default function Page() {
   })
 
   const onSave = form.handleSubmit((values) => {
-    const topicsWithComputedValue = (values.topics ?? []).map((topic) => {
+    // Filter out closed topics - only send editable topics to API
+    const editableTopics = (values.topics ?? []).filter((topic) => !topic.isClosed)
+    
+    const topicsWithComputedValue = editableTopics.map((topic) => {
       const computedTopicValue = (topic.tasks ?? []).reduce((s, task) => {
         const v = Number(task.value)
         return s + (Number.isFinite(v) ? v : 0)

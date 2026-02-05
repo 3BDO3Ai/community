@@ -98,6 +98,7 @@ export type CourseMapFormTopic = {
   type?: TopicType
   order?: number
   tasks: CourseMapFormTask[]
+  isClosed?: boolean
 }
 
 export type CourseMapFormValues = {

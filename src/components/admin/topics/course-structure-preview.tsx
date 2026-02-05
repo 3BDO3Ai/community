@@ -13,7 +13,8 @@ import {
   Eye,
   FileText,
   Folder,
-  Info
+  Info,
+  Lock
 } from "lucide-react"
 import { useLocale, useTranslations } from "next-intl"
 import { Card, CardContent } from "@/components/ui/Card"
@@ -220,6 +221,7 @@ function TopicNode({
   const locale = useLocale()
 
   const { courseId } = useParams()
+  const isClosed = topic.isClosed ?? false
 
   return (
     <Collapsible defaultOpen={defaultOpen}>
@@ -233,15 +235,28 @@ function TopicNode({
                 type="button"
                 className="group flex min-w-0 items-center gap-3 text-left"
               >
-                <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white">
-                  <Folder className="h-5 w-5 text-foreground" />
+                <div className={cn(
+                  "grid h-9 w-9 shrink-0 place-items-center rounded-xl",
+                  isClosed ? "bg-gray-200" : "bg-white"
+                )}>
+                  {isClosed ? (
+                    <Lock className="h-5 w-5 text-gray-500" />
+                  ) : (
+                    <Folder className="h-5 w-5 text-foreground" />
+                  )}
                 </div>
 
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <div className="min-w-0 truncate font-semibold text-foreground">
+                    <div className={cn(
+                      "min-w-0 truncate font-semibold",
+                      isClosed ? "text-gray-500" : "text-foreground"
+                    )}>
                       {topic.name}
                     </div>
+                    {isClosed && (
+                      <span className="text-xs text-gray-500 font-normal">(Locked)</span>
+                    )}
                   </div>
                 </div>
 
@@ -266,7 +281,7 @@ function TopicNode({
             {topic.tasks?.map((task: CourseMapFormTask, taskIndex: number) => {
               console.log({ task })
 
-              const isClickable = !viewOnly
+              const isClickable = !viewOnly && !isClosed
 
               return (
                 <div
@@ -274,7 +289,7 @@ function TopicNode({
                   role={isClickable ? "button" : undefined}
                   tabIndex={isClickable ? 0 : undefined}
                   onClick={() => {
-                    if (viewOnly) return
+                    if (viewOnly || isClosed) return
                     if (editable) {
                       onTaskClick({
                         topicTitle: topic.name,
@@ -290,7 +305,7 @@ function TopicNode({
                     }
                   }}
                   onKeyDown={(e) => {
-                    if (!isClickable) return
+                    if (!isClickable || isClosed) return
                     if (e.key === "Enter" || e.key === " ") {
                       e.preventDefault()
                       if (editable) {
@@ -310,12 +325,14 @@ function TopicNode({
                   }}
                   className={cn(
                     "relative w-full text-left",
-                    "rounded-xl bg-white px-3 py-2",
-                    isClickable && [
+                    "rounded-xl px-3 py-2",
+                    isClosed ? "bg-gray-50 opacity-70" : "bg-white",
+                    isClickable && !isClosed && [
                       "cursor-pointer",
                       "hover:bg-base-gray",
                       "focus:outline-none focus-visible:ring-2 focus-visible:ring-secondary/30"
-                    ]
+                    ],
+                    isClosed && "cursor-not-allowed"
                   )}
                 >
                   <span
@@ -327,11 +344,20 @@ function TopicNode({
 
                   <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                     <div className="flex min-w-0 items-center gap-2">
-                      <div className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#E7F1FF]">
-                        <FileText className="h-4 w-4 text-[#0B3C91]" />
+                      <div className={cn(
+                        "grid h-8 w-8 shrink-0 place-items-center rounded-lg",
+                        isClosed ? "bg-gray-200" : "bg-[#E7F1FF]"
+                      )}>
+                        <FileText className={cn(
+                          "h-4 w-4",
+                          isClosed ? "text-gray-500" : "text-[#0B3C91]"
+                        )} />
                       </div>
 
-                      <div className="min-w-0 truncate font-semibold text-[#0B3C91]">
+                      <div className={cn(
+                        "min-w-0 truncate font-semibold",
+                        isClosed ? "text-gray-500" : "text-[#0B3C91]"
+                      )}>
                         {task.name}
                       </div>
                     </div>

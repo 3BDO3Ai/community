@@ -2,59 +2,37 @@
 
 import PageState from "@/components/shared/layout/PageState"
 import Hero from "@/components/Landing/Home/Hero"
-import CategoryCoursesSection from "@/views/landing/Home/CategoryCoursesSection"
-import StartJourney from "@/views/landing/Home/StartJourney"
-import CourseJourney from "@/views/landing/Home/CourseJourney"
-import BestsellingCoursesSection from "@/views/landing/Home/BestsellingCoursesSection"
-import CategorySection from "@/views/landing/Home/CategorySection"
-import ChooseSection from "@/views/landing/Home/ChooseSection"
-import FaqSection from "@/views/landing/Home/FaqSection"
-
-import {
-  useCategories,
-  useCategoriesCourses
-} from "@/hooks/landing/useCategories"
-import { useBestSellingCourses } from "@/hooks/landing/useBestSellingCourses"
+import BuiltByEngineersSection from "@/views/landing/Home/BuiltByEngineersSection"
+import EngineeringPathSection from "@/views/landing/Home/EngineeringPathSection"
+import LearningProcessSection from "@/views/landing/Home/LearningProcessSection"
+import FAQSectionNew from "@/views/landing/Home/FAQSectionNew"
+import Footer from "@/components/shared/layout/Footer"
 
 export default function HomePage() {
-  const categories = useCategories()
-  const bestSelling = useBestSellingCourses()
-  const categoriesCourses = useCategoriesCourses()
-
-  const isLoading =
-    categories.isLoading || bestSelling.isLoading || categoriesCourses.isLoading
-
-  const isError =
-    categories.isError || bestSelling.isError || categoriesCourses.isError
-
   return (
     <PageState
-      isLoading={isLoading}
-      isError={isError}
+      isLoading={false}
+      isError={false}
       errorMessage="Unable to load home page data"
     >
-      <main className="overflow-x-hidden flex flex-col gap-20">
+      <main className="flex flex-col">
+        {/* Hero Section */}
         <Hero />
-        <div className="lg:px-20 md:px-4 px-1  flex flex-col gap-20">
-          <CategoryCoursesSection
-            categories={categoriesCourses.data?.data?.categories || []}
-          />
-
-          <StartJourney />
-          <CourseJourney />
-
-          <BestsellingCoursesSection courses={bestSelling.data?.data || []} />
-
-          <CategorySection
-            categories={categories.data?.data?.categories || []}
-          />
-        </div>
-        <div>
-          <ChooseSection />
-        </div>
-        <div className="lg:px-20 md:px-4 px-1">
-          <FaqSection />
-        </div>
+        
+        {/* Built by Engineers Section */}
+        <BuiltByEngineersSection />
+        
+        {/* Choose Your Engineering Path */}
+        <EngineeringPathSection />
+        
+        {/* Learning Process Steps */}
+        <LearningProcessSection />
+        
+        {/* FAQ Section */}
+        <FAQSectionNew />
+        
+        {/* Footer */}
+        <Footer />
       </main>
     </PageState>
   )

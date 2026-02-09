@@ -138,7 +138,8 @@ export default function QuestionSlide({ slide, onContinue }: Props) {
         })}
       </div>
 
-      <div className="mt-auto">
+      <div className="flex-1" />
+      <div>
         {showResult && (
           <div
             className={cn(
@@ -187,15 +188,15 @@ export default function QuestionSlide({ slide, onContinue }: Props) {
                     </PopoverTrigger>
 
                     <PopoverContent
-                      side="top"
+                      side="bottom"
                       align={dir === "rtl" ? "start" : "end"}
-                      sideOffset={12}
-                      arrowPadding={16}
+                      sideOffset={16}
+                      arrowPadding={20}
                       className={cn(
-                        "w-[min(92vw,500px)] p-0",
-                        "rounded-2xl bg-white",
+                        "w-[min(92vw,950px)] min-h-[294px] p-0",
+                        "rounded-[16px] bg-white",
                         "border border-black/10",
-                        "shadow-[0_18px_40px_rgba(0,0,0,0.18)] max-h-[300px] overflow-auto"
+                        "shadow-[0_18px_40px_rgba(0,0,0,0.18)] max-h-[400px] overflow-auto"
                       )}
                     >
                       <PopoverPrimitive.Arrow
@@ -203,27 +204,27 @@ export default function QuestionSlide({ slide, onContinue }: Props) {
                         width={24}
                         height={12}
                       />
-                      <div dir={dir}>
+                      <div dir={dir} className="flex flex-col gap-4 p-6">
                         {/* header */}
-                        <div className="flex items-start justify-between gap-3 p-4 sm:p-6 pb-2 sm:pb-3">
-                          <div className="text-xl sm:text-2xl font-extrabold text-slate-900">
+                        <div className="flex items-center justify-between">
+                          <div className="text-[24px] font-semibold leading-[1.5] text-[#0D0D0D] font-montserrat">
                             {t("right-answer")}
                           </div>
 
                           <PopoverPrimitive.Close
                             className={cn(
-                              "grid h-10 w-10 sm:h-12 sm:w-12 place-items-center rounded-full",
-                              "border border-slate-200 bg-white",
+                              "grid h-[48px] w-[48px] place-items-center rounded-full shrink-0",
+                              "border-[0.6px] border-[#999] bg-white",
                               "hover:bg-slate-50"
                             )}
                             aria-label={t("close")}
                           >
-                            <X className="h-4 w-4 sm:h-5 sm:w-5" />
+                            <X className="h-6 w-6" />
                           </PopoverPrimitive.Close>
                         </div>
 
                         {/* content */}
-                        <div className="px-4 sm:px-6 pb-4 sm:pb-6 text-lg sm:text-[24px] leading-[1.7] text-slate-600 whitespace-pre-wrap">
+                        <div className="text-[24px] font-normal leading-[1.5] text-[#4D4D4D] font-montserrat whitespace-pre-wrap">
                           {explanation}
                         </div>
                       </div>

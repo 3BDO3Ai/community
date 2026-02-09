@@ -7,6 +7,8 @@ export type SlideChoice = {
   image: string | null
 }
 
+export type SlideCategory = "video" | "reading" | "quiz"
+
 export type Slide = {
   id?: number
   title?: string
@@ -42,6 +44,20 @@ export type Slide = {
   explanation?: string | null
   description?: string | null
   type?: string | null
+  category?: SlideCategory
+}
+
+export type ApiMilestone = {
+  id?: number
+  title: string
+  description: string
+  study_time: number
+  milestone_type: string
+  order?: number
+  slides?: Slide[]
+  video_slides?: Slide[]
+  reading_slides?: Slide[]
+  quiz_slides?: Slide[]
 }
 
 export type Milestone = {
@@ -54,8 +70,45 @@ export type Milestone = {
   slides: Slide[]
 }
 
+function normalizeMilestones(apiMilestones: ApiMilestone[]): Milestone[] {
+  return apiMilestones.map((m) => {
+    if (m.video_slides || m.reading_slides || m.quiz_slides) {
+      const videoSlides = (m.video_slides ?? []).map((s) => ({
+        ...s,
+        category: "video" as SlideCategory
+      }))
+      const readingSlides = (m.reading_slides ?? []).map((s) => ({
+        ...s,
+        category: "reading" as SlideCategory
+      }))
+      const quizSlides = (m.quiz_slides ?? []).map((s) => ({
+        ...s,
+        category: "quiz" as SlideCategory
+      }))
+      return {
+        id: m.id,
+        title: m.title,
+        description: m.description,
+        study_time: m.study_time,
+        milestone_type: m.milestone_type,
+        order: m.order,
+        slides: [...videoSlides, ...readingSlides, ...quizSlides]
+      }
+    }
+    return {
+      id: m.id,
+      title: m.title,
+      description: m.description,
+      study_time: m.study_time,
+      milestone_type: m.milestone_type,
+      order: m.order,
+      slides: m.slides ?? []
+    }
+  })
+}
+
 export type TaskPreviewData = {
-  milestones: Milestone[]
+  milestones: ApiMilestone[]
   goals?: string[]
   taskName?: string
 }
@@ -102,7 +155,7 @@ export function TaskPreviewProvider({
   const [sidebarCollapsed, setSidebarCollapsed] = React.useState(false)
 
   const milestones = React.useMemo(() => {
-    const originalMilestones = data?.milestones ?? []
+    const originalMilestones = normalizeMilestones(data?.milestones ?? [])
     const goals = data?.goals ?? []
 
     if (goals.length > 0) {

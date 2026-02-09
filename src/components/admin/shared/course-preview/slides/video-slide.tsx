@@ -53,8 +53,9 @@ export default function VideoSlide({ slide }: Props) {
 
       <div
         className={cn(
-          "relative flex-1 min-h-[300px] md:min-h-[500px] rounded-2xl overflow-hidden",
-          "bg-slate-900 shadow-lg"
+          "relative w-full max-w-7xl mx-auto rounded-2xl overflow-hidden",
+          "bg-slate-900 shadow-lg",
+          "aspect-video"
         )}
       >
         {/* Loading State */}
@@ -92,7 +93,7 @@ export default function VideoSlide({ slide }: Props) {
           <video
             controls
             controlsList="nodownload"
-            className="absolute inset-0 w-full h-full rounded-2xl object-contain"
+            className="absolute inset-0 w-full h-full rounded-2xl object-contain bg-black"
             onLoadStart={handleLoadStart}
             onLoadedData={handleLoadedData}
             onError={handleError}

@@ -73,7 +73,7 @@ export default function CourseContent() {
         <SlideRenderer slide={currentSlide} />
       </div>
 
-      <div className="mt-5">
+      <div className="mt-5 text-lg sm:text-xl md:text-2xl leading-relaxed">
         <SafeHtml html={currentSlide.description} />
       </div>
       <div className="mt-8 flex items-center justify-between">

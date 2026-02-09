@@ -113,7 +113,7 @@ export default function ImageSlide({ slide }: Props) {
 
                 {img.description && (
                   <div className="p-3 bg-slate-50 border-t border-slate-100">
-                    <p className="text-sm sm:text-base font-semibold leading-[160%] text-black text-center font-montserrat line-clamp-2">
+                    <p className="text-base sm:text-lg md:text-xl font-semibold leading-[160%] text-black text-center font-montserrat line-clamp-2">
                       {img.description}
                     </p>
                   </div>

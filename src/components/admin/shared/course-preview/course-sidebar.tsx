@@ -13,9 +13,10 @@ import {
   ChevronLeft,
   ChevronRight,
   Flag,
-  Target
+  Target,
+  HelpCircle
 } from "lucide-react"
-import { useTaskPreview, Milestone, Slide } from "./task-preview-context"
+import { useTaskPreview, Milestone, Slide, SlideCategory } from "./task-preview-context"
 
 type SlideStatus = "active" | "available" | "locked" | "done"
 
@@ -24,6 +25,58 @@ function getSlideIcon(slideType: string) {
   if (slideType.startsWith("video")) return Play
   if (slideType === "question") return null
   return BookOpen
+}
+
+function getCategoryIcon(category: SlideCategory) {
+  if (category === "video") return Play
+  if (category === "reading") return BookOpen
+  if (category === "quiz") return HelpCircle
+  return BookOpen
+}
+
+function getCategoryLabel(category: SlideCategory) {
+  if (category === "video") return "Video"
+  if (category === "reading") return "Reading"
+  if (category === "quiz") return "Quiz"
+  return category
+}
+
+type CategoryGroup = {
+  category: SlideCategory
+  startIndex: number
+  count: number
+}
+
+function getCategoryGroups(slides: Slide[]): CategoryGroup[] {
+  const groups: CategoryGroup[] = []
+  const seen = new Set<SlideCategory>()
+  for (let i = 0; i < slides.length; i++) {
+    const cat = slides[i].category
+    if (cat && !seen.has(cat)) {
+      seen.add(cat)
+      groups.push({
+        category: cat,
+        startIndex: i,
+        count: slides.filter((s) => s.category === cat).length
+      })
+    }
+  }
+  return groups
+}
+
+function getCategoryGroupStatus(
+  group: CategoryGroup,
+  milestoneIndex: number,
+  currentMilestoneIndex: number,
+  currentSlideIndex: number
+): SlideStatus {
+  if (milestoneIndex < currentMilestoneIndex) return "done"
+  if (milestoneIndex > currentMilestoneIndex) return "locked"
+  const endIndex = group.startIndex + group.count - 1
+  if (currentSlideIndex > endIndex) return "done"
+  if (currentSlideIndex >= group.startIndex && currentSlideIndex <= endIndex)
+    return "active"
+  return "available"
 }
 export const truncate = (s?: string, max = 10) =>
   s && s.length > max ? s.slice(0, max) + "..." : s
@@ -271,6 +324,125 @@ function SlideNode({
   )
 }
 
+function CategoryNode({
+  category,
+  count,
+  status,
+  collapsed,
+  side,
+  onClick
+}: {
+  category: SlideCategory
+  count: number
+  status: SlideStatus
+  collapsed: boolean
+  side: "left" | "middle" | "right"
+  onClick: () => void
+}) {
+  const Icon = getCategoryIcon(category)
+  const label = getCategoryLabel(category)
+  const isQuiz = category === "quiz"
+
+  const isLocked = status === "locked"
+  const isActive = status === "active"
+  const isDone = status === "done"
+
+  const iconColor = isActive || isDone ? "#FFFFFF" : "#6C757D"
+
+  if (collapsed) {
+    return (
+      <div className="flex justify-center">
+        <button
+          type="button"
+          disabled={isLocked}
+          onClick={onClick}
+          className={cn(
+            "relative grid w-[68px] h-[57px] place-items-center rounded-[45px] transition-all duration-200",
+            isActive
+              ? "bg-gradient-to-b from-[#007BFF] to-[#0072EB] shadow-[0_7px_0_0_#064C98]"
+              : isDone
+                ? "bg-gradient-to-b from-[#22C55E] to-[#16A34A] shadow-[0_7px_0_0_#15803D]"
+                : "bg-[#D3D6D8] shadow-[0_7px_0_0_#6C757D]",
+            isLocked && "cursor-not-allowed opacity-50"
+          )}
+        >
+          {isQuiz ? (
+            <span className="text-xl font-bold" style={{ color: iconColor }}>
+              ?
+            </span>
+          ) : (
+            <Icon
+              className="h-5 w-5"
+              fill={iconColor}
+              stroke={iconColor}
+            />
+          )}
+        </button>
+      </div>
+    )
+  }
+
+  const wrapperClass =
+    side === "left"
+      ? "justify-start ps-6"
+      : side === "right"
+        ? "justify-end pe-6"
+        : "justify-center ps-[9px] mt-[5px]"
+
+  return (
+    <div className={cn("flex w-full items-center", wrapperClass)}>
+      <button
+        type="button"
+        disabled={isLocked}
+        onClick={onClick}
+        className={cn(
+          "group flex items-center gap-3 transition-all duration-200",
+          isLocked && "cursor-not-allowed"
+        )}
+      >
+        <span
+          className={cn(
+            "relative grid w-[68px] h-[57px] place-items-center rounded-[45px] transition-all duration-300",
+            isActive
+              ? "bg-gradient-to-b from-[#007BFF] to-[#0072EB] shadow-[0_7px_0_0_#064C98]"
+              : isDone
+                ? "bg-gradient-to-b from-[#22C55E] to-[#16A34A] shadow-[0_7px_0_0_#15803D]"
+                : "bg-[#D3D6D8] shadow-[0_7px_0_0_#6C757D]",
+            isLocked && "opacity-50",
+            !isLocked && !isActive && "group-hover:scale-105"
+          )}
+        >
+          {isQuiz ? (
+            <span className="text-xl font-bold" style={{ color: iconColor }}>
+              ?
+            </span>
+          ) : (
+            <Icon
+              className="h-5 w-5"
+              fill={iconColor}
+              stroke={iconColor}
+            />
+          )}
+        </span>
+
+        <span
+          className={cn(
+            "text-sm font-semibold transition-colors",
+            isActive
+              ? "text-slate-900"
+              : isDone
+                ? "text-emerald-700"
+                : "text-slate-400",
+            isLocked && "text-slate-300"
+          )}
+        >
+          {label}
+        </span>
+      </button>
+    </div>
+  )
+}
+
 function ConnectorLine({
   fromStatus,
   collapsed
@@ -469,58 +641,124 @@ export default function CourseSidebar() {
                         )}
 
                         <div className="space-y-1">
-                          {milestone.slides.map((slide, sIdx) => {
-                            const status = getSlideStatus(
-                              mIdx,
-                              sIdx,
-                              currentMilestoneIndex,
-                              currentSlideIndex
+                          {(() => {
+                            const hasCategories = milestone.slides.some(
+                              (s) => s.category
                             )
+                            if (hasCategories) {
+                              const groups = getCategoryGroups(
+                                milestone.slides
+                              )
+                              return groups.map((group, gIdx) => {
+                                const status = getCategoryGroupStatus(
+                                  group,
+                                  mIdx,
+                                  currentMilestoneIndex,
+                                  currentSlideIndex
+                                )
+                                const position = sidebarZigzag % 4
+                                const side: "left" | "middle" | "right" =
+                                  position === 0
+                                    ? "left"
+                                    : position === 1
+                                      ? "middle"
+                                      : position === 2
+                                        ? "right"
+                                        : "middle"
+                                sidebarZigzag += 1
+                                const isLast = gIdx === groups.length - 1
+                                const isActiveGroup = status === "active"
 
-                            const isGoalsSlide = slide.slide_type === "goals"
-                            const position = sidebarZigzag % 4
-                            const side: "left" | "middle" | "right" =
-                              isGoalsSlide
-                                ? "middle"
-                                : position === 0
-                                  ? "left"
-                                  : position === 1
-                                    ? "middle"
-                                    : position === 2
-                                      ? "right"
-                                      : "middle"
-
-                            if (!isGoalsSlide) {
-                              sidebarZigzag += 1
+                                return (
+                                  <React.Fragment key={group.category}>
+                                    <div
+                                      ref={
+                                        isActiveGroup ? activeSlideRef : null
+                                      }
+                                    >
+                                      <CategoryNode
+                                        category={group.category}
+                                        count={group.count}
+                                        status={status}
+                                        collapsed={collapsed}
+                                        side={side}
+                                        onClick={() =>
+                                          handleSlideClick(
+                                            mIdx,
+                                            group.startIndex
+                                          )
+                                        }
+                                      />
+                                    </div>
+                                    {!isLast && (
+                                      <ConnectorLine
+                                        fromStatus={status}
+                                        collapsed={!collapsed}
+                                      />
+                                    )}
+                                  </React.Fragment>
+                                )
+                              })
                             }
-                            const isLastSlide =
-                              sIdx === milestone.slides.length - 1
-                            const isActiveSlide = status === "active"
 
-                            return (
-                              <React.Fragment key={sIdx}>
-                                <div
-                                  ref={isActiveSlide ? activeSlideRef : null}
-                                >
-                                  <SlideNode
-                                    slide={slide}
-                                    slideIndex={sIdx}
-                                    milestoneIndex={mIdx}
-                                    side={side}
-                                    status={status}
-                                    collapsed={collapsed}
-                                    onClick={() => handleSlideClick(mIdx, sIdx)}
-                                  />
-                                </div>
-                                {!isLastSlide && (
-                                  <ConnectorLine
-                                    fromStatus={status}
-                                    collapsed={!collapsed}
-                                  />
-                                )}
-                              </React.Fragment>
-                            )
-                          })}
+                            return milestone.slides.map((slide, sIdx) => {
+                              const status = getSlideStatus(
+                                mIdx,
+                                sIdx,
+                                currentMilestoneIndex,
+                                currentSlideIndex
+                              )
+
+                              const isGoalsSlide =
+                                slide.slide_type === "goals"
+                              const position = sidebarZigzag % 4
+                              const side: "left" | "middle" | "right" =
+                                isGoalsSlide
+                                  ? "middle"
+                                  : position === 0
+                                    ? "left"
+                                    : position === 1
+                                      ? "middle"
+                                      : position === 2
+                                        ? "right"
+                                        : "middle"
+
+                              if (!isGoalsSlide) {
+                                sidebarZigzag += 1
+                              }
+                              const isLastSlide =
+                                sIdx === milestone.slides.length - 1
+                              const isActiveSlide = status === "active"
+
+                              return (
+                                <React.Fragment key={sIdx}>
+                                  <div
+                                    ref={
+                                      isActiveSlide ? activeSlideRef : null
+                                    }
+                                  >
+                                    <SlideNode
+                                      slide={slide}
+                                      slideIndex={sIdx}
+                                      milestoneIndex={mIdx}
+                                      side={side}
+                                      status={status}
+                                      collapsed={collapsed}
+                                      onClick={() =>
+                                        handleSlideClick(mIdx, sIdx)
+                                      }
+                                    />
+                                  </div>
+                                  {!isLastSlide && (
+                                    <ConnectorLine
+                                      fromStatus={status}
+                                      collapsed={!collapsed}
+                                    />
+                                  )}
+                                </React.Fragment>
+                              )
+                            })
+                          })()}
                         </div>
 
                         {mIdx < milestones.length - 1 && (

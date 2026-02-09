@@ -17,9 +17,9 @@ export const useLogin = () => {
 
     onSuccess: (response) => {
       const token = response.data?.token
-      const role = response.data?.usertype
+      const role = response.data?.type
       const roleName = response.data?.role_name
-      const user = response.data
+      const user = response.data?.user
 
       if (!token) {
         toast.error("Login failed: No token received")
@@ -43,10 +43,15 @@ export const useLogin = () => {
 
       toast.success(response.message || "Login successful")
 
+      console.log("Login role_name:", roleName)
+      console.log("Login role:", role)
+
       // Redirect based on user role_name
-      if (roleName === "teacher" || roleName === "superVisor") {
+      if (user?.role_name?.toLowerCase() === "teacher" || user?.role_name?.toLowerCase() === "supervisor" || user?.role_name?.toLowerCase() === "instructor") {
+        console.log("Redirecting to courses page")
         router.push("/admin/instructor/courses")
       } else {
+        console.log("Redirecting to home page")
         router.push("/")
       }
     },

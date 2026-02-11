@@ -11,13 +11,15 @@ export function AdminPageHeader({
   subTitle,
   actions,
   className,
-  backHref
+  backHref,
+  onBack
 }: {
   title?: string
   subTitle?: string
   actions?: React.ReactNode
   className?: string
   backHref?: string
+  onBack?: () => void
 }) {
   const t = useTranslations("adminInstructorShell")
   const locale = useLocale()
@@ -40,6 +42,8 @@ export function AdminPageHeader({
       }
     })
   }, [router, fallback, pathname])
+
+  const handleBack = onBack || goBack
   const dir = locale === "ar" ? "rtl" : "ltr"
   return (
     <div
@@ -53,7 +57,7 @@ export function AdminPageHeader({
           {backHref && (
             <button
               type="button"
-              onClick={goBack}
+              onClick={handleBack}
               aria-label="Go back"
               className="group cursor-pointer inline-flex items-center justify-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary focus-visible:ring-offset-2"
             >

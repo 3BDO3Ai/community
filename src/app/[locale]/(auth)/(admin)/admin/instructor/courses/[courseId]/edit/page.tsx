@@ -198,6 +198,7 @@ export default function Page() {
           />
         }
         backHref={`/${locale}/admin/instructor/courses`}
+        onBack={onSave}
       />
 
       <div className="flex w-full flex-col gap-2 lg:flex-row">

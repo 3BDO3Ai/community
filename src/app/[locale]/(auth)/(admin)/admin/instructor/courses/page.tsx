@@ -1,6 +1,7 @@
 "use client"
 
 import React from "react"
+import { useRouter } from "next/navigation"
 import {
   ResponsiveDataTable,
   type DataTableColumn,
@@ -37,6 +38,7 @@ type CourseRow = {
 
 export default function Page() {
   const locale = useLocale()
+  const router = useRouter()
   const dir = locale === "ar" ? "rtl" : "ltr"
   const t = useTranslations("adminInstructorShell.table")
   const tPage = useTranslations("adminInstructorShell.courses-page")
@@ -78,7 +80,22 @@ export default function Page() {
         cellClassName: "w-16 text-muted-foreground",
         cell: (_row, index) => (page - 1) * pageSize + (index + 1)
       },
-      { id: "title", header: "Title", accessor: "title" },
+      {
+        id: "title",
+        header: "Title",
+        cell: (row) => (
+          <button
+            type="button"
+            className="text-left font-medium hover:underline cursor-pointer"
+            onClick={(e) => {
+              e.stopPropagation()
+              router.push(`/${locale}/admin/instructor/courses/${row.id}/edit`)
+            }}
+          >
+            {row.title}
+          </button>
+        )
+      },
       { id: "status", header: "Status", accessor: "status" },
       {
         id: "category",
@@ -88,7 +105,7 @@ export default function Page() {
       },
       { id: "price", header: "Price", accessor: "price" }
     ],
-    [page, pageSize]
+    [page, pageSize, locale, router]
   )
 
   const handleDeleteClick = React.useCallback((course: CourseRow) => {
@@ -115,7 +132,7 @@ export default function Page() {
         href: `/${locale}/admin/instructor/courses/${row.id}/edit`
       },
       {
-        label: "view-map",
+        label: "view-course",
         icon: <ExternalLink className="h-4 w-4" />,
         href: `/${locale}/admin/instructor/courses/${row.id}/map`
       },

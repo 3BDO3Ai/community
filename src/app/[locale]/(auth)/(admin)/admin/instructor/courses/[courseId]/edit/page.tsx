@@ -50,6 +50,7 @@ export default function Page() {
 
     // Parse regular topics
     const regularTopics = (course.topics ?? []).map((topic: any) => ({
+      id: topic.id,
       name: topic.name,
       type: topic.type,
       order: topic.order,
@@ -66,6 +67,7 @@ export default function Page() {
 
     // Parse closed topics
     const closedTopics = (course.closed ?? []).map((topic: any) => ({
+      id: topic.id,
       name: topic.name,
       type: topic.type,
       order: topic.order,

@@ -457,6 +457,7 @@
     "table": {
       "edit": "Edit",
       "view-map": "View Map",
+      "view-course": "View Course",
       "delete": "Delete",
       "preview": "Preview",
       "delete-course-title": "Delete Course",

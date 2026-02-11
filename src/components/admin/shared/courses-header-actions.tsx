@@ -118,14 +118,14 @@ export default function CoursesHeaderActions() {
         </DropdownMenuContent>
       </DropdownMenu> */}
 
-      {!isSupervisor && !isProfileLoading && (
+      {/* {!isSupervisor && !isProfileLoading && (
         <Button
           className="w-full gap-2 bg-secondary hover:bg-secondary-alt sm:w-auto"
           onClick={onOpen}
         >
           <Plus className="h-4 w-4" /> {t("create-new-course")}
         </Button>
-      )}
+      )} */}
 
 
       <Dialog

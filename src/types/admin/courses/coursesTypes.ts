@@ -94,6 +94,7 @@ export type CourseMapFormTask = {
 }
 
 export type CourseMapFormTopic = {
+  id?: number
   name: string
   type?: TopicType
   order?: number

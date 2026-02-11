@@ -172,18 +172,6 @@ function MilestoneCard({
       <CardContent className="flex flex-col items-center justify-center gap-2 h-full p-0">
         <div
           className={cn(
-            "text-[10px] font-bold uppercase tracking-widest",
-            isCompleted
-              ? "text-[#16A34A]"
-              : isGoalsMilestone || isActive
-                ? "text-primary"
-                : "text-slate-400"
-          )}
-        >
-          {isGoalsMilestone ? t("goals") : `${t("level")} ${milestoneIndex}`}
-        </div>
-        <div
-          className={cn(
             "text-lg font-bold capitalize",
             isCompleted
               ? "text-[#15803D]"
@@ -304,21 +292,6 @@ function SlideNode({
           ) : null}
         </span>
 
-        <span
-          className={cn(
-            "text-sm font-semibold transition-colors",
-            isActive
-              ? "text-slate-900"
-              : isDone
-                ? "text-emerald-700"
-                : "text-slate-400",
-            isLocked && "text-slate-300"
-          )}
-        >
-          {slide.slide_type == "goals"
-            ? t("goals")
-            : slide.type || `${t("slide")} ${slideIndex + 1}`}
-        </span>
       </button>
     </div>
   )
@@ -425,19 +398,6 @@ function CategoryNode({
           )}
         </span>
 
-        <span
-          className={cn(
-            "text-sm font-semibold transition-colors",
-            isActive
-              ? "text-slate-900"
-              : isDone
-                ? "text-emerald-700"
-                : "text-slate-400",
-            isLocked && "text-slate-300"
-          )}
-        >
-          {label}
-        </span>
       </button>
     </div>
   )

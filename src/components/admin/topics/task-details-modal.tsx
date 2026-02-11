@@ -42,7 +42,7 @@ import TextSlideEditorModal, {
 import VideoSlideEditorModal from "./video-slide-editor-modal"
 import QuestionSlideEditorModal from "./question-slide-editor-modal"
 import PracticeCaseEditorModal from "./practice-case-editor-modal"
-import { useMutation } from "@tanstack/react-query"
+import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { saveTaskContent } from "@/services/instructor/task-content.api"
 import { toast } from "sonner"
 import { Spinner } from "@/components/ui/Spinner"
@@ -216,22 +216,81 @@ function countSlides(slides: Slide[]) {
   }
 }
 
+/**
+ * Merge the separate slide arrays from the API into a single flat array.
+ * The API returns: video_slides, reading_slides, quiz_slides
+ * (and possibly a flat "slides" array in some endpoints).
+ */
+function mergeApiSlides(api: any): ApiSlide[] {
+  // If the API already provides a flat "slides" array, use it
+  if (Array.isArray(api?.slides) && api.slides.length > 0) {
+    return api.slides
+  }
+
+  const merged: ApiSlide[] = []
+
+  if (Array.isArray(api?.reading_slides)) {
+    merged.push(...api.reading_slides)
+  }
+  if (Array.isArray(api?.video_slides)) {
+    merged.push(...api.video_slides)
+  }
+  if (Array.isArray(api?.quiz_slides)) {
+    merged.push(...api.quiz_slides)
+  }
+
+  // Sort by order if present
+  merged.sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+  return merged
+}
+
 function buildMilestonesFromApi(
   apiMilestones: any[] | undefined,
   prev?: UiMilestone[]
 ): UiMilestone[] {
   const list = Array.isArray(apiMilestones) ? apiMilestones : []
 
-  const byOrder = new Map<number, any>()
-  list.forEach((m, idx) => {
-    const o = Number(m?.order)
-    const orderKey = Number.isFinite(o) && o > 0 ? o : idx + 1
-    byOrder.set(orderKey, m)
+  const MILESTONE_KEY_ORDER: MilestoneKey[] = MILESTONE_DEFS.map((d) => d.key)
+
+  const byKey = new Map<MilestoneKey, any>()
+
+  // Match by title first (API returns title as "foundation", "the_task", etc.)
+  list.forEach((m) => {
+    const title = (m?.title ?? "") as string
+    if (title && MILESTONE_KEY_ORDER.includes(title as MilestoneKey) && !byKey.has(title as MilestoneKey)) {
+      byKey.set(title as MilestoneKey, m)
+      return
+    }
+
+    // Fallback: try matching by milestone_type if it's a known key
+    const mt = m?.milestone_type as string | undefined
+    if (mt && MILESTONE_KEY_ORDER.includes(mt as MilestoneKey) && !byKey.has(mt as MilestoneKey)) {
+      byKey.set(mt as MilestoneKey, m)
+      return
+    }
   })
 
-  return MILESTONE_DEFS.map((def, idx) => {
-    const api = byOrder.get(idx + 1)
+  // Fallback: assign any remaining unmatched API milestones by order
+  const matched = new Set(byKey.values())
+  const unmatched = list.filter((m) => !matched.has(m))
+  let unmatchedIdx = 0
+  MILESTONE_KEY_ORDER.forEach((key) => {
+    if (!byKey.has(key) && unmatchedIdx < unmatched.length) {
+      const o = Number(unmatched[unmatchedIdx]?.order)
+      const defIdx = MILESTONE_KEY_ORDER.indexOf(key)
+      if (Number.isFinite(o) && o === defIdx + 1) {
+        byKey.set(key, unmatched[unmatchedIdx])
+        unmatchedIdx++
+      }
+    }
+  })
+
+  return MILESTONE_DEFS.map((def) => {
+    const api = byKey.get(def.key)
     const prevItem = prev?.find((p) => p.key === def.key)
+
+    // Merge the separate slide arrays from the API response
+    const apiSlides = api ? mergeApiSlides(api) : []
 
     return {
       key: def.key,
@@ -241,11 +300,11 @@ function buildMilestonesFromApi(
       apiId: api?.id,
       milestoneTitle: String(api?.title ?? prevItem?.milestoneTitle ?? ""),
       description: String(api?.description ?? prevItem?.description ?? ""),
-      milestoneType: api?.milestone_type ?? prevItem?.milestoneType,
+      milestoneType: api?.milestone_type ?? prevItem?.milestoneType ?? def.key,
       studyTimeMin: Number(api?.study_time ?? prevItem?.studyTimeMin ?? 0),
 
-      slides: Array.isArray(api?.slides)
-        ? api.slides
+      slides: apiSlides.length > 0
+        ? apiSlides
         : (prevItem?.slides ?? []),
       open: prevItem?.open ?? false
     }
@@ -368,19 +427,21 @@ function buildSavePayload(
 ) {
   return {
     goals: goals.filter((g) => g.trim().length > 0),
-    milestones: milestones
-      .filter((m) => {
-        // Include milestone only if it has slides
-        const hasSlides = m.slides && m.slides.length > 0
-        return hasSlides
+    milestones: milestones.map((m) => ({
+      ...(m.apiId ? { id: m.apiId } : {}),
+      title: m.key,
+      description: m.description ?? "",
+      study_time: m.studyTimeMin || 1,
+      milestone_type: "standard",
+      slides: sortSlides(m.slides ?? []).map((s) => {
+        const payload = toSlidePayload(s)
+        // Preserve slide id for existing slides so API can update them
+        if (s.id) {
+          return { id: s.id, ...payload }
+        }
+        return payload
       })
-      .map((m) => ({
-        title: m.label,
-        description: "",
-        study_time: 1,
-        milestone_type: m.milestoneType ?? "standard",
-        slides: sortSlides(m.slides ?? []).map(toSlidePayload)
-      }))
+    }))
   }
 }
 
@@ -398,6 +459,7 @@ export default function TaskDetailsModal({
   const dir = locale === "ar" ? "rtl" : "ltr"
   const t = useTranslations("adminInstructorShell.task-details-modal")
 
+  const queryClient = useQueryClient()
   const query = useTaskContent(courseId, taskId, open)
   const loading = query.isLoading || query.isFetching
   const error = query.isError
@@ -736,6 +798,8 @@ export default function TaskDetailsModal({
     []
   )
 
+  const appliedRef = React.useRef("")
+
   // Reset state when taskId changes to prevent data leakage between tasks
   React.useEffect(() => {
     if (!taskId) return
@@ -745,14 +809,9 @@ export default function TaskDetailsModal({
     setGoals((initialGoals?.length ? initialGoals : DEFAULT_GOALS).slice())
     setMilestones(buildMilestonesFromApi(undefined))
     setEditing(null)
+    // Reset so fresh API data will be applied for the new task
+    appliedRef.current = ""
   }, [taskId, initialTaskTitle, initialGoals])
-
-  React.useEffect(() => {
-    if (!open) return
-    setMilestones((prev) => buildMilestonesFromApi(undefined, prev))
-  }, [open, taskId])
-
-  const appliedRef = React.useRef("")
   React.useEffect(() => {
     if (!open || !courseId || !taskId || !query.data) return
 
@@ -803,6 +862,12 @@ export default function TaskDetailsModal({
     onSuccess: (res) => {
       if (res.success) {
         toast.success(res?.message ?? "Task saved")
+        // Invalidate cache so fresh data is fetched next time the modal opens
+        queryClient.invalidateQueries({
+          queryKey: ["task-content", courseId ?? "no-course", taskId ?? "no-task"]
+        })
+        // Reset the applied ref so the fresh API data will be applied
+        appliedRef.current = ""
         onOpenChange(false)
       } else {
         toast.error(res.message)

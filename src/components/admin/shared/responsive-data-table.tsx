@@ -133,6 +133,7 @@ export type ResponsiveDataTableProps<T> = {
   actionsTriggerAriaLabel?: string
 
   getRowId?: (row: T, index: number) => React.Key
+  onRowClick?: (row: T) => void
 
   loading?: boolean
   skeletonRows?: number
@@ -311,6 +312,7 @@ export function ResponsiveDataTable<T>({
   actionsMenuLabel,
   actionsTriggerAriaLabel = "Open actions",
   getRowId,
+  onRowClick,
   loading = false,
   skeletonRows = 6,
   emptyTitle = "no-results",
@@ -529,7 +531,11 @@ export function ResponsiveDataTable<T>({
                   const actionsForRow = hasActions ? getActionsForRow(row) : []
 
                   return (
-                    <TableRow key={key} className="hover:bg-gray-50 transition-colors">
+                    <TableRow
+                      key={key}
+                      className={cn("hover:bg-gray-50 transition-colors", onRowClick && "cursor-pointer")}
+                      onClick={() => onRowClick?.(row)}
+                    >
                       {finalColumns.map((col) => (
                         <TableCell
                           key={`${col.id}-${String(key)}`}

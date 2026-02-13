@@ -41,6 +41,12 @@ function getCategoryLabel(category: SlideCategory) {
   return category
 }
 
+function getSlideLabel(slideType: string) {
+  if (slideType === "goals") return "Goals"
+  if (slideType === "reading") return "Reading"
+  return slideType.charAt(0).toUpperCase() + slideType.slice(1)
+}
+
 type CategoryGroup = {
   category: SlideCategory
   startIndex: number
@@ -214,6 +220,7 @@ function SlideNode({
 
   const iconColor = isActive || isDone ? "#FFFFFF" : "#6C757D"
   const isGoals = slide.slide_type === "goals"
+  const label = getSlideLabel(slide.slide_type)
   console.log(slide)
 
   if (collapsed) {
@@ -292,6 +299,7 @@ function SlideNode({
           ) : null}
         </span>
 
+        <span className="text-sm font-medium">{label}</span>
       </button>
     </div>
   )
@@ -398,6 +406,7 @@ function CategoryNode({
           )}
         </span>
 
+        <span className="text-sm font-medium">{label}</span>
       </button>
     </div>
   )

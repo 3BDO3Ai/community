@@ -547,9 +547,9 @@ export default function QuestionSlideEditorModal({
                 </label>
                 <span className={cn(
                   "text-xs sm:text-sm",
-                  explanation.length > 88 ? "text-red-500 font-semibold" : "text-slate-400"
+                  explanation.length > 264 ? "text-red-500 font-semibold" : "text-slate-400"
                 )}>
-                  {explanation.length}/88
+                  {explanation.length}/264
                 </span>
               </div>
               <textarea
@@ -559,17 +559,17 @@ export default function QuestionSlideEditorModal({
                   "shadow-[0_1px_2px_rgba(0,0,0,0.04)]",
                   "focus-visible:border-[var(--primary)]/30 focus-visible:ring-2 focus-visible:ring-[var(--primary)]/20",
                   "outline-none transition-all duration-200 resize-none",
-                  explanation.length > 88 && "border-red-300 focus-visible:border-red-400 focus-visible:ring-red-200"
+                  explanation.length > 264 && "border-red-300 focus-visible:border-red-400 focus-visible:ring-red-200"
                 )}
                 rows={4}
                 value={explanation}
                 onChange={(e) => setExplanation(e.target.value)}
                 placeholder={t("explanation-placeholder")}
-                maxLength={88}
+                maxLength={264}
               />
-              {explanation.length > 88 && (
+              {explanation.length > 264 && (
                 <p className="text-xs text-red-500 mt-1">
-                  Character limit exceeded. Maximum 88 characters allowed.
+                  Character limit exceeded. Maximum 264 characters allowed.
                 </p>
               )}
             </div>

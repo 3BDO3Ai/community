@@ -317,6 +317,16 @@ function secondsFromDescription(desc?: string) {
   return minutes * 60
 }
 
+function resolveImageUrl(value: unknown): string | null {
+  if (typeof value === "string") return value
+  if (!value || typeof value !== "object") return null
+  const v = value as { url?: unknown; path?: unknown; file?: unknown }
+  if (typeof v.url === "string") return v.url
+  if (typeof v.path === "string") return v.path
+  if (typeof v.file === "string") return v.file
+  return null
+}
+
 function toSlidePayload(slide: ApiSlide) {
   const t = slide.slide_type
 
@@ -325,17 +335,17 @@ function toSlidePayload(slide: ApiSlide) {
       title: slide.title ?? "",
       description: slide.description ?? "",
       slide_type: t,
-      image_1: slide.image_1 ?? null,
+      image_1: resolveImageUrl(slide.image_1) ?? null,
       image_1_description: slide.image_1_description ?? ""
     }
 
     if (t === "image_2" || t === "image_3") {
-      payload.image_2 = slide.image_2 ?? null
+      payload.image_2 = resolveImageUrl(slide.image_2) ?? null
       payload.image_2_description = slide.image_2_description ?? ""
     }
 
     if (t === "image_3") {
-      payload.image_3 = slide.image_3 ?? null
+      payload.image_3 = resolveImageUrl(slide.image_3) ?? null
       payload.image_3_description = slide.image_3_description ?? ""
     }
 
@@ -372,7 +382,7 @@ function toSlidePayload(slide: ApiSlide) {
       slide_type: "practice_case",
       media_url: slide.media_url ?? null,
       media_type: slide.media_type ?? null,
-      image_1: slide.image_1 ?? null,
+      image_1: resolveImageUrl(slide.image_1) ?? null,
       video_url: slide.video_url ?? null
     }
   }
@@ -386,17 +396,17 @@ function toSlidePayload(slide: ApiSlide) {
       title: slide.title ?? "",
       description: slide.description ?? "",
       slide_type: t,
-      image_1: slide.image_1 ?? null,
+      image_1: resolveImageUrl(slide.image_1) ?? null,
       image_1_description: slide.image_1_description ?? ""
     }
 
     if (slide.image_2) {
-      payload.image_2 = slide.image_2
+      payload.image_2 = resolveImageUrl(slide.image_2)
       payload.image_2_description = slide.image_2_description ?? ""
     }
 
     if (slide.image_3) {
-      payload.image_3 = slide.image_3
+      payload.image_3 = resolveImageUrl(slide.image_3)
       payload.image_3_description = slide.image_3_description ?? ""
     }
 
@@ -637,7 +647,11 @@ export default function TaskDetailsModal({
     if (t !== "image_1" && t !== "image_2" && t !== "image_3") return null
 
     const needed = t === "image_3" ? 3 : t === "image_2" ? 2 : 1
-    const urls = [slide.image_1, slide.image_2, slide.image_3]
+    const urls = [
+      resolveImageUrl(slide.image_1),
+      resolveImageUrl(slide.image_2),
+      resolveImageUrl(slide.image_3)
+    ]
     const descriptions = [
       slide.image_1_description,
       slide.image_2_description,

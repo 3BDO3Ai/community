@@ -169,7 +169,9 @@ export default function TextSlideEditorModal({
   React.useEffect(() => {
     return () => {
       draft?.slots?.forEach((s) => {
-        if (s.preview?.startsWith("blob:")) URL.revokeObjectURL(s.preview)
+        if (typeof s.preview === 'string' && s.preview.startsWith("blob:")) {
+          URL.revokeObjectURL(s.preview)
+        }
       })
     }
   }, [draft])

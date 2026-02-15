@@ -9,5 +9,5 @@ export async function getTaskContent(courseId: string, taskId: string) {
 // Save task content
 export async function saveTaskContent(courseId: string, taskId: string, payload: any) {
   const response = await api.post(`/instructor/course-map/${courseId}/task/${taskId}/content`, payload);
-  return response.data.data;
+  return response.data;
 }

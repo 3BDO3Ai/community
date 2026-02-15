@@ -35,37 +35,63 @@ export default function FAQSection() {
   ]
 
   return (
-    <section className="w-full px-5 md:px-10 lg:px-20 py-16 md:py-20 lg:py-24">
-      <div className="max-w-[1280px] mx-auto">
-        {/* Header */}
-        <div className="flex flex-col items-center gap-4 mb-12">
-          <h2 className="font-montserrat font-bold text-[28px] md:text-[32px] lg:text-[36px] leading-[36px] md:leading-[40px] lg:leading-[44px] text-[#050c0d] text-center">
+    <>
+    <section className="bg-white content-stretch flex gap-[48px] items-start justify-center px-[80px] py-[96px] relative size-full">
+      <div className="content-stretch flex flex-col gap-[32px] items-start relative shrink-0 w-[420px]">
+        <div className="content-stretch flex flex-col gap-[24px] items-start relative w-full">
+          <div className="bg-[rgba(255,135,49,0.1)] border border-[rgba(255,127,36,0.25)] border-solid flex items-center justify-center px-[16px] py-[6px] relative rounded-[14px] shrink-0">
+            <p className="font-montserrat font-semibold leading-[18px] relative shrink-0 text-[#ff7f24] text-[12px] text-center">
+              Course Catalog
+            </p>
+          </div>
+          <p className="font-montserrat font-semibold leading-[60px] relative shrink-0 text-[#050c0d] text-[48px] w-[507px] whitespace-pre-wrap">
             Frequently Asked Questions
-          </h2>
-          <p className="font-montserrat font-normal text-[16px] md:text-[18px] leading-[24px] md:leading-[28px] text-[#4a5568] text-center max-w-[600px]">
-            Everything you need to know about learning with Delveng
           </p>
         </div>
-
-        {/* FAQ Items */}
-        <div className="flex flex-col gap-3 max-w-[900px] mx-auto">
-          {faqs.map((faq, index) => (
+        <div className="bg-[#f5f8ff] border border-[#edf2ff] border-solid content-stretch flex flex-col gap-[24px] items-start p-[24px] relative rounded-[24px] w-full">
+          <div className="content-stretch flex flex-col gap-[14px] items-start relative shrink-0 w-full">
+            <p className="font-montserrat font-semibold leading-[32px] text-[#151f58] text-[24px]">
+              Still have questions?
+            </p>
+            <p className="font-montserrat font-medium leading-[28px] min-w-full relative shrink-0 text-[#4a5568] text-[18px] w-[min-content] whitespace-pre-wrap">
+              Everything you need to know about DELVENG. Still have questions?
+            </p>
+          </div>
+          <div className="bg-[#ff7f24] border-[#c75300] border-b-[4.5px] border-l-[1.5px] border-r-[1.5px] border-solid border-t-[0.5px] flex flex-col items-start overflow-clip px-[18px] py-[6px] relative rounded-[16px] shadow-[0px_2px_2px_0px_rgba(0,0,0,0.2)] shrink-0">
+            <div className="flex gap-[0px] h-[36px] items-center justify-center p-[8px] relative shrink-0 w-full">
+              <div className="capitalize flex flex-col font-inter font-semibold justify-center leading-[0] not-italic relative shrink-0 text-[18px] text-white whitespace-nowrap">
+                <p className="leading-[normal]" dir="auto">
+                  Contact Us
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="content-stretch flex-1 flex flex-col gap-[16px] items-start relative size-full">
+        {faqs.map((faq, index) => {
+          const isOpen = openIndex === index
+          return (
             <div
               key={index}
-              className="bg-[#f5f8ff] rounded-xl px-6 py-2 cursor-pointer"
+              className={`${
+                isOpen
+                  ? "bg-[#0b51ff] border-2 border-[#0b51ff] border-solid flex flex-col p-[24px] relative rounded-[12px] shrink-0 w-full"
+                  : "bg-[#f5f8ff] flex flex-col items-start px-[24px] py-[8px] relative rounded-[12px] shrink-0 w-full"
+              } cursor-pointer`}
               onClick={() => setOpenIndex(openIndex === index ? null : index)}
             >
-              <div className="flex items-center justify-between py-5">
-                {/* Question - Figma: font-bold, 16px */}
-                <h3 className="font-montserrat font-bold text-[16px] leading-[24px] text-[#050c0d] pr-4">
-                  {faq.question}
-                </h3>
-                {/* Toggle Button - Figma: bg-white, border-[#edf2ff], rounded-[4px], 38x38px */}
-                <div className="bg-white border border-[#edf2ff] rounded w-[38px] h-[38px] flex items-center justify-center shrink-0">
-                  <div className="w-6 h-6 relative">
+              <div className={`flex items-center justify-between ${isOpen ? "pb-[20px] pt-[8px]" : "py-[20px]"} relative rounded-[6px] shrink-0 w-full`}>
+                <div className="flex items-center justify-center shrink-0">
+                  <p className={`font-montserrat font-bold leading-[24px] relative shrink-0 text-[16px] ${isOpen ? "text-white" : "text-[#050c0d]"}`}>
+                    {faq.question}
+                  </p>
+                </div>
+                <div className="bg-white border border-[#edf2ff] border-solid flex flex-col items-center justify-center relative rounded-[4px] shrink-0 size-[38px]">
+                  <div className="relative shrink-0 size-[24px]">
                     <Image
-                      src={openIndex === index ? "/icons/chevron-up.svg" : "/icons/chevron-down.svg"}
-                      alt={openIndex === index ? "collapse" : "expand"}
+                      src={isOpen ? "/icons/FQAup.svg" : "/icons/FQAdown.svg"}
+                      alt={isOpen ? "collapse" : "expand"}
                       width={24}
                       height={24}
                       className="object-contain"
@@ -73,16 +99,40 @@ export default function FAQSection() {
                   </div>
                 </div>
               </div>
-              {/* Answer */}
-              {openIndex === index && (
-                <p className="font-montserrat font-normal text-[14px] md:text-[16px] leading-[20px] md:leading-[24px] text-[#4a5568] pb-5 pt-2 border-t border-[#d6e1ff]">
+              {isOpen && (
+                <p className="font-montserrat font-medium leading-[20px] relative shrink-0 text-[14px] text-white w-full whitespace-pre-wrap">
                   {faq.answer}
                 </p>
               )}
             </div>
-          ))}
+          )
+        })}
+      </div>
+    </section>
+
+    <section className="relative overflow-hidden w-full bg-gradient-to-b from-[#0b51ff] to-[#0026b2] px-[80px] py-[60px] flex flex-col items-center gap-[48px]">
+      <div className="absolute inset-0 pointer-events-none opacity-30">
+        <div className="absolute inset-0 bg-[repeating-linear-gradient(0deg,rgba(255,255,255,0.15)_0,rgba(255,255,255,0.15)_1px,transparent_1px,transparent_80px)]" />
+        <div className="absolute inset-0 bg-[repeating-linear-gradient(90deg,rgba(255,255,255,0.12)_0,rgba(255,255,255,0.12)_1px,transparent_1px,transparent_80px)]" />
+      </div>
+      <div className="max-w-[1090px] text-center flex flex-col items-center gap-[16px]">
+        <h2 className="font-montserrat font-bold text-[48px] leading-[60px] text-white max-w-[1004px]">
+          Are You Ready for the Real Engineering Job Market?
+        </h2>
+        <p className="font-montserrat font-medium text-[18px] leading-[28px] text-[#d6dae1]">
+          With Delveng, you become truly ready for the real engineering job market by gaining hands-on experience through structured tasks, working on real projects from global markets, and learning within an interactive system that seamlessly integrates theory with practical application.
+        </p>
+      </div>
+      <div className="bg-[#ff7f24] border-[#c75300] border-b-[4.5px] border-l-[1.5px] border-r-[1.5px] border-solid border-t-[0.5px] flex flex-col items-start overflow-clip px-[18px] py-[6px] relative rounded-[16px] shadow-[0px_2px_2px_0px_rgba(0,0,0,0.2)]">
+        <div className="flex gap-[0px] h-[36px] items-center justify-center p-[8px] relative shrink-0 w-full">
+          <div className="capitalize flex flex-col font-inter font-semibold justify-center leading-[0] not-italic relative shrink-0 text-[18px] text-white whitespace-nowrap">
+            <p className="leading-[normal]" dir="auto">
+              start learning now
+            </p>
+          </div>
         </div>
       </div>
     </section>
+    </>
   )
 }

@@ -3,7 +3,7 @@
 import PageState from "@/components/shared/layout/PageState"
 import Hero from "@/components/Landing/Home/Hero"
 import BuiltByEngineersSection from "@/views/landing/Home/BuiltByEngineersSection"
-import EngineeringPathSection from "@/views/landing/Home/EngineeringPathSection"
+import ChooseSection from "@/views/landing/Home/ChooseSection"
 import LearningProcessSection from "@/views/landing/Home/LearningProcessSection"
 import FAQSectionNew from "@/views/landing/Home/FAQSectionNew"
 import Footer from "@/components/shared/layout/Footer"
@@ -23,7 +23,7 @@ export default function HomePage() {
         <BuiltByEngineersSection />
         
         {/* Choose Your Engineering Path */}
-        <EngineeringPathSection />
+        <ChooseSection />
         
         {/* Learning Process Steps */}
         <LearningProcessSection />

@@ -15,7 +15,7 @@ import Spinner from "@/components/ui/Spinner-1"
 import { toast } from "sonner"
 import type { ApiSlide } from "./text-slide-editor-modal"
 import { useLocale, useTranslations } from "next-intl"
-import RichTextEditor from "@/components/ui/rich-text-editor"
+import { RichTextEditor } from "@/components/ui/rich-text-editor"
 import { uploadVideo, getVideoUrl } from "@/services/instructor/video-upload.api"
 
 type Props = {

@@ -1,10 +1,23 @@
 import RequireAuth from "@/components/auth/require-auth"
-import AdminInstructorShell from "@/components/admin/admin-instructor-shell"
+import InstructorLayoutWrapper from "@/components/admin/dashboard-layout/InstructorLayoutWrapper"
+import StyledComponentsRegistry from "@/lib/registry"
 
-export default function Layout({ children }: { children: React.ReactNode }) {
+export default async function Layout({
+  children,
+  params,
+}: {
+  children: React.ReactNode
+  params: Promise<{ locale: string }>
+}) {
+  const { locale } = await params
+
   return (
     <RequireAuth>
-      <AdminInstructorShell>{children}</AdminInstructorShell>
+      <StyledComponentsRegistry>
+        <InstructorLayoutWrapper locale={locale}>
+          {children}
+        </InstructorLayoutWrapper>
+      </StyledComponentsRegistry>
     </RequireAuth>
   )
 }

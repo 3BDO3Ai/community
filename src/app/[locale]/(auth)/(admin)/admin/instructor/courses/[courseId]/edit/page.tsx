@@ -3,7 +3,7 @@
 import * as React from "react"
 import { useForm, useWatch } from "react-hook-form"
 import { useLocale, useTranslations } from "next-intl"
-import { useParams } from "next/navigation"
+import { useParams, useRouter } from "next/navigation"
 
 import { AdminPageHeader } from "@/components/admin/shared/admin-page-header"
 import EditCoursesHeaderActions from "@/components/admin/shared/edit-courses-header-actions"
@@ -11,11 +11,10 @@ import TopicsTasksForm from "@/components/admin/topics/topics-tasks-form"
 import { CourseStructurePreview } from "@/components/admin/topics/course-structure-preview"
 import { useCourseMap } from "@/hooks/instructor/useCourseMap"
 import { useUpdateCourseMap } from "@/hooks/instructor/useUpdateCourseMap"
+import { useProfile } from "@/hooks/auth/useProfile"
 import toApiTopics from "@/types/toApiTopics"
 import { CourseMapFormValues } from "@/types/admin/courses/coursesTypes"
 import { Spinner } from "@/components/ui/Spinner"
-import { useProfile } from "@/hooks/auth/useProfile"
-import { useRouter } from "next/navigation"
 import nProgress from "nprogress"
 
 export default function Page() {
@@ -120,7 +119,6 @@ export default function Page() {
   const onSave = form.handleSubmit((values) => {
     // Filter out closed topics - only send editable topics to API
     const editableTopics = (values.topics ?? []).filter((topic) => !topic.isClosed)
-    
     const topicsWithComputedValue = editableTopics.map((topic) => {
       const computedTopicValue = (topic.tasks ?? []).reduce((s, task) => {
         const v = Number(task.value)

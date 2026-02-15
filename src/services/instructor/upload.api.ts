@@ -1,41 +1,33 @@
-import { api } from "../api/auth.api"
+import { api } from '../api/auth.api';
 
-function extractSingleUrl(resData: any): string {
-  return (
-    resData?.data?.url ||
-    (typeof resData?.data === "string" ? resData.data : "") ||
-    ""
-  )
+// Upload a single image
+export async function uploadImage(file: File, folder: string = 'general'): Promise<string> {
+  const formData = new FormData();
+  formData.append('file', file);
+  formData.append('folder', folder);
+
+  const response = await api.post('/instructor/upload/image', formData, {
+    headers: {
+      'Content-Type': 'multipart/form-data',
+    },
+  });
+
+  return response.data.url || response.data.imageUrl || response.data;
 }
 
-function extractUrls(resData: any): string[] {
-  const files = resData?.data?.files
-  if (Array.isArray(files)) {
-    return files.map((f) => f?.url).filter(Boolean)
-  }
-  return []
-}
+// Upload multiple images
+export async function uploadImages(files: File[], folder: string = 'general'): Promise<string[]> {
+  const formData = new FormData();
+  files.forEach((file) => {
+    formData.append('files', file);
+  });
+  formData.append('folder', folder);
 
-export async function uploadImage(file: File, folder = "slides") {
-  const form = new FormData()
-  form.append("file", file, file.name)
-  form.append("folder", folder)
+  const response = await api.post('/instructor/upload/images', formData, {
+    headers: {
+      'Content-Type': 'multipart/form-data',
+    },
+  });
 
-  const res = await api.post("/instructor/upload/image", form)
-  const url = extractSingleUrl(res.data)
-  if (!url) throw new Error("Upload image: could not extract url from response")
-  return url
-}
-
-export async function uploadImages(files: File[], folder = "slides") {
-  const form = new FormData()
-  files.forEach((f) => form.append("files[]", f, f.name))
-  form.append("folder", folder)
-
-  const res = await api.post("/instructor/upload/images", form)
-
-  const urls = extractUrls(res.data)
-  if (!urls.length) throw new Error("Upload images: could not extract urls")
-
-  return urls
+  return response.data.urls || response.data.imageUrls || response.data;
 }

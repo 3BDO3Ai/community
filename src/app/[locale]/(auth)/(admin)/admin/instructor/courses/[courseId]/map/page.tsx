@@ -24,14 +24,14 @@ export default function Page() {
   const { isLoading, data } = query
   const topics: CourseMapFormTopic[] =
     data?.course?.topics?.map(
-      (t): CourseMapFormTopic => ({
+      (t: any): CourseMapFormTopic => ({
         ...t,
         tasks: t.tasks
           .filter(
-            (task): task is CourseMapTask & { id: number } =>
+            (task: any): task is CourseMapTask & { id: number } =>
               typeof task.id === "number"
           )
-          .map((task): CourseMapTask & { id: number } => ({
+          .map((task: CourseMapTask & { id: number }): CourseMapTask & { id: number } => ({
             ...task,
             id: task.id as number,
             level: (task.level === null || task.level === undefined
@@ -55,7 +55,7 @@ export default function Page() {
       ) : (
         <CourseStructurePreview
           editable={false}
-          courseName={data?.course.name || tAddTopic("untitled-course")}
+          courseName={data?.course?.title || tAddTopic("untitled-course")}
           topics={topics}
         />
       )}

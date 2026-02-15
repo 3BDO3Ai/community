@@ -6,7 +6,7 @@ export const useDeleteInstructorCourse = () => {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (courseId: number | string) => deleteInstructorCourse(courseId),
+    mutationFn: (courseId: number | string) => deleteInstructorCourse(Number(courseId)),
     onSuccess: (res) => {
       if (res.success) {
         toast.success(res?.message ?? "Course deleted successfully")

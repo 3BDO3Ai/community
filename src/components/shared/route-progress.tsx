@@ -3,9 +3,9 @@
 import * as React from "react"
 import { Suspense } from "react"
 import { usePathname, useSearchParams } from "next/navigation"
-import NProgress from "nprogress"
+import nProgress from "nprogress"
 
-NProgress.configure({
+nProgress.configure({
   showSpinner: false,
   minimum: 0.08,
   trickleSpeed: 120
@@ -29,7 +29,7 @@ function RouteProgressInner() {
   const searchParams = useSearchParams()
 
   React.useEffect(() => {
-    NProgress.done()
+    nProgress.done()
   }, [pathname, searchParams?.toString()])
 
   React.useEffect(() => {
@@ -52,11 +52,11 @@ function RouteProgressInner() {
 
       if (anchor.dataset.nprogress === "false") return
 
-      NProgress.start()
+      nProgress.start()
     }
 
     const onPopState = () => {
-      NProgress.start()
+      nProgress.start()
     }
 
     window.addEventListener("popstate", onPopState)

@@ -1,45 +1,40 @@
-import { api } from "../api/auth.api"
+import { api } from '../api/auth.api';
 
-export type SubcategoryDto = {
-  id: number
-  title: string
-  icon: string | null
+export interface Category {
+  id: number;
+  name: string;
+  description?: string;
+  slug?: string;
+  parentId?: number;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
-export type CategoryDto = {
-  id: number
-  title: string
-  icon: string | null
-  color: string | null
-  subcategories: SubcategoryDto[]
+export interface CategoriesResponse {
+  categories: Category[];
+  total: number;
 }
 
-type CategoriesPayload = {
-  count: number
-  categories: CategoryDto[]
+export async function getCategories(): Promise<CategoriesResponse> {
+  const response = await api.get('/instructor/categories');
+  return response.data;
 }
 
-type ApiEnvelope<T> = {
-  success: boolean
-  status: string
-  message: string
-  data: T
+export async function getCategoryById(id: number): Promise<Category> {
+  const response = await api.get(`/instructor/categories/${id}`);
+  return response.data;
 }
 
-export const getCategories = async () => {
-  const res = await api.get<ApiEnvelope<CategoriesPayload>>("/categories")
+export async function createCategory(data: Partial<Category>): Promise<Category> {
+  const response = await api.post('/instructor/categories', data);
+  return response.data;
+}
 
-  const categories = res.data?.data?.categories ?? []
+export async function updateCategory(id: number, data: Partial<Category>): Promise<Category> {
+  const response = await api.put(`/instructor/categories/${id}`, data);
+  return response.data;
+}
 
-  return categories.map((c) => ({
-    id: Number(c.id),
-    title: String(c.title ?? ""),
-    icon: c.icon ?? null,
-    color: c.color ?? null,
-    subcategories: (c.subcategories ?? []).map((s) => ({
-      id: Number(s.id),
-      title: String(s.title ?? ""),
-      icon: s.icon ?? null
-    }))
-  })) as CategoryDto[]
+export async function deleteCategory(id: number): Promise<void> {
+  await api.delete(`/instructor/categories/${id}`);
 }

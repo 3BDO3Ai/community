@@ -60,8 +60,8 @@ export default function CourseContent() {
   const milestoneTitle = getMilestoneTitle()
 
   return (
-    <div className="flex-1 flex flex-col px-8 py-8">
-      <div className="flex items-start justify-between gap-4 mb-2">
+    <div className="px-8 py-6">
+      <div className="flex items-start justify-between gap-4 mb-4">
         <div>
           <h1 className="text-lg font-semibold text-black md:text-4xl">
             {milestoneTitle}
@@ -69,14 +69,14 @@ export default function CourseContent() {
         </div>
       </div>
 
-      <div className="flex-1 min-h-0">
+      <div>
         <SlideRenderer slide={currentSlide} />
+        <div className="mt-5 text-lg sm:text-xl md:text-2xl leading-relaxed">
+          <SafeHtml html={currentSlide.description} />
+        </div>
       </div>
-
-      <div className="mt-5 text-lg sm:text-xl md:text-2xl leading-relaxed">
-        <SafeHtml html={currentSlide.description} />
-      </div>
-      <div className="mt-8 flex items-center justify-between">
+      
+      <div className="mt-6 pt-6 border-t border-slate-100 flex items-center justify-between">
         {/* PREVIOUS */}
         <Button
           variant="outline"

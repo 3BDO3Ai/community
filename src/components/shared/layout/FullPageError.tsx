@@ -10,7 +10,7 @@ export function FullPageError({
   message?: string
 }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-white px-4">
+    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-white px-4">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}

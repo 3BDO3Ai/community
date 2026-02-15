@@ -2,7 +2,6 @@
 
 import * as React from "react"
 import { useLocale, useTranslations } from "next-intl"
-import { ScrollArea } from "@/components/ui/scroll-area"
 import { Card, CardContent } from "@/components/ui/Card"
 import { useSidebar } from "@/components/ui/sidebar"
 import { cn } from "@/lib/utils"
@@ -513,25 +512,13 @@ export default function CourseSidebar() {
   }
 
   return (
-    <>
-      {!collapsed && (
-        <div
-          className="fixed inset-0 bg-black/20 z-40 lg:hidden"
-          onClick={() => setSidebarCollapsed(true)}
-        />
-      )}
-
       <aside
         className={cn(
-          "flex flex-col transition-all duration-300 ease-in-out z-50",
-          "fixed end-0 top-[70px] lg:top-[52px] h-[calc(100dvh-120px)] lg:h-[calc(100dvh-52px)]",
+          "flex flex-col transition-all duration-300 ease-in-out",
           "bg-gradient-to-b from-slate-50/80 to-white",
-          "border-s border-slate-100 shadow-lg lg:shadow-none",
-          "max-lg:w-[min(280px,85vw)]",
-          collapsed
-            ? "max-lg:translate-x-full rtl:max-lg:-translate-x-full lg:w-[80px]"
-            : "max-lg:translate-x-0 lg:w-[380px]",
-          "lg:my-4 lg:rounded-lg lg:h-[calc(100dvh-120px)]"
+          "border border-slate-100 shadow-sm",
+          "rounded-lg",
+          collapsed ? "w-[80px]" : "w-full lg:w-[380px]"
         )}
       >
         <div
@@ -577,8 +564,7 @@ export default function CourseSidebar() {
           )}
         </div>
 
-        <ScrollArea className="flex-1 min-h-0">
-          <div className={cn("py-6", collapsed ? "px-2" : "px-5")}>
+        <div className={cn("py-6", collapsed ? "px-2" : "px-5")}>
             {milestones.length > 0 ? (
               <div className="space-y-6">
                 {(() => {
@@ -792,8 +778,7 @@ export default function CourseSidebar() {
                 <p className="text-sm">{t("noMilestonesAvailable")}</p>
               </div>
             )}
-          </div>
-        </ScrollArea>
+        </div>
 
         <div
           className={cn(
@@ -832,6 +817,5 @@ export default function CourseSidebar() {
           )} */}
         </div>
       </aside>
-    </>
   )
 }

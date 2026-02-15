@@ -1,31 +1,13 @@
-import { api } from "../api/auth.api"
+import { api } from '../api/auth.api';
 
-export type SaveTaskContentPayload = {
-  goals?: string[]
-  milestones: Array<{
-    title: string
-    description: string
-    study_time: number
-    milestone_type: string
-    slides: any[]
-  }>
+// Get task content for preview
+export async function getTaskContent(courseId: string, taskId: string) {
+  const response = await api.get(`/instructor/course-map/${courseId}/task/${taskId}/content`);
+  return response.data.data;
 }
 
-export async function saveTaskContent(
-  courseId: number,
-  taskId: number,
-  payload: SaveTaskContentPayload
-) {
-  const res = await api.post(
-    `/instructor/course-map/${courseId}/task/${taskId}/content`,
-    payload
-  )
-  return res.data
-}
-
-export async function getTaskContent(courseId: number, taskId: number) {
-  const res = await api.get(
-    `/instructor/course-map/${courseId}/task/${taskId}/content`
-  )
-  return res.data
+// Save task content
+export async function saveTaskContent(courseId: string, taskId: string, payload: any) {
+  const response = await api.post(`/instructor/course-map/${courseId}/task/${taskId}/content`, payload);
+  return response.data.data;
 }

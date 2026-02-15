@@ -74,7 +74,7 @@ export default function ProgressBar() {
             {milestones.slice(1).map((_, idx) => {
               // const position = ((idx + 1) / totalMilestones) * 100
               return (
-                <div></div>
+                <div key={idx}></div>
                 // <div
                 //   key={idx}
                 //   className={cn(

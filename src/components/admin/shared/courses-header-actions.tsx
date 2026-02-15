@@ -3,7 +3,7 @@
 import * as React from "react"
 import { useRouter } from "next/navigation"
 import { useLocale, useTranslations } from "next-intl"
-import NProgress from "nprogress"
+import nProgress from "nprogress"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -37,7 +37,7 @@ import {
 import { cn } from "@/lib/utils"
 import {
   getCategories,
-  type CategoryDto
+  type Category
 } from "@/services/instructor/categories.api"
 import { useProfile } from "@/hooks/auth/useProfile"
 
@@ -53,7 +53,7 @@ export default function CoursesHeaderActions() {
   const [courseName, setCourseName] = React.useState("")
   const [categoryId, setCategoryId] = React.useState<string>("")
 
-  const [categories, setCategories] = React.useState<CategoryDto[]>([])
+  const [categories, setCategories] = React.useState<Category[]>([])
   const [catsLoading, setCatsLoading] = React.useState(false)
 
   const exportPdf = () => console.log("Export PDF")
@@ -62,8 +62,8 @@ export default function CoursesHeaderActions() {
   const loadCategories = React.useCallback(async () => {
     setCatsLoading(true)
     try {
-      const items = await getCategories()
-      setCategories(items)
+      const response = await getCategories()
+      setCategories(response.categories)
     } catch (e) {
       console.error("Failed to load categories", e)
       setCategories([])
@@ -82,7 +82,7 @@ export default function CoursesHeaderActions() {
 
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    NProgress.start()
+    nProgress.start()
 
     router.push(
       `/${locale}/admin/instructor/courses/create?name=${encodeURIComponent(
@@ -287,22 +287,20 @@ export default function CoursesHeaderActions() {
                       categories.map((category) => (
                         <SelectGroup key={category.id}>
                           <SelectLabel className="px-3 py-2 text-xs font-semibold text-muted-foreground uppercase tracking-wide">
-                            {category.title}
+                            {category.name}
                           </SelectLabel>
-                          {category.subcategories.map((subcategory) => (
-                            <SelectItem
-                              key={subcategory.id}
-                              value={String(subcategory.id)}
-                              className={cn(
-                                "cursor-pointer rounded-lg px-3 py-2 text-sm pl-6",
-                                "focus:bg-secondary focus:text-white",
-                                "data-[highlighted]:bg-secondary data-[highlighted]:text-white",
-                                "data-[state=checked]:bg-secondary/10 data-[state=checked]:text-secondary"
-                              )}
-                            >
-                              {subcategory.title}
-                            </SelectItem>
-                          ))}
+                          <SelectItem
+                            key={category.id}
+                            value={String(category.id)}
+                            className={cn(
+                              "cursor-pointer rounded-lg px-3 py-2 text-sm pl-6",
+                              "focus:bg-secondary focus:text-white",
+                              "data-[highlighted]:bg-secondary data-[highlighted]:text-white",
+                              "data-[state=checked]:bg-secondary/10 data-[state=checked]:text-secondary"
+                            )}
+                          >
+                            {category.name}
+                          </SelectItem>
                         </SelectGroup>
                       ))
                     ) : (

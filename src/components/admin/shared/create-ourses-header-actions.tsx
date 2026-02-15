@@ -23,12 +23,12 @@ export default function CreateCoursesHeaderActions({
 }) {
   const t = useTranslations("adminInstructorShell.courses-page")
 
-  const exportPdf = () => console.log("Export PDF")
-  const exportCsv = () => console.log("Export CSV")
+  const exportPdf = () => {}
+  const exportCsv = () => {}
 
   return (
     <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
-      {/* <DropdownMenu>
+      <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button
             variant="outline"
@@ -47,7 +47,7 @@ export default function CreateCoursesHeaderActions({
             {t("export-csv")}
           </DropdownMenuItem>
         </DropdownMenuContent>
-      </DropdownMenu> */}
+      </DropdownMenu>
 
       <Button
         className="w-full flex justify-center items-center gap-2 bg-secondary hover:bg-secondary-alt sm:w-auto"

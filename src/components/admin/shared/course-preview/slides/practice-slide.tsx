@@ -127,7 +127,7 @@ export default function PracticeSlide({ slide }: Props) {
 
       {lightboxImage && (
         <div
-          className="fixed inset-0 z-[100] bg-black/90 backdrop-blur-md animate-in fade-in duration-200"
+          className="fixed inset-0 z-[9999] bg-black/90 backdrop-blur-md animate-in fade-in duration-200"
           onClick={() => setLightboxImage(null)}
         >
           <button

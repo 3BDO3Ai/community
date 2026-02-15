@@ -1,0 +1,10 @@
+export { StatCard } from "./StatCard";
+export { CourseSalesTable } from "./CourseSalesTable";
+export { EnrollmentChart } from "./EnrollmentChart";
+export { RevenueChart } from "./RevenueChart";
+export { OverallRatingCard } from "./OverallRatingCard";
+export { DashboardStatCard } from "./DashboardStatCard";
+export { TopPerformingCourses } from "./TopPerformingCourses";
+export { StudentEnrollmentChart } from "./StudentEnrollmentChart";
+export { OverallCourseRating } from "./OverallCourseRating";
+export { RatingTrendsChart } from "./RatingTrendsChart";

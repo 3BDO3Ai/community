@@ -133,7 +133,6 @@ export type ResponsiveDataTableProps<T> = {
   actionsTriggerAriaLabel?: string
 
   getRowId?: (row: T, index: number) => React.Key
-  onRowClick?: (row: T) => void
 
   loading?: boolean
   skeletonRows?: number
@@ -208,9 +207,9 @@ function ActionsDropdown<T>({
   menuLabel?: React.ReactNode
   ariaLabel?: string
 }) {
+  const tTable = useTranslations("adminInstructorShell.table")
   const visible = actions.filter((a) => !a.hidden)
   if (visible.length === 0) return null
-  const tTable = useTranslations("adminInstructorShell.table")
 
   return (
     <DropdownMenu>
@@ -241,7 +240,6 @@ function ActionsDropdown<T>({
               <span>{tTable(a.label)}</span>
             </>
           )
-          console.log({ a })
 
           const item = a.href ? (
             <DropdownMenuItem
@@ -312,7 +310,6 @@ export function ResponsiveDataTable<T>({
   actionsMenuLabel,
   actionsTriggerAriaLabel = "Open actions",
   getRowId,
-  onRowClick,
   loading = false,
   skeletonRows = 6,
   emptyTitle = "no-results",
@@ -331,13 +328,19 @@ export function ResponsiveDataTable<T>({
 }: ResponsiveDataTableProps<T>) {
   const isRtl = direction === "rtl"
   const tCommon = useTranslations("common")
+  const tRoot = useTranslations()
 
   const cellAlignClass = isRtl ? "text-right" : "text-left"
   const actionsAlignClass = isRtl ? "text-left" : "text-right"
   const menuAlign: "start" | "end" = isRtl ? "start" : "end"
 
   const trNode = React.useCallback(
-    (v: React.ReactNode) => (typeof v === "string" ? tCommon(v) : v),
+    (v: React.ReactNode) => {
+      if (typeof v !== "string") return v
+      const has = (tCommon as unknown as { has?: (key: string) => boolean }).has
+      if (typeof has === "function" && !has(v)) return v
+      return tCommon(v)
+    },
     [tCommon]
   )
 
@@ -349,7 +352,7 @@ export function ResponsiveDataTable<T>({
   void _clearFiltersLabel
   void _resetPageOnFilterChange
 
-  const rows = data ?? []
+  const rows = React.useMemo(() => data ?? [], [data])
   const hasActions = !!rowActions
 
   const getActionsForRow = React.useCallback(
@@ -531,11 +534,7 @@ export function ResponsiveDataTable<T>({
                   const actionsForRow = hasActions ? getActionsForRow(row) : []
 
                   return (
-                    <TableRow
-                      key={key}
-                      className={cn("hover:bg-gray-50 transition-colors", onRowClick && "cursor-pointer")}
-                      onClick={() => onRowClick?.(row)}
-                    >
+                    <TableRow key={key} className="hover:bg-gray-50 transition-colors">
                       {finalColumns.map((col) => (
                         <TableCell
                           key={`${col.id}-${String(key)}`}
@@ -580,11 +579,11 @@ export function ResponsiveDataTable<T>({
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mt-2">
             {/* Left: info */}
             <div className="text-sm text-muted-foreground">
-              {tCommon("showing")}{" "}
-              <span className="font-medium text-foreground">{startIndex}</span>–
-              <span className="font-medium text-foreground">{endIndex}</span>{" "}
-              {tCommon("of")}{" "}
-              <span className="font-medium text-foreground">{total}</span>
+              {tRoot("common.showingResults", {
+                from: startIndex,
+                to: endIndex,
+                total
+              })}
             </div>
 
             {/* Right: controls */}

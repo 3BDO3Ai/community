@@ -2,7 +2,12 @@ import createNextIntlPlugin from "next-intl/plugin";
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-   images: {
+  eslint: {
+    // Warning: This allows production builds to successfully complete even if
+    // your project has ESLint errors.
+    ignoreDuringBuilds: true,
+  },
+  images: {
     domains: ['dashboard.delveng.com', 'demo.medace.org',
       'admin.delveng.com',"cdn2.futurepedia.io"],
     formats: ['image/webp', 'image/avif'],

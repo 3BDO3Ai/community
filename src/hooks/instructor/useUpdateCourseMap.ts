@@ -15,11 +15,11 @@ export const useUpdateCourseMap = (
 
   return useMutation({
     mutationFn: (payload: CreateCourseMapDto) =>
-      updateCourseMap(courseId, payload),
+      updateCourseMap(typeof courseId === 'string' ? parseInt(courseId, 10) : courseId, payload),
     onSuccess: (res) => {
       if (res.data.success) {
         queryClient.invalidateQueries({ queryKey: ["course-map", courseId] })
-        
+
         // If callback provided, call it instead of redirecting immediately
         if (onSuccessCallback) {
           onSuccessCallback()

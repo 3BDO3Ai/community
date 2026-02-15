@@ -463,7 +463,7 @@ export default function TaskDetailsModal({
   const query = useTaskContent(courseId, taskId, open)
   const loading = query.isLoading || query.isFetching
   const error = query.isError
-  const topicId = (query.data as any)?.data?.task?.topic_id
+  const topicId = (query.data as any)?.task?.topic_id
 
   const [title, setTitle] = React.useState(initialTaskTitle ?? "")
   const [goals, setGoals] = React.useState<string[]>(
@@ -819,7 +819,7 @@ export default function TaskDetailsModal({
     if (appliedRef.current === key) return
     appliedRef.current = key
 
-    const apiTask = (query.data as any)?.data?.task
+    const apiTask = (query.data as any)?.task
     setTitle(String(apiTask?.name ?? initialTaskTitle ?? ""))
 
     const apiGoals = apiTask?.goals
@@ -858,7 +858,7 @@ export default function TaskDetailsModal({
   const hasIds = !!courseId && !!taskId
 
   const saveMutation = useMutation({
-    mutationFn: (payload: any) => saveTaskContent(courseId!, taskId!, payload),
+    mutationFn: (payload: any) => saveTaskContent(String(courseId!), String(taskId!), payload),
     onSuccess: (res) => {
       if (res.success) {
         toast.success(res?.message ?? "Task saved")

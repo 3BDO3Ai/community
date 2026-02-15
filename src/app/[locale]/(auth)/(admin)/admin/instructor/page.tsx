@@ -1,7 +1,5 @@
-import React from "react"
+import InstructorDashboard from "@/components/admin/InstructorDashboard";
 
-function page() {
-  return <div>Instructor dashboard</div>
+export default function InstructorDashboardPage() {
+  return <InstructorDashboard />;
 }
-
-export default page

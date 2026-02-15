@@ -94,11 +94,11 @@ export function PopConfirm({
     if (!isOpen) return null
 
     return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center">
+      <div className="fixed inset-0 z-[9999] flex items-center justify-center">
         <div className="fixed inset-0 bg-black/50" onClick={handleCancel} />
         <div
           className={cn(
-            "relative z-50 w-72 rounded-md bg-popover p-4 text-popover-foreground shadow-md",
+            "relative z-[9999] w-72 rounded-md bg-popover p-4 text-popover-foreground shadow-md",
             "animate-in fade-in-0 zoom-in-95",
             className
           )}

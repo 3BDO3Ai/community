@@ -23,7 +23,7 @@ export default function MobileMenu({ open, onOpenChange,onLogin }: MobileMenuPro
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="w-70 p-6 flex flex-col gap-4">
+      <SheetContent side="right" className="w-70 p-6 flex flex-col gap-4 bg-white">
         <VisuallyHidden>
           <SheetTitle>Mobile Navigation Menu</SheetTitle>
         </VisuallyHidden>

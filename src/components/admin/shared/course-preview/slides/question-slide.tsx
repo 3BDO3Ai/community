@@ -12,7 +12,8 @@ import {
   Flag,
   ArrowRight,
   X,
-  ArrowLeft
+  ArrowLeft,
+  Send
 } from "lucide-react"
 import {
   Popover,
@@ -20,6 +21,7 @@ import {
   PopoverTrigger
 } from "@/components/ui/popover"
 import * as PopoverPrimitive from "@radix-ui/react-popover"
+import { toast } from "sonner"
 
 type Props = {
   slide: Slide
@@ -36,6 +38,8 @@ export default function QuestionSlide({ slide, onContinue }: Props) {
     null
   )
   const [showResult, setShowResult] = React.useState(false)
+  const [reportText, setReportText] = React.useState("")
+  const [showReportPopover, setShowReportPopover] = React.useState(false)
 
   const choices = slide.choices ?? []
   const correctChoice = slide.correct_choice ?? 0
@@ -56,6 +60,14 @@ export default function QuestionSlide({ slide, onContinue }: Props) {
   const handleContinue = () => {
     if (onContinue) return onContinue()
     handleReset()
+  }
+
+  const handleReportSubmit = () => {
+    if (reportText.trim()) {
+      toast.success(t("report-submitted"))
+      setReportText("")
+      setShowReportPopover(false)
+    }
   }
 
   return (
@@ -158,18 +170,71 @@ export default function QuestionSlide({ slide, onContinue }: Props) {
                   {isCorrect ? t("correct") : t("incorrect")}
                 </div>
 
-                <button
-                  type="button"
-                  className={cn(
-                    "mt-2 inline-flex items-center gap-2 text-sm font-medium",
-                    isCorrect ? "text-emerald-600" : "text-red-500",
-                    "hover:opacity-90"
-                  )}
-                  onClick={() => {}}
-                >
-                  <Flag className="h-4 w-4" />
-                  {t("report")}
-                </button>
+                {/* Report Popover */}
+                <Popover open={showReportPopover} onOpenChange={setShowReportPopover}>
+                  <PopoverTrigger asChild>
+                    <button
+                      type="button"
+                      className={cn(
+                        "mt-2 inline-flex items-center gap-2 text-sm font-medium",
+                        isCorrect ? "text-emerald-600" : "text-red-500",
+                        "hover:opacity-90"
+                      )}
+                    >
+                      <Flag className="h-4 w-4" />
+                      {t("report")}
+                    </button>
+                  </PopoverTrigger>
+                  <PopoverContent
+                    side="bottom"
+                    align="start"
+                    sideOffset={8}
+                    className={cn(
+                      "w-[300px] p-4",
+                      "rounded-lg bg-white",
+                      "border border-black/10",
+                      "shadow-lg z-50"
+                    )}
+                  >
+                    <div dir={dir} className="space-y-3">
+                      <textarea
+                        value={reportText}
+                        onChange={(e) => setReportText(e.target.value)}
+                        placeholder={t("report-placeholder")}
+                        className={cn(
+                          "w-full h-24 p-2 text-sm",
+                          "border border-gray-200 rounded-md",
+                          "resize-none focus:outline-none focus:ring-2 focus:ring-primary/20",
+                          "focus:border-primary/30"
+                        )}
+                      />
+                      <div className="flex justify-end gap-2">
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => {
+                            setReportText("")
+                            setShowReportPopover(false)
+                          }}
+                          className="text-xs"
+                        >
+                          {t("cancel")}
+                        </Button>
+                        <Button
+                          type="button"
+                          size="sm"
+                          onClick={handleReportSubmit}
+                          disabled={!reportText.trim()}
+                          className="text-xs"
+                        >
+                          <Send className="h-3 w-3 mr-1" />
+                          {t("submit")}
+                        </Button>
+                      </div>
+                    </div>
+                  </PopoverContent>
+                </Popover>
               </div>
 
               <div className="flex items-center gap-2 sm:gap-4 shrink-0 w-full sm:w-auto">

@@ -19,12 +19,12 @@ export default function Footer() {
   const bottomLinks = ["Terms of Service", "Privacy Policy", "Cookie Policy"]
 
   return (
-    <footer className="bg-[#050c0d] w-full px-[80px] pt-[32px] pb-[36px]">
+    <footer className="bg-[#050c0d] w-full px-5 md:px-10 xl:px-[80px] pt-[32px] pb-[36px]">
       <div className="max-w-[1280px] mx-auto">
         {/* Main Footer Content */}
-        <div className="content-stretch flex gap-[116px] items-start py-[32px] relative size-full">
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-[1fr_auto_auto_auto] gap-10 xl:gap-[116px] py-[32px] w-full">
           {/* Brand Column */}
-          <div className="lg:col-span-2 flex flex-col gap-[24px] justify-end">
+          <div className="sm:col-span-2 xl:col-span-1 flex flex-col gap-[24px]">
             {/* Logo */}
             <div className="w-[160px] h-[48px] relative">
               <Image
@@ -54,7 +54,7 @@ export default function Footer() {
           </div>
 
           {/* Disciplines Column */}
-          <div className="content-stretch flex flex-col gap-[16px] h-[206px] items-start relative shrink-0 w-[228.797px]">
+          <div className="flex flex-col gap-[16px] items-start">
             <h4 className="font-montserrat font-semibold text-[14px] leading-[20px] text-white">
               Disciplines
             </h4>
@@ -73,7 +73,7 @@ export default function Footer() {
           </div>
 
           {/* Company Column */}
-          <div className="content-stretch flex flex-col gap-[16px] items-start relative shrink-0 w-[228.797px]">
+          <div className="flex flex-col gap-[16px] items-start">
             <h4 className="font-montserrat font-semibold text-[14px] leading-[20px] text-white">
               Company
             </h4>
@@ -92,7 +92,7 @@ export default function Footer() {
           </div>
 
           {/* Support Column */}
-          <div className="absolute content-stretch flex flex-col gap-[16px] h-[206px] items-start left-[1107.19px] top-[32px] w-[228.813px]">
+          <div className="flex flex-col gap-[16px] items-start">
             <h4 className="font-montserrat font-semibold text-[14px] leading-[20px] text-white">
               Support
             </h4>
@@ -119,7 +119,7 @@ export default function Footer() {
           <p className="font-montserrat font-normal text-[14px] leading-[20px] text-[#99a1af]">
             © 2026 DELVENG. All rights reserved.
           </p>
-          <div className="flex items-center gap-6">
+          <div className="flex flex-wrap items-center justify-center gap-4 md:gap-6">
             {bottomLinks.map((item) => (
               <Link
                 key={item}

@@ -45,23 +45,23 @@ export default function LearningProcessSection() {
 
   return (
     <>
-    <section className="bg-white px-[80px] py-[96px]">
+    <section className="bg-white px-5 md:px-10 xl:px-[80px] py-16 xl:py-[96px]">
       <div className="max-w-[1280px] mx-auto">
-        <div className="flex flex-col gap-[48px] items-start">
+        <div className="flex flex-col gap-[36px] items-start">
         <div className="flex flex-col gap-[20px] items-start max-w-[940px] w-full">
           <div className="bg-[rgba(255,135,49,0.1)] border border-[rgba(255,127,36,0.25)] border-solid flex items-center justify-center px-[16px] py-[6px] relative rounded-[14px] shrink-0">
             <p className="font-montserrat font-semibold leading-[18px] relative shrink-0 text-[#ff7f24] text-[12px] text-center">
               Sample Practical Task
             </p>
           </div>
-          <p className="font-montserrat font-bold leading-[52.8px] min-w-full relative shrink-0 text-[#050c0d] text-[48px] tracking-[-1.2px] w-[min-content] whitespace-pre-wrap">
+          <p className="font-montserrat font-bold text-[32px] lg:text-[40px] xl:text-[48px] leading-[36px] lg:leading-[44px] xl:leading-[52.8px] min-w-full relative shrink-0 text-[#050c0d] tracking-[-1.2px] w-[min-content] whitespace-pre-wrap">
             <span>How Delveng Delivers Interactive </span>
             <span className="text-[#0b51ff]">Engineering Experience? </span>
           </p>
         </div>
-        <div className="flex flex-col lg:flex-row gap-[32px] items-stretch w-full">
+        <div className="flex flex-col lg:flex-row gap-5 xl:gap-[32px] items-stretch w-full">
           <div className="flex flex-col items-start justify-center w-full flex-1 order-2 lg:order-1">
-            <div className="grid grid-cols-[minmax(320px,1fr)_56px_minmax(320px,1fr)] gap-x-[16px] gap-y-[48px] w-full">
+            <div className="grid grid-cols-[minmax(0,1fr)_40px_minmax(0,1fr)] gap-x-[16px] gap-y-[24px] w-full">
               <StepCard step={steps[0]} />
               <ArrowConnector direction="right" />
               <StepCard step={steps[1]} />
@@ -83,7 +83,7 @@ export default function LearningProcessSection() {
               <StepCard step={steps[5]} />
             </div>
           </div>
-          <div className="bg-[#1e1e1e] flex flex-col h-[566px] items-center justify-center relative rounded-[24px] shrink-0 w-full max-w-[612px] order-1 lg:order-2 overflow-hidden">
+          <div className="bg-[#1e1e1e] flex flex-col h-[350px] lg:h-[450px] xl:h-[566px] items-center justify-center relative rounded-[24px] shrink-0 w-full xl:max-w-[612px] order-1 lg:order-2 overflow-hidden">
             <Image
               src="/images/hero.gif"
               alt="Delveng learning preview"
@@ -106,30 +106,30 @@ export default function LearningProcessSection() {
     </div>
     </section>
 
-    <section className="bg-[var(--Primary-Blue-50,#F5F8FF)] w-full px-[80px] py-[96px] flex flex-col items-center gap-[24px]">
+    <section className="bg-[var(--Primary-Blue-50,#F5F8FF)] w-full px-5 md:px-10 xl:px-[80px] py-16 xl:py-[96px] flex flex-col items-center gap-[24px] mb-[-48px]">
       <div className="bg-[rgba(255,135,49,0.1)] border border-[rgba(255,127,36,0.25)] border-solid flex items-center justify-center px-[16px] py-[6px] relative rounded-[14px] shrink-0">
         <p className="font-montserrat font-semibold leading-[18px] relative shrink-0 text-[#ff7f24] text-[12px] text-center">
           Built for Real Engineers
         </p>
       </div>
-      <p className="font-montserrat font-bold leading-[44px] relative shrink-0 text-[#050c0d] text-[36px] text-center">
+      <p className="font-montserrat font-bold text-[28px] lg:text-[32px] xl:text-[36px] leading-[32px] lg:leading-[36px] xl:leading-[44px] relative shrink-0 text-[#050c0d] text-center">
         <span>why Choose </span>
         <span className="text-[#ff7f24]">Us</span>
       </p>
     </section>
 
-    <section className="bg-[var(--Primary-Blue-50,#F5F8FF)] w-full px-[80px] py-[48px] flex flex-col items-center gap-[32px]">
-      <div className="flex gap-[48px] items-center justify-center w-full">
-        <FlipCard number="01" title="Practical, Job-Ready Learning" backText="Learn complex engineering concepts in your native language, with Arabic-first explanations and English technical terms — localized, not translated." />
-        <FlipCard number="02" title="Track Your Market Value" backText="Learn complex engineering concepts in your native language, with Arabic-first explanations and English technical terms — localized, not translated." />
+    <section className="bg-[var(--Primary-Blue-50,#F5F8FF)] w-full px-5 md:px-10 xl:px-[80px] py-[var(--unit-12,48px)] flex flex-col items-center gap-6 xl:gap-[32px]">
+      <div className="flex flex-col md:flex-row gap-6 xl:gap-[48px] items-center justify-center w-full">
+        <FlipCard title="Practical, Job-Ready Learning" backText="Learn through real tasks and case studies that reflect actual engineering work." />
+        <FlipCard title="Track Your Market Value" backText="Measure your market position and estimate your hourly rate based on skills and specialization." />
       </div>
-      <div className="flex gap-[48px] items-center justify-center w-full">
-        <FlipCard number="03" title="Career-Relevant Certification Paths" backText="Learn complex engineering concepts in your native language, with Arabic-first explanations and English technical terms — localized, not translated." />
-        <FlipCard number="04" title="Specialized Engineering Topics" backText="Learn complex engineering concepts in your native language, with Arabic-first explanations and English technical terms — localized, not translated." />
+      <div className="flex flex-col md:flex-row gap-6 xl:gap-[48px] items-center justify-center w-full">
+        <FlipCard title="Career-Relevant Certification Paths" backText="Follow structured courses aligned with professional certifications and CPD requirements." />
+        <FlipCard title="Specialized Engineering Topics" backText="Gain deep expertise through focused courses in niche, high-value engineering fields." />
       </div>
     </section>
 
-    <section className="bg-[var(--Primary-Blue-50,#F5F8FF)] w-full px-[80px] py-[96px] flex items-center justify-center">
+    <section className="bg-[var(--Primary-Blue-50,#F5F8FF)] w-full px-5 md:px-10 xl:px-[80px] py-16 xl:py-[96px] flex items-center justify-center mt-[-48px]">
       <div className="bg-[#ff7f24] border-[#c75300] border-b-[4.5px] border-l-[1.5px] border-r-[1.5px] border-solid border-t-[0.5px] flex flex-col items-start overflow-clip px-[18px] py-[6px] relative rounded-[16px] shadow-[0px_2px_2px_0px_rgba(0,0,0,0.2)] shrink-0">
         <div className="flex gap-[0px] h-[36px] items-center justify-center p-[8px] relative shrink-0 w-full">
           <div className="capitalize flex flex-col font-inter font-semibold justify-center leading-[0] not-italic relative shrink-0 text-[18px] text-white whitespace-nowrap">
@@ -150,7 +150,7 @@ interface StepCardProps {
 
 const StepCard = ({ step }: StepCardProps) => {
   return (
-    <div className="bg-[#f5f8ff] border border-[#edf2ff] rounded-[8px] px-[20px] py-[20px] flex flex-col gap-[8px] min-h-[156px] shadow-[0px_12px_30px_rgba(10,42,105,0.08)] w-full">
+    <div className="bg-[#f5f8ff] border border-[#edf2ff] rounded-[8px] px-[16px] py-[16px] flex flex-col gap-[6px] min-h-[120px] shadow-[0px_12px_30px_rgba(10,42,105,0.08)] w-full">
       <p className="font-montserrat font-semibold text-[14px] leading-[20px]">
         <span className="text-[#ff7f24]">Step {step.number}&nbsp; </span>
         <span className="text-[#050c0d]">{step.title}</span>
@@ -169,10 +169,7 @@ interface ArrowConnectorProps {
 
 const ArrowConnector = ({ direction, wrapperClassName = "" }: ArrowConnectorProps) => {
   const isVertical = direction === "down"
-  const rotation = direction === "left" ? 180 : 0
-  const length = 64
-  const strokeWidth = 2.5
-
+  
   const alignment = isVertical
     ? "justify-center"
     : direction === "right"
@@ -180,49 +177,43 @@ const ArrowConnector = ({ direction, wrapperClassName = "" }: ArrowConnectorProp
     : "justify-end"
 
   const offsetClass = isVertical
-    ? "-mt-[32px] -mb-[32px]"
+    ? "-mt-[12px] -mb-[12px]"
     : direction === "right"
     ? "-ml-[5px]"
     : "-mr-[5px]"
 
+  const arrowSrc = isVertical 
+    ? "/icons/Arrow 2.svg"
+    : direction === "right"
+    ? "/icons/Arrow 1.svg"
+    : "/icons/Arrow 3.svg"
+
   return (
     <div
       className={`flex items-center self-center w-full ${alignment} ${offsetClass} ${wrapperClassName}`}
-      style={isVertical ? { height: `${length}px` } : undefined}
       aria-hidden
     >
-      {isVertical ? (
-        <svg width="8" height={length} viewBox={`0 0 8 ${length}`} fill="none">
-          <path d={`M4 0V${length - 10}`} stroke="#FF7F24" strokeWidth={strokeWidth} strokeLinecap="round" />
-          <path d={`M4 ${length}L1 ${length - 8}H7L4 ${length}`} fill="#FF7F24" />
-        </svg>
-      ) : (
-        <svg
-          width={length}
-          height="8"
-          viewBox={`0 0 ${length} 8`}
-          fill="none"
-          style={{ transform: `rotate(${rotation}deg)` }}
-        >
-          <path d={`M0 4H${length - 10}`} stroke="#FF7F24" strokeWidth={strokeWidth} strokeLinecap="round" />
-          <path d={`M${length} 4L${length - 8} 1V7L${length} 4Z`} fill="#FF7F24" />
-        </svg>
-      )}
+      <Image 
+        src={arrowSrc} 
+        alt={`${direction} arrow`}
+        width={isVertical ? 8 : 64}
+        height={isVertical ? 40 : 8}
+        className={`${isVertical ? 'h-[40px]' : 'w-full max-w-[64px]'}`}
+      />
     </div>
   )
 }
 
 interface FlipCardProps {
-  number: string
   title: string
   backText: string
 }
 
-const FlipCard = ({ number, title, backText }: FlipCardProps) => {
+const FlipCard = ({ title, backText }: FlipCardProps) => {
   const [isFlipped, setIsFlipped] = useState(false)
 
   return (
-    <div className="h-[240px] w-[350px] relative" style={{ perspective: '1000px' }}>
+    <div className="h-[200px] xl:h-[240px] w-full max-w-[350px] relative" style={{ perspective: '1000px' }}>
       <div
         className="absolute inset-0 w-full h-full transition-transform duration-700"
         style={{ transform: isFlipped ? 'rotateY(180deg)' : 'rotateY(0deg)', transformStyle: 'preserve-3d' }}
@@ -230,8 +221,7 @@ const FlipCard = ({ number, title, backText }: FlipCardProps) => {
         onMouseLeave={() => setIsFlipped(false)}
       >
         {/* Front */}
-        <div className="absolute inset-0 w-full h-full bg-[#edf2ff] border border-[#a6c0ff] border-solid rounded-[12px] flex flex-col gap-[36px] items-start justify-center pb-[40px] pt-[32px] px-[32px]" style={{ backfaceVisibility: 'hidden' }}>
-          <p className="font-montserrat font-semibold leading-[60px] text-[#0b51ff] text-[48px]">{number}</p>
+        <div className="absolute inset-0 w-full h-full bg-[#edf2ff] border border-[#a6c0ff] border-solid rounded-[12px] flex flex-col items-start justify-center pb-[40px] pt-[32px] px-[32px]" style={{ backfaceVisibility: 'hidden' }}>
           <p className="font-montserrat font-medium leading-[32px] text-[#050c0d] text-[24px] w-full whitespace-pre-wrap">{title}</p>
         </div>
         {/* Back */}

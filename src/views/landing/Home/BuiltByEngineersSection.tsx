@@ -37,7 +37,7 @@ export default function BuiltByEngineersSection() {
     <section className="bg-[#f5f8ff] w-full px-5 md:px-10 lg:px-20 py-16 md:py-20 lg:py-24">
       <div className="max-w-[1280px] mx-auto flex flex-col lg:flex-row items-start justify-between gap-12 lg:gap-16">
         {/* Left Side - Content */}
-        <div className="flex flex-col gap-11 max-w-[510px]">
+        <div className="flex flex-col gap-11 w-full max-w-[510px]">
           {/* Text Content */}
           <div className="flex flex-col gap-8">
             <div className="flex flex-col gap-6">
@@ -53,10 +53,10 @@ export default function BuiltByEngineersSection() {
             </div>
 
             {/* Stats Grid */}
-            <div className="flex flex-col gap-8 max-w-[396px]">
+            <div className="flex flex-col gap-8 w-full max-w-[396px]">
               {/* Row 1 */}
-              <div className="flex items-center gap-6">
-                <div className="flex flex-col gap-1 w-[188px]">
+              <div className="flex flex-wrap items-center gap-6">
+                <div className="flex flex-col gap-1 min-w-[140px]">
                   <p className="font-montserrat font-bold text-[36px] leading-[44px] text-[#ff7f24]">
                     13
                   </p>
@@ -76,7 +76,7 @@ export default function BuiltByEngineersSection() {
               </div>
 
               {/* Row 2 */}
-              <div className="flex items-center gap-6">
+              <div className="flex flex-wrap items-center gap-6">
                 <div className="flex flex-col gap-1">
                   <p className="font-montserrat font-bold text-[36px] leading-[44px] text-[#ff7f24]">
                     15-20

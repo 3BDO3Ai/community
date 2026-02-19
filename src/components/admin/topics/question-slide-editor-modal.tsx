@@ -222,9 +222,9 @@ export default function QuestionSlideEditorModal({
                 </label>
                 <span className={cn(
                   "text-xs sm:text-sm",
-                  questionTitle.length > 88 ? "text-red-500 font-semibold" : "text-slate-400"
+                  questionTitle.length > 164 ? "text-red-500 font-semibold" : "text-slate-400"
                 )}>
-                  {questionTitle.length}/88
+                  {questionTitle.length}/164
                 </span>
               </div>
               <Input
@@ -232,19 +232,19 @@ export default function QuestionSlideEditorModal({
                 onChange={(e) => setQuestionTitle(e.target.value)}
                 placeholder={t("question-title-placeholder")}
                 required
-                maxLength={88}
+                maxLength={164}
                 className={cn(
                   "h-11 sm:h-12 md:h-14 text-sm sm:text-base md:text-lg",
                   "rounded-xl border-black/[0.08] bg-white",
                   "shadow-[0_1px_2px_rgba(0,0,0,0.04)]",
                   "focus-visible:border-[var(--primary)]/30 focus-visible:ring-2 focus-visible:ring-[var(--primary)]/20",
                   "transition-all duration-200",
-                  questionTitle.length > 88 && "border-red-300 focus-visible:border-red-400 focus-visible:ring-red-200"
+                  questionTitle.length > 164 && "border-red-300 focus-visible:border-red-400 focus-visible:ring-red-200"
                 )}
               />
-              {questionTitle.length > 88 && (
+              {questionTitle.length > 164 && (
                 <p className="text-xs text-red-500 mt-1">
-                  Character limit exceeded. Maximum 88 characters allowed.
+                  Character limit exceeded. Maximum 164 characters allowed.
                 </p>
               )}
             </div>
@@ -495,9 +495,9 @@ export default function QuestionSlideEditorModal({
                             <span className="text-xs text-slate-500">Choice text</span>
                             <span className={cn(
                               "text-xs",
-                              c.text.length > 88 ? "text-red-500 font-semibold" : "text-slate-400"
+                              c.text.length > 164 ? "text-red-500 font-semibold" : "text-slate-400"
                             )}>
-                              {c.text.length}/88
+                              {c.text.length}/164
                             </span>
                           </div>
                           <Input
@@ -513,7 +513,7 @@ export default function QuestionSlideEditorModal({
                                   })
                             }
                             required={!withImages}
-                            maxLength={88}
+                            maxLength={164}
                             className={cn(
                               "text-sm sm:text-base",
                               "rounded-lg border-black/[0.06]",
@@ -523,10 +523,10 @@ export default function QuestionSlideEditorModal({
                               withImages
                                 ? "h-10 sm:h-11 bg-slate-50/50"
                                 : "h-12 sm:h-14 bg-white",
-                              c.text.length > 88 && "border-red-300 focus-visible:border-red-400 focus-visible:ring-red-200"
+                              c.text.length > 164 && "border-red-300 focus-visible:border-red-400 focus-visible:ring-red-200"
                             )}
                           />
-                          {c.text.length > 88 && (
+                          {c.text.length > 164 && (
                             <p className="text-xs text-red-500">
                               Character limit exceeded
                             </p>

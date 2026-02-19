@@ -138,8 +138,26 @@ const ChooseSection = () => {
         return [discipline.key, json.data?.course ?? []] as const
       })
 
-      const results = await Promise.all(requests)
-      setCoursesByDiscipline(Object.fromEntries(results))
+      const settled = await Promise.allSettled(requests)
+
+      let allFailed = true
+      const entries: [string, ApiCourse[]][] = []
+
+      for (const result of settled) {
+        if (result.status === 'fulfilled') {
+          allFailed = false
+          entries.push([...result.value] as [string, ApiCourse[]])
+        }
+      }
+
+      if (allFailed) {
+        const firstRejected = settled.find((r) => r.status === 'rejected') as PromiseRejectedResult | undefined
+        const err = firstRejected?.reason as Error | undefined
+        if (err?.name === 'AbortError') return
+        setError('Unable to load courses right now. Please try again later.')
+      } else {
+        setCoursesByDiscipline(Object.fromEntries(entries))
+      }
     } catch (err) {
       if ((err as Error).name === 'AbortError') {
         return
@@ -163,9 +181,9 @@ const ChooseSection = () => {
   )
 
   return (
-    <section className="w-full px-5 md:px-10 lg:px-20 py-16 md:py-20 lg:py-24 bg-[var(--Primary-Blue-50,#F5F8FF)]">
+    <section className="w-full px-5 md:px-10 lg:px-20 pt-10 pb-16 md:pb-20 lg:pb-24 bg-[var(--Primary-Blue-50,#F5F8FF)]">
       {/* Header */}
-      <div className="max-w-[1280px] mx-auto flex flex-col items-center gap-4 mb-8 md:mb-12">
+      <div className="max-w-[1280px] mx-auto flex flex-col items-center gap-4">
         {/* Title - Figma: 36px Bold */}
         <h2 className="font-montserrat font-bold text-[36px] leading-[44px] text-[#050c0d] text-center">
           Choose Your<span className="text-[#ff7f24]"> Engineering Path</span>
@@ -178,7 +196,7 @@ const ChooseSection = () => {
 
       {/* Filter Buttons - Figma: design & supervision */}
       <div className="max-w-[1280px] mx-auto flex items-center justify-center mb-8 md:mb-12">
-        <div className="bg-[var(--Primary-Blue-50,#F5F8FF)] flex gap-[6px] items-center p-[4px] relative rounded-[37px] w-full justify-center">
+        <div className="bg-[var(--Primary-Blue-50,#F5F8FF)] flex gap-[6px] items-center p-[4px] py-[var(--unit-12,48px)] relative rounded-[37px] w-full justify-center">
           {TABS.map((tab) => {
             const isActive = tab.key === activeTab
             return (

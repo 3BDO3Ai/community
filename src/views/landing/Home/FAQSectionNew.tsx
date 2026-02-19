@@ -36,15 +36,15 @@ export default function FAQSection() {
 
   return (
     <>
-    <section className="bg-white content-stretch flex gap-[48px] items-start justify-center px-[80px] py-[96px] relative size-full">
-      <div className="content-stretch flex flex-col gap-[32px] items-start relative shrink-0 w-[420px]">
+    <section className="bg-white content-stretch flex flex-col xl:flex-row gap-8 xl:gap-[48px] items-start justify-center px-5 md:px-10 xl:px-[80px] py-16 xl:py-[96px] relative w-full">
+      <div className="content-stretch flex flex-col gap-[32px] items-start relative w-full xl:w-[420px] xl:shrink-0">
         <div className="content-stretch flex flex-col gap-[24px] items-start relative w-full">
           <div className="bg-[rgba(255,135,49,0.1)] border border-[rgba(255,127,36,0.25)] border-solid flex items-center justify-center px-[16px] py-[6px] relative rounded-[14px] shrink-0">
             <p className="font-montserrat font-semibold leading-[18px] relative shrink-0 text-[#ff7f24] text-[12px] text-center">
               Course Catalog
             </p>
           </div>
-          <p className="font-montserrat font-semibold leading-[60px] relative shrink-0 text-[#050c0d] text-[48px] w-[507px] whitespace-pre-wrap">
+          <p className="font-montserrat font-semibold text-[32px] xl:text-[48px] leading-[40px] xl:leading-[60px] relative shrink-0 text-[#050c0d] w-full whitespace-pre-wrap">
             Frequently Asked Questions
           </p>
         </div>
@@ -68,7 +68,7 @@ export default function FAQSection() {
           </div>
         </div>
       </div>
-      <div className="content-stretch flex-1 flex flex-col gap-[16px] items-start relative size-full">
+      <div className="content-stretch w-full flex-1 flex flex-col gap-[16px] items-start relative">
         {faqs.map((faq, index) => {
           const isOpen = openIndex === index
           return (
@@ -82,8 +82,8 @@ export default function FAQSection() {
               onClick={() => setOpenIndex(openIndex === index ? null : index)}
             >
               <div className={`flex items-center justify-between ${isOpen ? "pb-[20px] pt-[8px]" : "py-[20px]"} relative rounded-[6px] shrink-0 w-full`}>
-                <div className="flex items-center justify-center shrink-0">
-                  <p className={`font-montserrat font-bold leading-[24px] relative shrink-0 text-[16px] ${isOpen ? "text-white" : "text-[#050c0d]"}`}>
+                <div className="flex items-center justify-start shrink-0 flex-1 min-w-0 pr-3">
+                  <p className={`font-montserrat font-bold leading-[24px] relative text-[16px] text-left ${isOpen ? "text-white" : "text-[#050c0d]"}`}>
                     {faq.question}
                   </p>
                 </div>
@@ -110,13 +110,13 @@ export default function FAQSection() {
       </div>
     </section>
 
-    <section className="relative overflow-hidden w-full bg-gradient-to-b from-[#0b51ff] to-[#0026b2] px-[80px] py-[60px] flex flex-col items-center gap-[48px]">
+    <section className="relative overflow-hidden w-full bg-gradient-to-b from-[#0b51ff] to-[#0026b2] px-5 md:px-10 xl:px-[80px] py-12 xl:py-[60px] flex flex-col items-center gap-8 xl:gap-[48px]">
       <div className="absolute inset-0 pointer-events-none opacity-30">
         <div className="absolute inset-0 bg-[repeating-linear-gradient(0deg,rgba(255,255,255,0.15)_0,rgba(255,255,255,0.15)_1px,transparent_1px,transparent_80px)]" />
         <div className="absolute inset-0 bg-[repeating-linear-gradient(90deg,rgba(255,255,255,0.12)_0,rgba(255,255,255,0.12)_1px,transparent_1px,transparent_80px)]" />
       </div>
       <div className="max-w-[1090px] text-center flex flex-col items-center gap-[16px]">
-        <h2 className="font-montserrat font-bold text-[48px] leading-[60px] text-white max-w-[1004px]">
+        <h2 className="font-montserrat font-bold text-[32px] xl:text-[48px] leading-[40px] xl:leading-[60px] text-white max-w-[1004px]">
           Are You Ready for the Real Engineering Job Market?
         </h2>
         <p className="font-montserrat font-medium text-[18px] leading-[28px] text-[#d6dae1]">

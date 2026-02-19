@@ -410,21 +410,37 @@ export default function TextSlideEditorModal({
                     </label>
 
                     {/* Caption Input */}
-                    <div className="p-3 sm:p-4 border-t border-black/[0.04]">
+                    <div className="p-3 sm:p-4 border-t border-black/[0.04] space-y-1">
+                      <div className="flex items-center justify-between mb-1">
+                        <span className="text-xs text-slate-500">{t("image-subtitle-placeholder")} {idx + 1}</span>
+                        <span className={cn(
+                          "text-xs",
+                          s.subtitle.length > 88 ? "text-red-500 font-semibold" : "text-slate-400"
+                        )}>
+                          {s.subtitle.length}/88
+                        </span>
+                      </div>
                       <Input
                         value={s.subtitle}
                         onChange={(e) =>
                           updateSlot(idx, { subtitle: e.target.value })
                         }
                         placeholder={`${t("image-subtitle-placeholder")} ${idx + 1} *`}
+                        maxLength={88}
                         className={cn(
                           "h-10 sm:h-11 text-sm sm:text-base",
                           "rounded-lg border-black/[0.06] bg-slate-50/50",
                           "focus-visible:bg-white focus-visible:border-[var(--primary)]/30",
                           "focus-visible:ring-2 focus-visible:ring-[var(--primary)]/20",
-                          "transition-all"
+                          "transition-all",
+                          s.subtitle.length > 88 && "border-red-300 focus-visible:border-red-400 focus-visible:ring-red-200"
                         )}
                       />
+                      {s.subtitle.length > 88 && (
+                        <p className="text-xs text-red-500">
+                          Character limit exceeded. Maximum 88 characters allowed.
+                        </p>
+                      )}
                     </div>
                   </div>
                 ))}

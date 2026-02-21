@@ -29,6 +29,7 @@ export const MOCK_COURSE: Course = {
   },
   category: "Mechanical",
   main_category: "Mechanical",
+  thumbnail: null,
   subcategory: null,
   chapters_info: {
     total_chapters: 2,

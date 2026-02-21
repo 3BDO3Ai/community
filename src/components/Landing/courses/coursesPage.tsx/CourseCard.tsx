@@ -22,21 +22,21 @@ const CourseCard: React.FC<CourseCardProps> = ({
   const [dialogOpen, setDialogOpen] = useState(false)
   const scrollRef = useRef<HTMLDivElement>(null)
 
-  const totalHours = Math.floor(course.duration / 60)
-  const topicsCount = course.purchasable_chapters.reduce(
-    (sum, ch) => sum + ch.topics_count,
+  const totalHours = Math.floor((course.duration ?? 0) / 60)
+  const topicsCount = (course.purchasable_chapters ?? course.chapters ?? []).reduce(
+    (sum: number, ch) => sum + ch.topics_count,
     0
   )
 
   // Calculate total savings if buying full course
-  const totalChapterPrice = course.purchasable_chapters.reduce(
-    (sum, ch) => sum + ch.price,
+  const totalChapterPrice = (course.chapters ?? []).reduce(
+    (sum: number, ch) => sum + (ch.price ?? 0),
     0
   )
   const savings =
     totalChapterPrice -
-    (course.price_with_discount
-      ? parseFloat(course.price_with_discount)
+    (course.price_with_discount !== false
+      ? course.price_with_discount
       : course.price)
 
   const scroll = (direction: "left" | "right") => {
@@ -49,7 +49,7 @@ const CourseCard: React.FC<CourseCardProps> = ({
     }
   }
 
-  const displayPrice = course.price_with_discount
+  const displayPrice = course.price_with_discount !== false
     ? course.price_with_discount
     : course.price
 
@@ -96,7 +96,7 @@ const CourseCard: React.FC<CourseCardProps> = ({
                 <Users className="w-4 h-4 text-primary" />
                 <div className="flex flex-col ">
                   {" "}
-                  <div className="font-medium text-[12px]">25</div>
+                  <div className="font-medium text-[12px]">{course.students_count}</div>
                   <div className="text-[10px] text-gray-500">Students</div>
                 </div>
               </div>
@@ -144,14 +144,14 @@ const CourseCard: React.FC<CourseCardProps> = ({
             className="flex items-center overflow-x-auto scrollbar-hide pb-2"
             style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
           >
-            {course.purchasable_chapters.map((chapter: PurchasableChapter, index: number) => {
-                      const isLast = index === course.purchasable_chapters.length - 1
+            {(course.purchasable_chapters ?? course.chapters ?? []).map((chapter: PurchasableChapter, index: number) => {
+                      const isLast = index === (course.purchasable_chapters ?? course.chapters ?? []).length - 1
              return <>
               <ChapterCard
                 key={chapter.id}
                 chapter={chapter}
                 onBuyClick={(chapterId) => {
-                  const chapter = course.purchasable_chapters.find(
+                  const chapter = (course.chapters ?? []).find(
                     (ch: PurchasableChapter) => ch.id === chapterId
                   )
                   if (chapter) {
@@ -198,8 +198,8 @@ const CourseCard: React.FC<CourseCardProps> = ({
         courseName={course.title}
         courseSubtitle={`${course.title} Professional Bootcamp`}
         fullCoursePrice={
-          course.price_with_discount
-            ? parseFloat(course.price_with_discount)
+          course.price_with_discount !== false
+            ? course.price_with_discount
             : course.price
         }
         onStartFree={() => {

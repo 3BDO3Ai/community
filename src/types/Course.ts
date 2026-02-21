@@ -33,7 +33,7 @@ export interface Course {
   id: number;
   title: string;
   slug: string;
-  image: string;
+  image: string | null;
   status: string;
   type: string;
   auth_has_bought: boolean;
@@ -50,8 +50,9 @@ export interface Course {
   start_date: number | null;
   capacity: number | null;
   teacher: Teacher;
-  category: string;
+  category: { id: number; title: string } | string;
   main_category: string;
+  thumbnail: string | null;
   subcategory: string | null;
   chapters_info: {
     total_chapters: number;

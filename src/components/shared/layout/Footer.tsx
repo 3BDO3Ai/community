@@ -40,10 +40,16 @@ export default function Footer() {
             </p>
             {/* Social Links */}
             <div className="flex items-center gap-[12px]">
-              {[FaFacebookF, FaInstagram, FaLinkedinIn, FaXTwitter, FaYoutube, FaTiktok].map((Icon, index) => (
+              {[
+                { icon: FaLinkedinIn, href: "https://www.linkedin.com/company/delveng-llc/?viewAsMember=true" },
+                { icon: FaFacebookF, href: "https://www.facebook.com/profile.php?id=61554502213661" },
+                { icon: FaYoutube, href: "https://www.youtube.com/@Delveng" },
+                { icon: FaInstagram, href: "https://www.instagram.com/delveng_engineering/" },
+                { icon: FaTiktok, href: "https://www.tiktok.com/@delveng.com" },
+              ].map(({ icon: Icon, href }, index) => (
                 <a
                   key={index}
-                  href="#"
+                  href={href}
                   className="w-9 h-9 rounded-[8px] bg-[rgba(255,255,255,0.05)] flex items-center justify-center text-white hover:bg-[rgba(255,255,255,0.15)] transition-colors"
                   aria-label="social link"
                 >

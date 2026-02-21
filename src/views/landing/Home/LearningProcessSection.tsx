@@ -93,7 +93,7 @@ export default function LearningProcessSection() {
             />
           </div>
         </div>
-        <div className="mt-[32px] bg-[#ff7f24] border-[#c75300] border-b-[4.5px] border-l-[1.5px] border-r-[1.5px] border-solid border-t-[0.5px] flex flex-col items-start overflow-clip px-[18px] py-[6px] relative rounded-[16px] shadow-[0px_2px_2px_0px_rgba(0,0,0,0.2)] shrink-0">
+        <div className="mt-[32px] bg-[#ff7f24] hover:bg-[#c75300] border-[#c75300] border-b-[4.5px] border-l-[1.5px] border-r-[1.5px] border-solid border-t-[0.5px] flex flex-col items-start overflow-clip px-[18px] py-[6px] relative rounded-[16px] shadow-[0px_2px_2px_0px_rgba(0,0,0,0.2)] shrink-0 transition-colors">
           <div className="flex gap-[0px] h-[36px] items-center justify-center p-[8px] relative shrink-0 w-full">
             <div className="capitalize flex flex-col font-inter font-semibold justify-center leading-[0] not-italic relative shrink-0 text-[18px] text-white whitespace-nowrap">
               <p className="leading-[normal]" dir="auto">
@@ -130,7 +130,7 @@ export default function LearningProcessSection() {
     </section>
 
     <section className="bg-[var(--Primary-Blue-50,#F5F8FF)] w-full px-5 md:px-10 xl:px-[80px] py-16 xl:py-[96px] flex items-center justify-center mt-[-48px]">
-      <div className="bg-[#ff7f24] border-[#c75300] border-b-[4.5px] border-l-[1.5px] border-r-[1.5px] border-solid border-t-[0.5px] flex flex-col items-start overflow-clip px-[18px] py-[6px] relative rounded-[16px] shadow-[0px_2px_2px_0px_rgba(0,0,0,0.2)] shrink-0">
+      <div className="bg-[#ff7f24] hover:bg-[#c75300] border-[#c75300] border-b-[4.5px] border-l-[1.5px] border-r-[1.5px] border-solid border-t-[0.5px] flex flex-col items-start overflow-clip px-[18px] py-[6px] relative rounded-[16px] shadow-[0px_2px_2px_0px_rgba(0,0,0,0.2)] shrink-0 transition-colors">
         <div className="flex gap-[0px] h-[36px] items-center justify-center p-[8px] relative shrink-0 w-full">
           <div className="capitalize flex flex-col font-inter font-semibold justify-center leading-[0] not-italic relative shrink-0 text-[18px] text-white whitespace-nowrap">
             <p className="leading-[normal]" dir="auto">

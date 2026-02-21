@@ -57,7 +57,7 @@ export default function FAQSection() {
               Everything you need to know about DELVENG. Still have questions?
             </p>
           </div>
-          <div className="bg-[#ff7f24] border-[#c75300] border-b-[4.5px] border-l-[1.5px] border-r-[1.5px] border-solid border-t-[0.5px] flex flex-col items-start overflow-clip px-[18px] py-[6px] relative rounded-[16px] shadow-[0px_2px_2px_0px_rgba(0,0,0,0.2)] shrink-0">
+          <div className="bg-[#ff7f24] hover:bg-[#c75300] border-[#c75300] border-b-[4.5px] border-l-[1.5px] border-r-[1.5px] border-solid border-t-[0.5px] flex flex-col items-start overflow-clip px-[18px] py-[6px] relative rounded-[16px] shadow-[0px_2px_2px_0px_rgba(0,0,0,0.2)] shrink-0 transition-colors">
             <div className="flex gap-[0px] h-[36px] items-center justify-center p-[8px] relative shrink-0 w-full">
               <div className="capitalize flex flex-col font-inter font-semibold justify-center leading-[0] not-italic relative shrink-0 text-[18px] text-white whitespace-nowrap">
                 <p className="leading-[normal]" dir="auto">
@@ -123,7 +123,7 @@ export default function FAQSection() {
           With Delveng, you become truly ready for the real engineering job market by gaining hands-on experience through structured tasks, working on real projects from global markets, and learning within an interactive system that seamlessly integrates theory with practical application.
         </p>
       </div>
-      <div className="bg-[#ff7f24] border-[#c75300] border-b-[4.5px] border-l-[1.5px] border-r-[1.5px] border-solid border-t-[0.5px] flex flex-col items-start overflow-clip px-[18px] py-[6px] relative rounded-[16px] shadow-[0px_2px_2px_0px_rgba(0,0,0,0.2)]">
+      <div className="bg-[#ff7f24] hover:bg-[#c75300] border-[#c75300] border-b-[4.5px] border-l-[1.5px] border-r-[1.5px] border-solid border-t-[0.5px] flex flex-col items-start overflow-clip px-[18px] py-[6px] relative rounded-[16px] shadow-[0px_2px_2px_0px_rgba(0,0,0,0.2)] transition-colors">
         <div className="flex gap-[0px] h-[36px] items-center justify-center p-[8px] relative shrink-0 w-full">
           <div className="capitalize flex flex-col font-inter font-semibold justify-center leading-[0] not-italic relative shrink-0 text-[18px] text-white whitespace-nowrap">
             <p className="leading-[normal]" dir="auto">

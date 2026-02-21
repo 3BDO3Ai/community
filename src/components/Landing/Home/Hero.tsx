@@ -17,7 +17,7 @@ export default function Hero() {
       />
 
       {/* Content - Figma Exact Specs */}
-      <div className="relative z-10 flex flex-col items-center justify-center w-full px-5 md:px-10 lg:px-20 pt-[162px] pb-[120px]">
+      <div className="relative z-10 flex flex-col items-center justify-center w-full px-5 md:px-10 lg:px-20 pt-[200px] pb-[160px]">
         <div className="flex flex-col items-center gap-[60px] max-w-[1200px] w-full">
           {/* Text Content */}
           <div className="flex flex-col items-center gap-6 text-center text-white w-full">

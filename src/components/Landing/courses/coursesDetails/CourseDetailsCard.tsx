@@ -81,7 +81,7 @@ const CourseDetailsCard = ({
           <div className="flex gap-6">
             <div className="w-[140px] h-[140px] rounded-xl border border-gray-200 flex items-center justify-center">
               <Image
-                src={courseData.image || "/images/Logo.png"}
+                src={courseData.thumbnail || courseData.image || "/images/Logo.png"}
                 alt={courseData.title}
                 width={96}
                 height={96}
@@ -91,7 +91,7 @@ const CourseDetailsCard = ({
 
             <div className="flex-1 space-y-3">
               <span className="inline-flex bg-primary/10 text-primary text-xs px-3 py-1 rounded-full">
-                {courseData.category}
+                {typeof courseData.category === "object" ? courseData.category.title : courseData.category}
               </span>
 
               <div className="flex justify-between items-start gap-4">

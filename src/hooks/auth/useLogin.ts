@@ -32,26 +32,28 @@ export const useLogin = () => {
         sameSite: "strict"
       })
 
-      localStorage.setItem("userRole", role || "teacher")
+      const normalizedRole = String(
+        user?.role_name ?? roleName ?? role ?? ""
+      ).toLowerCase()
+      const isInstructor =
+        user?.role?.is_teacher === true ||
+        ["teacher", "supervisor", "instructor"].includes(normalizedRole)
+      const userRole = isInstructor ? "teacher" : "student"
+
+      localStorage.setItem("userRole", userRole)
 
       dispatch(
         setUser({
           user: user ?? null,
-          role
+          role: userRole
         })
       )
 
       toast.success(response.message || "Login successful")
 
-      console.log("Login role_name:", roleName)
-      console.log("Login role:", role)
-
-      // Redirect based on user role_name
-      if (user?.role_name?.toLowerCase() === "teacher" || user?.role_name?.toLowerCase() === "supervisor" || user?.role_name?.toLowerCase() === "instructor") {
-        console.log("Redirecting to courses page")
+      if (isInstructor) {
         router.push("/admin/instructor/courses")
       } else {
-        console.log("Redirecting to home page")
         router.push("/")
       }
     },

@@ -1,0 +1,537 @@
+{
+  "info": {
+    "_postman_id": "2c5a55b9-968d-4117-9191-27410e294bb4",
+    "name": "Student Dashboard API - Delveng",
+    "description": "Complete collection of Student Dashboard API endpoints for MedAce educational platform",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "38310709",
+    "_collection_link": "https://go.postman.co/collection/38310709-2c5a55b9-968d-4117-9191-27410e294bb4?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "1. Dashboard Analytics",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/development/panel/dashboard/analytics",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "development",
+            "panel",
+            "dashboard",
+            "analytics"
+          ]
+        },
+        "description": "Retrieves comprehensive student dashboard analytics including enrolled courses count, active courses count, completed courses count, course instructors count, support messages, learned hours, learning statistics, quiz analytics, monthly hours spent breakdown, and overall performance score."
+      },
+      "response": []
+    },
+    {
+      "name": "2. Enrolled Courses",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/development/panel/dashboard/courses",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "development",
+            "panel",
+            "dashboard",
+            "courses"
+          ]
+        },
+        "description": "Retrieves all enrolled courses with detailed information including progress percentage, completion status, resume URLs, certificate availability, and user guide content for each course."
+      },
+      "response": []
+    },
+    {
+      "name": "3. Student Quizzes",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/development/panel/dashboard/quizzes",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "development",
+            "panel",
+            "dashboard",
+            "quizzes"
+          ]
+        },
+        "description": "Retrieves all quizzes taken by the student with grades, status, attempt information, and associated course details."
+      },
+      "response": []
+    },
+    {
+      "name": "4. Student Certificates",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/development/panel/dashboard/certificates",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "development",
+            "panel",
+            "dashboard",
+            "certificates"
+          ]
+        },
+        "description": "Retrieves all earned certificates for the student with course information, grades, certificate image URLs, download links, and verification details including verified by information and verification codes."
+      },
+      "response": []
+    },
+    {
+      "name": "5. Financial Information",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/development/panel/dashboard/financial",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "development",
+            "panel",
+            "dashboard",
+            "financial"
+          ]
+        },
+        "description": "Retrieves student's wallet balance and complete purchase history with transaction details."
+      },
+      "response": []
+    },
+    {
+      "name": "6. Student Assignments",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/development/panel/dashboard/assignments",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "development",
+            "panel",
+            "dashboard",
+            "assignments"
+          ]
+        },
+        "description": "Retrieves all assignments from enrolled courses with submission status, due dates, grades, and attempt information."
+      },
+      "response": []
+    },
+    {
+      "name": "7. Academic Records",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/development/panel/dashboard/academic-records",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "development",
+            "panel",
+            "dashboard",
+            "academic-records"
+          ]
+        },
+        "description": "Retrieves comprehensive academic records including all enrolled courses, completion status, quiz results, certificate information with image URLs and download links, overall GPA calculation, and total credits earned."
+      },
+      "response": []
+    },
+    {
+      "name": "8. Wishlist (Favorites)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/development/panel/dashboard/wishlist",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "development",
+            "panel",
+            "dashboard",
+            "wishlist"
+          ]
+        },
+        "description": "Retrieves all courses added to the student's wishlist (favorites) with pricing information, discount status, and 'Buy Now' action buttons."
+      },
+      "response": []
+    },
+    {
+      "name": "9. Get Profile",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/development/panel/dashboard/profile",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "development",
+            "panel",
+            "dashboard",
+            "profile"
+          ]
+        },
+        "description": "Retrieves the complete profile information for the authenticated student."
+      },
+      "response": []
+    },
+    {
+      "name": "10. Update Profile (JSON)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"full_name\": \"Ahmed Hassan Updated\",\n    \"mobile\": \"+201234567890\",\n    \"bio\": \"Updated bio text - Medical student passionate about radiology\",\n    \"about\": \"I am a final year medical student with special interest in diagnostic imaging and ultrasound technology. Currently preparing for FRCR examination.\",\n    \"headline\": \"Senior Medical Student | Radiology Enthusiast\",\n    \"address\": \"456 New Medical Street, Cairo\",\n    \"country_id\": 64,\n    \"province_id\": 128,\n    \"city_id\": 256,\n    \"district_id\": 512,\n    \"location\": \"Cairo, Egypt\",\n    \"level_of_training\": \"Senior Medical Student\",\n    \"language\": \"en\",\n    \"timezone\": \"Africa/Cairo\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/development/panel/dashboard/profile",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "development",
+            "panel",
+            "dashboard",
+            "profile"
+          ]
+        },
+        "description": "Updates the student's profile information using JSON format. All fields are optional."
+      },
+      "response": []
+    },
+    {
+      "name": "10. Update Profile (With Images)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt_token}}",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "full_name",
+              "value": "Ahmed Hassan",
+              "type": "text"
+            },
+            {
+              "key": "mobile",
+              "value": "+201234567890",
+              "type": "text"
+            },
+            {
+              "key": "bio",
+              "value": "Updated bio with image upload",
+              "type": "text"
+            },
+            {
+              "key": "headline",
+              "value": "Medical Student",
+              "type": "text"
+            },
+            {
+              "key": "avatar",
+              "type": "file",
+              "description": "Upload avatar image (jpeg, png, jpg, gif - max 2MB)",
+              "value": null
+            },
+            {
+              "key": "cover_img",
+              "type": "file",
+              "description": "Upload cover image (jpeg, png, jpg, gif - max 2MB)",
+              "value": null
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/api/development/panel/dashboard/profile",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "development",
+            "panel",
+            "dashboard",
+            "profile"
+          ]
+        },
+        "description": "Updates the student's profile information with image uploads using multipart/form-data. Use this when uploading avatar or cover images."
+      },
+      "response": []
+    },
+    {
+      "name": "11. Change Password",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"current_password\": \"oldPassword123\",\n    \"new_password\": \"newSecurePassword456\",\n    \"new_password_confirmation\": \"newSecurePassword456\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/development/panel/dashboard/change-password",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "development",
+            "panel",
+            "dashboard",
+            "change-password"
+          ]
+        },
+        "description": "Allows the student to change their account password. Requires current password verification."
+      },
+      "response": []
+    },
+    {
+      "name": "12. Update Settings (Username/Email)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"username\": \"new_username123\",\n    \"email\": \"newemail@example.com\",\n    \"password_confirmation\": \"currentPassword123\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/development/panel/dashboard/settings",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "development",
+            "panel",
+            "dashboard",
+            "settings"
+          ]
+        },
+        "description": "Updates student's username and/or email. Email changes require current password confirmation. Username must be unique and at least 3 characters. Email changes will set email as unverified until verification."
+      },
+      "response": []
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          ""
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "https://admin.delveng.com",
+      "type": "string"
+    },
+    {
+      "key": "jwt_token",
+      "value": "YOUR_JWT_TOKEN_HERE",
+      "type": "string"
+    },
+    {
+      "key": "api_key",
+      "value": "28256581897442759569065762791816",
+      "type": "string"
+    }
+  ]
+}

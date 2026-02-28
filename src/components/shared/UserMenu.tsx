@@ -14,8 +14,11 @@ import { useLogout } from "@/hooks/auth/useLogout"
 export default function UserMenu() {
   const { mutate: logout } = useLogout()
   const router = useRouter()
-  const role = localStorage.getItem("userRole")
-
+  const role =
+    typeof window !== "undefined" ? localStorage.getItem("userRole") : null
+  const isInstructor = ["teacher", "supervisor", "instructor"].includes(
+    String(role ?? "").toLowerCase()
+  )
   const handleLogout = () => {
     logout()
   }
@@ -31,7 +34,13 @@ export default function UserMenu() {
 
       <DropdownMenuContent align="end" className="w-40">
         <DropdownMenuItem
-          onClick={() => router.push("/profile")}
+          onClick={() => {
+            if (isInstructor) {
+              router.push("/admin/instructor/profile")
+            } else {
+              router.push("/student/dashboard/settings")
+            }
+          }}
           className="cursor-pointer"
         >
           <User className="w-4 h-4 mr-2" />
@@ -39,10 +48,10 @@ export default function UserMenu() {
         </DropdownMenuItem>
         <DropdownMenuItem
           onClick={() => {
-            if (role === "teacher") {
-              router.push("/admin/instructor")
+            if (isInstructor) {
+              router.push("/admin/instructor/courses")
             } else {
-              router.push("/student/instructor")
+              router.push("/student/dashboard")
             }
           }}
           className="cursor-pointer"

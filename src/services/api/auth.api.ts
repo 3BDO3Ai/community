@@ -15,10 +15,13 @@ api.interceptors.request.use((config) => {
   const token = Cookies.get("token")
 
   // DEBUG LOGS
-  console.log("Interceptor running for URL:", config.baseURL ? config.baseURL + config.url : config.url)
-  console.log("Token from cookies:", token ? "Found" : "Missing")
-  console.log("API Key present:", !!process.env.NEXT_PUBLIC_API_KEY)
-
+  const fullUrl = config.baseURL ? config.baseURL + config.url : config.url
+  console.log("[API Request]", {
+    method: config.method?.toUpperCase(),
+    url: fullUrl,
+    token: token ? `${token.substring(0, 20)}...` : "MISSING",
+    apiKey: process.env.NEXT_PUBLIC_API_KEY ? "present" : "MISSING",
+  })
 
   config.headers = config.headers ?? {}
   
@@ -29,6 +32,9 @@ api.interceptors.request.use((config) => {
 
   if (token) {
     ;(config.headers as any).Authorization = `Bearer ${token}`
+    console.log("[API] Token added to Authorization header")
+  } else {
+    console.warn("[API] ⚠️ NO TOKEN FOUND IN COOKIES!")
   }
 
   if (config.data instanceof FormData) {
@@ -42,13 +48,27 @@ api.interceptors.request.use((config) => {
     ;(config.headers as any)["Accept-Language"] = locale
   }
 
+  console.log("[API] Final headers:", config.headers)
+
   return config
 })
 
 api.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    console.log("[API Response] Success:", response.status, response.config.url)
+    return response
+  },
   (error) => {
+    console.error("[API Response] Error:", {
+      status: error.response?.status,
+      statusText: error.response?.statusText,
+      url: error.config?.url,
+      data: error.response?.data,
+      message: error.message,
+    })
+    
     if (error.response?.status === 401) {
+      console.error("[API] 401 Unauthorized - clearing auth data")
       clearAuthData()
       if (typeof window !== "undefined") {
         const locale = window.location.pathname.split("/")[1] || "en"

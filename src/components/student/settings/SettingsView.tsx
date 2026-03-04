@@ -36,7 +36,6 @@ function AccountSettings({ profile }: { profile: StudentProfile | undefined }) {
   const updateSettings = useUpdateSettings();
 
   const [fullName, setFullName] = useState(profile?.full_name ?? "");
-  const [username, setUsername] = useState(profile?.username ?? "");
   const [email, setEmail] = useState(profile?.email ?? "");
   const [headline, setHeadline] = useState(profile?.headline ?? "");
   const [passwordConfirmation, setPasswordConfirmation] = useState("");
@@ -45,7 +44,6 @@ function AccountSettings({ profile }: { profile: StudentProfile | undefined }) {
 
   useEffect(() => {
     setFullName(profile?.full_name ?? "");
-    setUsername(profile?.username ?? "");
     setEmail(profile?.email ?? "");
     setHeadline(profile?.headline ?? "");
   }, [profile]);
@@ -68,8 +66,7 @@ function AccountSettings({ profile }: { profile: StudentProfile | undefined }) {
       headline !== (profile.headline ?? "") ||
       avatarFile !== null;
 
-    const settingsChanged =
-      username !== (profile.username ?? "") || email !== (profile.email ?? "");
+    const settingsChanged = email !== (profile.email ?? "");
 
     if (!profileChanged && !settingsChanged) {
       toast.info("No changes to save");
@@ -100,7 +97,6 @@ function AccountSettings({ profile }: { profile: StudentProfile | undefined }) {
 
       if (settingsChanged) {
         await updateSettings.mutateAsync({
-          username: username !== profile.username ? username : undefined,
           email: email !== profile.email ? email : undefined,
           password_confirmation: passwordConfirmation,
         });
@@ -156,31 +152,17 @@ function AccountSettings({ profile }: { profile: StudentProfile | undefined }) {
         </div>
 
         <div className="flex-1 space-y-5">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <div>
-              <label className="font-montserrat font-semibold text-sm text-[#0d0d0d] mb-1.5 block">
-                Full Name
-              </label>
-              <input
-                type="text"
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
-                className="w-full h-12 px-4 rounded-lg border border-[#e6e6e6] font-montserrat text-base text-[#0d0d0d] bg-white focus:outline-none focus:border-[#ff7f24] transition-colors"
-                placeholder="Your full name"
-              />
-            </div>
-            <div>
-              <label className="font-montserrat font-semibold text-sm text-[#0d0d0d] mb-1.5 block">
-                User Name
-              </label>
-              <input
-                type="text"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                className="w-full h-12 px-4 rounded-lg border border-[#e6e6e6] font-montserrat text-base text-[#0d0d0d] bg-white focus:outline-none focus:border-[#ff7f24] transition-colors"
-                placeholder="Username"
-              />
-            </div>
+          <div>
+            <label className="font-montserrat font-semibold text-sm text-[#0d0d0d] mb-1.5 block">
+              Full Name
+            </label>
+            <input
+              type="text"
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+              className="w-full h-12 px-4 rounded-lg border border-[#e6e6e6] font-montserrat text-base text-[#0d0d0d] bg-white focus:outline-none focus:border-[#ff7f24] transition-colors"
+              placeholder="Your full name"
+            />
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             <div>
@@ -208,19 +190,17 @@ function AccountSettings({ profile }: { profile: StudentProfile | undefined }) {
               />
             </div>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <div>
-              <label className="font-montserrat font-semibold text-sm text-[#0d0d0d] mb-1.5 block">
-                Current Password (for username/email changes)
-              </label>
-              <input
-                type="password"
-                value={passwordConfirmation}
-                onChange={(e) => setPasswordConfirmation(e.target.value)}
-                className="w-full h-12 px-4 rounded-lg border border-[#e6e6e6] font-montserrat text-base text-[#0d0d0d] bg-white focus:outline-none focus:border-[#ff7f24] transition-colors"
-                placeholder="Enter current password"
-              />
-            </div>
+          <div>
+            <label className="font-montserrat font-semibold text-sm text-[#0d0d0d] mb-1.5 block">
+              Current Password (for email changes)
+            </label>
+            <input
+              type="password"
+              value={passwordConfirmation}
+              onChange={(e) => setPasswordConfirmation(e.target.value)}
+              className="w-full h-12 px-4 rounded-lg border border-[#e6e6e6] font-montserrat text-base text-[#0d0d0d] bg-white focus:outline-none focus:border-[#ff7f24] transition-colors"
+              placeholder="Enter current password"
+            />
           </div>
           <button
             onClick={handleSave}

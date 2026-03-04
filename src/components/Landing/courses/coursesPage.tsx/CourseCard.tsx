@@ -59,9 +59,9 @@ const CourseCard: React.FC<CourseCardProps> = ({
         {/* Course Header */}
         <div className=" flex flex-col sm:flex-row gap-4 items-center ">
           {/* Thumbnail */}
-          <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-lg bg-muted flex items-center justify-center flex-shrink-0 overflow-hidden">
+          <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-lg bg-muted flex items-center justify-center flex-shrink-0 overflow-hidden border border-gray-200">
             <img
-              src="/images/placeholder.svg"
+              src={course.image || '/images/placeholder.svg'}
               alt={course.title}
               className="w-full h-full object-cover"
             />
@@ -104,11 +104,11 @@ const CourseCard: React.FC<CourseCardProps> = ({
           </div>
 
           {/* Price Badge */}
-          <div className="flex flex-col items-end justify-center shrink-0 bg-primary2/5 rounded-lg px-2 h-fit py-4">
-            <span className="text-xs text-muted-foreground mb-1">
+          <div className="flex flex-col items-center justify-center shrink-0 bg-[rgba(11,81,255,0.05)] rounded-lg px-3.5 py-4.5 h-fit gap-2">
+            <span className="text-sm text-gray-600">
               Full Course
             </span>
-            <span className="text-2xl font-bold text-primary2">
+            <span className="text-2xl font-semibold text-primary2">
               ${displayPrice}
             </span>
           </div>
@@ -125,15 +125,15 @@ const CourseCard: React.FC<CourseCardProps> = ({
             <div className="flex items-center gap-2">
               <button
                 onClick={() => scroll("left")}
-                className="w-8 h-8 rounded-full   bg-primary2/10 flex items-center justify-center hover:bg-muted transition-colors"
+                className="w-8 h-8 rounded-full border border-gray-200 bg-white flex items-center justify-center hover:bg-primary2 hover:border-primary2 transition-colors group"
               >
-                <ChevronLeft className="w-4 h-4 text-primary2" />
+                <ChevronLeft className="w-4 h-4 text-primary2 group-hover:text-white transition-colors" />
               </button>
               <button
                 onClick={() => scroll("right")}
-                className="w-8 h-8 rounded-full border border-primary2 bg-primary2 flex items-center justify-center hover:bg-primary2/90 transition-colors"
+                className="w-8 h-8 rounded-full border border-gray-200 bg-white flex items-center justify-center hover:bg-primary2 hover:border-primary2 transition-colors group"
               >
-                <ChevronRight className="w-4 h-4 text-primary-foreground" />
+                <ChevronRight className="w-4 h-4 text-primary2 group-hover:text-white transition-colors" />
               </button>
             </div>
           </div>

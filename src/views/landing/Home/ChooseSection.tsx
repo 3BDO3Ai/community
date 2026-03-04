@@ -270,7 +270,7 @@ const ChooseSection = () => {
                     >
                       <div className="flex-[1_0_0] min-h-px min-w-px relative">
                         <div className="flex gap-[14px] items-center relative w-full">
-                          <div className="bg-[#eceef2] flex items-center justify-center p-[12px] relative rounded-[9px] shrink-0 size-[70px]">
+                          <div className="flex items-center justify-center p-[12px] relative rounded-[9px] shrink-0 size-[70px] border border-gray-200">
                             {course ? (
                               <Image
                                 src={formatImageUrl(course.image)}

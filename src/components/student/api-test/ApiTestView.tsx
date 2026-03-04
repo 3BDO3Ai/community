@@ -182,6 +182,28 @@ const ENDPOINTS: EndpointConfig[] = [
       password_confirmation: "currentPassword123",
     },
   },
+  // ── Student Content Access endpoints ────────────────────────────────
+  {
+    id: "course-content",
+    name: "13. Get Course Content (with access check)",
+    method: "GET",
+    path: "/panel/student-content/courses/{courseId}",
+    bodyType: "none",
+  },
+  {
+    id: "topic-content",
+    name: "14. Get Topic Content (with access check)",
+    method: "GET",
+    path: "/panel/student-content/courses/{courseId}/topics/{topicId}",
+    bodyType: "none",
+  },
+  {
+    id: "task-content",
+    name: "15. Get Task Content (with access check)",
+    method: "GET",
+    path: "/panel/student-content/courses/{courseId}/tasks/{taskId}",
+    bodyType: "none",
+  },
 ];
 
 const FORM_DEFAULTS = {
@@ -218,6 +240,9 @@ export default function ApiTestView() {
   const [page, setPage] = useState("1");
   const [token, setToken] = useState("");
   const [tokenSource, setTokenSource] = useState<"cookie" | "manual" | "none">("none");
+  const [courseId, setCourseId] = useState("");
+  const [topicId, setTopicId] = useState("");
+  const [taskId, setTaskId] = useState("");
   const [jsonBodies, setJsonBodies] = useState<Record<string, string>>(() => {
     const entries = ENDPOINTS.filter((endpoint) => endpoint.bodyType === "json").map((endpoint) => [
       endpoint.id,
@@ -254,6 +279,54 @@ export default function ApiTestView() {
     }));
 
     try {
+      let endpointPath = endpoint.path;
+
+      // Replace dynamic parameters in the path
+      if (endpointPath.includes("{courseId}")) {
+        if (!courseId) {
+          setResults((prev) => ({
+            ...prev,
+            [endpoint.id]: {
+              loading: false,
+              ok: false,
+              error: "courseId is required for this endpoint",
+            },
+          }));
+          return;
+        }
+        endpointPath = endpointPath.replace("{courseId}", courseId);
+      }
+
+      if (endpointPath.includes("{topicId}")) {
+        if (!topicId) {
+          setResults((prev) => ({
+            ...prev,
+            [endpoint.id]: {
+              loading: false,
+              ok: false,
+              error: "topicId is required for this endpoint",
+            },
+          }));
+          return;
+        }
+        endpointPath = endpointPath.replace("{topicId}", topicId);
+      }
+
+      if (endpointPath.includes("{taskId}")) {
+        if (!taskId) {
+          setResults((prev) => ({
+            ...prev,
+            [endpoint.id]: {
+              loading: false,
+              ok: false,
+              error: "taskId is required for this endpoint",
+            },
+          }));
+          return;
+        }
+        endpointPath = endpointPath.replace("{taskId}", taskId);
+      }
+
       const requestConfig: {
         method: EndpointMethod;
         url: string;
@@ -262,7 +335,7 @@ export default function ApiTestView() {
         headers?: Record<string, string>;
       } = {
         method: endpoint.method,
-        url: endpoint.path,
+        url: endpointPath,
         // The api interceptor already injects the cookie token + x-api-key automatically.
         // Only override Authorization when the user has manually entered a different token.
         headers: tokenSource === "manual" && token ? { Authorization: `Bearer ${token}` } : {},
@@ -423,7 +496,7 @@ export default function ApiTestView() {
           )}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
           <div className="w-[120px]">
             <Input
               value={page}
@@ -431,6 +504,30 @@ export default function ApiTestView() {
               type="number"
               min={1}
               placeholder="Page"
+            />
+          </div>
+          <div className="w-[140px]">
+            <Input
+              value={courseId}
+              onChange={(e) => setCourseId(e.target.value)}
+              type="number"
+              placeholder="courseId"
+            />
+          </div>
+          <div className="w-[120px]">
+            <Input
+              value={topicId}
+              onChange={(e) => setTopicId(e.target.value)}
+              type="number"
+              placeholder="topicId"
+            />
+          </div>
+          <div className="w-[120px]">
+            <Input
+              value={taskId}
+              onChange={(e) => setTaskId(e.target.value)}
+              type="number"
+              placeholder="taskId"
             />
           </div>
           <Button onClick={runAll} disabled={runningAll} className="h-10 px-5">
@@ -445,6 +542,19 @@ export default function ApiTestView() {
       <div className="space-y-4">
         {ENDPOINTS.map((endpoint) => {
           const endpointResult = results[endpoint.id];
+          
+          // Resolve dynamic parameters in the path
+          let resolvedPath = endpoint.path;
+          if (endpoint.path.includes("{courseId}")) {
+            resolvedPath = resolvedPath.replace("{courseId}", courseId || "{courseId}");
+          }
+          if (endpoint.path.includes("{topicId}")) {
+            resolvedPath = resolvedPath.replace("{topicId}", topicId || "{topicId}");
+          }
+          if (endpoint.path.includes("{taskId}")) {
+            resolvedPath = resolvedPath.replace("{taskId}", taskId || "{taskId}");
+          }
+
           const displayParams: Record<string, QueryParamValue> = {
             ...(endpoint.params ?? {}),
             ...(endpoint.paginated ? { page: Number(page) || 1 } : {}),
@@ -452,7 +562,7 @@ export default function ApiTestView() {
           const paramsQuery = new URLSearchParams(
             Object.entries(displayParams).map(([key, value]) => [key, String(value)])
           ).toString();
-          const displayPath = paramsQuery ? `${endpoint.path}?${paramsQuery}` : endpoint.path;
+          const displayPath = paramsQuery ? `${resolvedPath}?${paramsQuery}` : resolvedPath;
 
           return (
             <div key={endpoint.id} className="rounded-xl border border-[#e6e6e6] bg-white p-5 space-y-4">
@@ -460,7 +570,7 @@ export default function ApiTestView() {
                 <div>
                   <p className="font-montserrat font-semibold text-[#0d0d0d]">{endpoint.name}</p>
                   <p className="font-montserrat text-sm text-[#666]">
-                    <span className="font-semibold">{endpoint.method}</span> {endpoint.path}
+                    <span className="font-semibold">{endpoint.method}</span> {resolvedPath}
                   </p>
                   <p className="font-montserrat text-xs text-[#999] mt-1">
                     Full URL: {`${process.env.NEXT_PUBLIC_API_ENDPOINT ?? ""}${displayPath}`}
@@ -491,6 +601,46 @@ export default function ApiTestView() {
                   </Button>
                 </div>
               </div>
+
+              {(endpoint.path.includes("{courseId}") ||
+                endpoint.path.includes("{topicId}") ||
+                endpoint.path.includes("{taskId}")) && (
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3 bg-[#f9f9f9] p-4 rounded-lg border border-[#e6e6e6]">
+                  {endpoint.path.includes("{courseId}") && (
+                    <div className="space-y-1">
+                      <label className="font-montserrat text-xs font-semibold text-[#0d0d0d]">courseId</label>
+                      <Input
+                        value={courseId}
+                        onChange={(e) => setCourseId(e.target.value)}
+                        type="number"
+                        placeholder="Enter course ID"
+                      />
+                    </div>
+                  )}
+                  {endpoint.path.includes("{topicId}") && (
+                    <div className="space-y-1">
+                      <label className="font-montserrat text-xs font-semibold text-[#0d0d0d]">topicId</label>
+                      <Input
+                        value={topicId}
+                        onChange={(e) => setTopicId(e.target.value)}
+                        type="number"
+                        placeholder="Enter topic ID"
+                      />
+                    </div>
+                  )}
+                  {endpoint.path.includes("{taskId}") && (
+                    <div className="space-y-1">
+                      <label className="font-montserrat text-xs font-semibold text-[#0d0d0d]">taskId</label>
+                      <Input
+                        value={taskId}
+                        onChange={(e) => setTaskId(e.target.value)}
+                        type="number"
+                        placeholder="Enter task ID"
+                      />
+                    </div>
+                  )}
+                </div>
+              )}
 
               {endpoint.bodyType === "json" && (
                 <Textarea

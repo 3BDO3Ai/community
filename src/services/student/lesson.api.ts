@@ -1,31 +1,47 @@
-import { api } from '../api/auth.api';
+import { getStudentTaskContent, AccessDeniedError } from './student-content.api';
+
+export type { AccessDeniedError };
 
 /**
- * Get lesson (task) content for a student to view.
- * Tries the student panel endpoint first, falls back to instructor endpoint.
- * Handles both { data: { task } } and { task } response shapes.
+ * Get lesson (task) content for a student via the student-content API.
+ * GET /api/panel/student-content/courses/{courseId}/tasks/{taskId}
+ *
+ * Normalises the response so downstream components always receive:
+ *   { milestones: [...], goals: [...], taskName: string }
+ *
+ * Throws an AccessDeniedError (code === 'NOT_ENROLLED') when the user
+ * has not purchased the course, so the caller can show a purchase modal.
  */
 export async function getStudentLessonContent(courseId: string, lessonId: string) {
-  const response = await api.get(`/instructor/course-map/${courseId}/task/${lessonId}/content`);
-  const raw = response.data;
+  // getStudentTaskContent now unwraps data.task automatically,
+  // so `raw` is the task object: { id, name, milestones, goals, ... }
+  const raw = await getStudentTaskContent(courseId, lessonId);
 
-  // Log the full structure for debugging
-  console.log('[LessonAPI] raw response.data:', JSON.stringify(raw)?.slice(0, 500));
+  console.log('[LessonAPI] task data keys:', Object.keys(raw));
 
-  // Detect soft-forbidden / error response
-  if (raw?.success === false || raw?.status === 'forbidden') {
-    throw new Error(raw?.message || 'Access denied to this lesson');
+  // Primary shape: { milestones: [...], goals: [...], name: "..." }
+  if (raw?.milestones) {
+    return {
+      milestones: raw.milestones,
+      goals: (raw.goals as string[]) ?? [],
+      taskName: (raw.name as string) ?? (raw.title as string) ?? '',
+    };
   }
 
-  // Handle { data: { task: {...} } }  →  returns { task: {...} }
-  // Handle { task: {...} }            →  returns { task: {...} }
-  // Handle { data: { milestones, goals } } without a task wrapper
-  const unwrapped = raw?.data ?? raw;
-
-  // Ensure task shape: if milestones sit directly at root level, wrap them
-  if (unwrapped?.milestones && !unwrapped?.task) {
-    return { task: unwrapped };
+  // Fallback: in case the response still has a nested task wrapper
+  const task = (raw as Record<string, unknown>)?.['task'] as Record<string, unknown> | undefined;
+  if (task?.milestones) {
+    return {
+      milestones: task.milestones,
+      goals: (task.goals as string[]) ?? [],
+      taskName: (task.name as string) ?? (task.title as string) ?? '',
+    };
   }
 
-  return unwrapped ?? null;
+  // No milestones found
+  return {
+    milestones: [],
+    goals: [],
+    taskName: (raw?.name as string) ?? (raw?.title as string) ?? '',
+  };
 }

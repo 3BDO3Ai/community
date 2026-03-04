@@ -224,7 +224,7 @@ const TasksProgress: React.FC<{ lessons: Lesson[]; chapterTitle: string; courseI
       </motion.div>
 
       {/* Map Area - Grows to fit content so window handles scroll */}
-      <div className="flex-1 relative w-full overflow-visible translate-y-0 md:-translate-y-36">
+      <div className="flex-1 relative w-full overflow-visible">
         <div 
           className="relative mx-auto w-full max-w-[650px]" 
           style={{ height: `${totalMapHeight}px` }}

@@ -113,7 +113,7 @@ export default function LearningProcessSection() {
         </p>
       </div>
       <p className="font-montserrat font-bold text-[28px] lg:text-[32px] xl:text-[36px] leading-[32px] lg:leading-[36px] xl:leading-[44px] relative shrink-0 text-[#050c0d] text-center">
-        <span>why Choose </span>
+        <span>Why Choose </span>
         <span className="text-[#ff7f24]">Us</span>
       </p>
     </section>

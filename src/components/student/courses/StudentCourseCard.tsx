@@ -144,16 +144,19 @@ export default function StudentCourseCard({
 
       {/* Action Buttons */}
       {showActions && (
-        <div className="flex justify-start items-center self-stretch flex-grow-0 flex-shrink-0 relative gap-2">
-          <button className="flex-grow h-10 relative rounded-full bg-[#ff7f24] hover:bg-[#e66d15] active:bg-[#d45f0a] transition-all duration-200 flex items-center justify-center gap-2 px-4 py-2 shadow-sm hover:shadow-md">
-            <p className="text-sm font-semibold text-white whitespace-nowrap">
+        <div className="flex justify-start items-center self-stretch flex-grow-0 flex-shrink-0 relative gap-2 w-full overflow-hidden">
+          <Link
+            href={actionHref}
+            className="flex-1 min-w-0 h-10 relative rounded-full bg-[#ff7f24] hover:bg-[#e66d15] active:bg-[#d45f0a] transition-all duration-200 flex items-center justify-center gap-2 px-3 py-2 shadow-sm hover:shadow-md"
+          >
+            <p className="text-sm font-semibold text-white truncate">
               Continue Learning
             </p>
             <ChevronRight className="w-4 h-4 text-white flex-shrink-0" />
-          </button>
+          </Link>
           <Link
             href={actionHref}
-            className="flex justify-center items-center flex-grow-0 flex-shrink-0 relative gap-1 px-2 py-1 rounded-full bg-white/[0.48] hover:bg-white/60 transition-colors"
+            className="flex justify-center items-center flex-shrink-0 relative gap-1 px-2 py-1.5 rounded-full bg-white/[0.48] hover:bg-white/60 transition-colors"
           >
             <svg
               width="12"
@@ -184,7 +187,7 @@ export default function StudentCourseCard({
                 fill="#666666"
               />
             </svg>
-            <p className="flex-grow-0 flex-shrink-0 text-xs font-medium text-left text-[#666]">view course details</p>
+            <p className="hidden sm:flex flex-grow-0 flex-shrink-0 text-xs font-medium text-left text-[#666]">Details</p>
           </Link>
         </div>
       )}

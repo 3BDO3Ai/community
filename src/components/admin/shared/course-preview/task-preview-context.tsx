@@ -130,6 +130,8 @@ type TaskPreviewContextValue = {
   totalProgress: number
   sidebarCollapsed: boolean
   setSidebarCollapsed: (collapsed: boolean) => void
+  isCompleted: boolean
+  markCompleted: () => void
 }
 
 const TaskPreviewContext = React.createContext<TaskPreviewContextValue | null>(
@@ -153,6 +155,11 @@ export function TaskPreviewProvider({
   const [currentMilestoneIndex, setCurrentMilestoneIndex] = React.useState(0)
   const [currentSlideIndex, setCurrentSlideIndex] = React.useState(0)
   const [sidebarCollapsed, setSidebarCollapsed] = React.useState(false)
+  const [isCompleted, setIsCompleted] = React.useState(false)
+
+  const markCompleted = React.useCallback(() => {
+    setIsCompleted(true)
+  }, [])
 
   const milestones = React.useMemo(() => {
     const originalMilestones = normalizeMilestones(data?.milestones ?? [])
@@ -206,8 +213,10 @@ export function TaskPreviewProvider({
   const canGoNext = React.useMemo(() => {
     if (milestones.length === 0) return false
     const isLastMilestone = currentMilestoneIndex === milestones.length - 1
+    const slideCount = currentMilestone?.slides?.length ?? 0
+    // An empty milestone (0 slides) is treated as already at the last position
     const isLastSlide =
-      currentSlideIndex === (currentMilestone?.slides?.length ?? 0) - 1
+      slideCount === 0 || currentSlideIndex === slideCount - 1
     return !(isLastMilestone && isLastSlide)
   }, [milestones, currentMilestoneIndex, currentSlideIndex, currentMilestone])
 
@@ -232,8 +241,9 @@ export function TaskPreviewProvider({
       setCurrentSlideIndex(currentSlideIndex - 1)
     } else if (currentMilestoneIndex > 0) {
       const prevMilestone = milestones[currentMilestoneIndex - 1]
+      const prevSlideCount = prevMilestone?.slides?.length ?? 0
       setCurrentMilestoneIndex(currentMilestoneIndex - 1)
-      setCurrentSlideIndex((prevMilestone?.slides?.length ?? 1) - 1)
+      setCurrentSlideIndex(Math.max(0, prevSlideCount - 1))
     }
   }, [milestones, currentMilestoneIndex, currentSlideIndex])
 
@@ -262,7 +272,9 @@ export function TaskPreviewProvider({
     canGoPrev,
     totalProgress,
     sidebarCollapsed,
-    setSidebarCollapsed
+    setSidebarCollapsed,
+    isCompleted,
+    markCompleted
   }
 
   return (

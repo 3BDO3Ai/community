@@ -24,7 +24,7 @@ export default function Hero() {
             {/* Title - Figma: 56px Bold, leading 72px */}
             <h1 className="font-montserrat font-bold text-[32px] sm:text-[40px] md:text-[48px] lg:text-[56px] leading-[40px] sm:leading-[52px] md:leading-[60px] lg:leading-[72px] text-center">
               Learn from Engineering Projects Created by{" "}
-              <span className="text-[#FF7F24]">professional Engineers</span>
+              <span className="text-[#FF7F24]">Professional Engineers</span>
             </h1>
             
             {/* Subtitle - Figma: 20px Medium, leading 30px, width 788px */}

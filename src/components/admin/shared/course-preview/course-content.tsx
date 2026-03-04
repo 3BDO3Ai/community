@@ -17,18 +17,65 @@ export default function CourseContent() {
     goToNextSlide,
     goToPrevSlide,
     canGoNext,
-    canGoPrev
+    canGoPrev,
+    markCompleted,
   } = useTaskPreview()
 
   const locale = useLocale()
   const isRTL = locale === "ar"
 
   if (!currentMilestone || !currentSlide) {
+    // Milestone exists but has no slides — show skip UI
+    const emptyTitle = currentMilestone
+      ? currentMilestone.milestone_type === "goals"
+        ? t("goalsMilestoneTitle")
+        : (currentMilestone.title || "")
+      : ""
+
     return (
-      <div className="flex-1 flex items-center justify-center px-8 py-8">
-        <div className="text-center text-slate-500">
-          <p className="text-lg font-medium">{t("noContentAvailable")}</p>
-          <p className="text-sm">{t("loadTaskData")}</p>
+      <div className="flex-1 flex flex-col px-8 py-6">
+        {emptyTitle && (
+          <h1 className="text-lg font-semibold text-black md:text-4xl mb-6">
+            {emptyTitle}
+          </h1>
+        )}
+
+        <div className="flex-1 flex items-center justify-center">
+          <div className="text-center text-slate-400 space-y-2">
+            <p className="text-base font-medium">{t("noContentAvailable")}</p>
+            <p className="text-sm">{t("noSlidesInMilestone")}</p>
+          </div>
+        </div>
+
+        <div className="mt-6 pt-6 border-t border-slate-100 flex items-center justify-between">
+          <Button
+            variant="outline"
+            onClick={goToPrevSlide}
+            disabled={!canGoPrev}
+            className={cn(
+              "w-[156px] h-[56px]",
+              "px-8 py-2 gap-2",
+              "rounded-xl border border-slate-200 bg-white",
+              "hover:bg-slate-50 transition-all duration-200",
+              "disabled:opacity-50",
+              "shadow-[0_-4px_0_0_#E2E2E280_inset]"
+            )}
+          >
+            {t("previous")}
+          </Button>
+
+          <Button
+            onClick={canGoNext ? goToNextSlide : markCompleted}
+            className={cn(
+              "w-[156px] h-[56px]",
+              "px-8 py-2 gap-2 rounded-xl transition-all duration-200",
+              canGoNext
+                ? "border border-slate-200 bg-white hover:bg-slate-50 text-black shadow-[0_-4px_0_0_#E2E2E280_inset]"
+                : "bg-[#0027B2] hover:bg-[#001d8a] text-white font-semibold border-0"
+            )}
+          >
+            {canGoNext ? t("skip") : t("finish")}
+          </Button>
         </div>
       </div>
     )
@@ -38,26 +85,10 @@ export default function CourseContent() {
   const isPracticeMilestone = currentMilestone.milestone_type === "standard"
   const isPracticeTask1 = currentSlide.slide_type === "practice_task_1"
   
-  const getMilestoneTitle = () => {
-    if (isGoalsMilestone) return t("goalsMilestoneTitle")
-    
-    const milestoneNames = [
-      "Foundation",
-      "The Task",
-      "Input Collection",
-      "Task Processing",
-      "Practice"
-    ]
-    
-    // Find the actual milestone index (excluding goals)
-    const { milestones, currentMilestoneIndex } = useTaskPreview()
-    const hasGoals = milestones[0]?.milestone_type === "goals"
-    const actualIndex = hasGoals ? currentMilestoneIndex - 1 : currentMilestoneIndex
-    
-    return milestoneNames[actualIndex] || currentMilestone.title
-  }
-  
-  const milestoneTitle = getMilestoneTitle()
+  // Use the actual milestone title from the API data
+  const milestoneTitle = isGoalsMilestone 
+    ? t("goalsMilestoneTitle") 
+    : (currentMilestone.title || "")
 
   return (
     <div className="px-8 py-6">
@@ -94,16 +125,15 @@ export default function CourseContent() {
           {isRTL ? <>{t("previous")}</> : <>{t("previous")}</>}
         </Button>
 
-        {/* NEXT */}
+        {/* NEXT / COMPLETE */}
         <Button
-          onClick={goToNextSlide}
-          disabled={!canGoNext}
+          onClick={canGoNext ? goToNextSlide : markCompleted}
           className={cn(
             "w-[156px] h-[56px]",
             "px-8 py-2 gap-2",
             "rounded-xl border border-slate-200 bg-white",
             "hover:bg-slate-50 transition-all duration-200",
-            "disabled:opacity-50 text-black",
+            "text-black",
             "shadow-[0_-4px_0_0_#E2E2E280_inset]"
           )}
         >

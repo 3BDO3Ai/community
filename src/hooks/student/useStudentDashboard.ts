@@ -17,6 +17,8 @@ import {
   updateStudentSettings,
   getStudentCheckout,
   getStudentWebCheckoutLink,
+  getLeaderboard,
+  getStudentBadges,
 } from "@/services/student/dashboard.api";
 import type {
   UpdateProfilePayload,
@@ -44,6 +46,8 @@ export const STUDENT_QUERY_KEYS = {
   profile: ["student", "dashboard", "profile"] as const,
   checkout: (discountId?: number) =>
     ["student", "dashboard", "checkout", discountId ?? "none"] as const,
+  leaderboard: ["student", "dashboard", "leaderboard"] as const,
+  badges: ["student", "dashboard", "badges"] as const,
 };
 
 export const useStudentAnalytics = (timeFilter: AnalyticsTimeFilter = "month") => {
@@ -201,5 +205,25 @@ export const useUpdateSettings = () => {
     onError: () => {
       toast.error("Failed to update settings");
     },
+  });
+};
+
+export const useStudentLeaderboard = () => {
+  return useQuery({
+    queryKey: STUDENT_QUERY_KEYS.leaderboard,
+    queryFn: getLeaderboard,
+    staleTime: 5 * 60 * 1000,
+    gcTime: 15 * 60 * 1000,
+    retry: 1,
+  });
+};
+
+export const useStudentBadges = () => {
+  return useQuery({
+    queryKey: STUDENT_QUERY_KEYS.badges,
+    queryFn: getStudentBadges,
+    staleTime: 10 * 60 * 1000,
+    gcTime: 30 * 60 * 1000,
+    retry: 1,
   });
 };

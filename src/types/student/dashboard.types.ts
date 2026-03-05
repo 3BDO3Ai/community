@@ -316,6 +316,41 @@ export interface StudentProfile {
   coins: number;
 }
 
+// ─── Leaderboard ────────────────────────────────────────────────────────────
+
+export interface LeaderboardEntry {
+  user_id: number;
+  full_name: string;
+  avatar: string | null;
+  rank: number;
+  coins: number;
+  badges_count: number;
+  completed_courses: number;
+  is_current_user: boolean;
+}
+
+export interface LeaderboardResponse {
+  entries: LeaderboardEntry[];
+  current_user_rank: number | null;
+  total_students: number;
+}
+
+// ─── Badges / Achievements ───────────────────────────────────────────────────
+
+export interface BadgeEntry {
+  id: number;
+  title: string;
+  type: string;
+  description: string;
+  image: string;
+  unlocked_at?: string | null;
+}
+
+export interface BadgesResponse {
+  unlocked: BadgeEntry[];
+  locked: BadgeEntry[];
+}
+
 export interface UpdateProfilePayload {
   full_name?: string;
   mobile?: string;

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ChevronRight } from "lucide-react";
 import type { StudentCourse } from "@/types/student/dashboard.types";
+import BatteryIndicator from "@/components/shared/BatteryIndicator";
 
 interface StudentCourseCardProps {
   course: StudentCourse;
@@ -66,9 +67,12 @@ export default function StudentCourseCard({
 
           {/* Title + Rating */}
           <div className="flex flex-col justify-start items-start flex-grow-0 flex-shrink-0 relative gap-2">
-            <p className="flex-grow-0 flex-shrink-0 text-lg font-semibold text-left text-[#0d0d0d]">
-              {course.title}
-            </p>
+            <div className="flex justify-between items-center w-full gap-2">
+              <p className="text-lg font-semibold text-left text-[#0d0d0d] truncate">
+                {course.title}
+              </p>
+              <BatteryIndicator percentage={progressPercent} size="sm" />
+            </div>
             <div className="flex justify-start items-center flex-grow-0 flex-shrink-0 relative gap-1">
               <svg
                 width="16"

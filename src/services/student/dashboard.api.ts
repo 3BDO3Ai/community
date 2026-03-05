@@ -20,6 +20,8 @@ import type {
   CheckoutPaymentChannel,
   CheckoutOrderItem,
   AnalyticsTimeFilter,
+  LeaderboardResponse,
+  BadgesResponse,
 } from "@/types/student/dashboard.types";
 
 const BASE = "/panel/dashboard";
@@ -454,4 +456,70 @@ export const updateStudentSettings = async (
 ): Promise<{ message: string }> => {
   const res = await api.put(`${BASE}/settings`, payload);
   return res.data;
+};
+
+export const getLeaderboard = async (): Promise<LeaderboardResponse> => {
+  try {
+    const res = await api.get(`${BASE}/leaderboard`);
+    const data = extractData<unknown>(res.data);
+    const root = asRecord(data);
+
+    const rawEntries = Array.isArray(root.entries) ? root.entries : Array.isArray(data) ? data as unknown[] : [];
+
+    const entries = rawEntries.map((item: unknown, idx: number) => {
+      const r = asRecord(item);
+      return {
+        user_id: Number(r.user_id ?? r.id ?? idx),
+        full_name: asString(r.full_name ?? r.name ?? "Student"),
+        avatar: asString(r.avatar ?? r.image ?? ""),
+        rank: Number(r.rank ?? idx + 1),
+        coins: Number(r.coins ?? 0),
+        badges_count: Number(r.badges_count ?? 0),
+        completed_courses: Number(r.completed_courses ?? r.courses_count ?? 0),
+        is_current_user: Boolean(r.is_current_user ?? false),
+      };
+    });
+
+    return {
+      entries,
+      current_user_rank: root.current_user_rank ? Number(root.current_user_rank) : null,
+      total_students: Number(root.total_students ?? entries.length),
+    };
+  } catch {
+    // Return empty leaderboard on error
+    return { entries: [], current_user_rank: null, total_students: 0 };
+  }
+};
+
+export const getStudentBadges = async (): Promise<BadgesResponse> => {
+  try {
+    const res = await api.get(`${BASE}/badges`);
+    const data = extractData<unknown>(res.data);
+    const root = asRecord(data);
+
+    const mapBadge = (item: unknown) => {
+      const r = asRecord(item);
+      return {
+        id: Number(r.id),
+        title: asString(r.title ?? r.name ?? ""),
+        type: asString(r.type ?? r.category ?? "General"),
+        description: asString(r.description ?? r.condition ?? ""),
+        image: asString(r.image ?? r.icon ?? ""),
+        unlocked_at: r.unlocked_at ? asString(r.unlocked_at) : null,
+      };
+    };
+
+    const unlocked = Array.isArray(root.unlocked) ? root.unlocked.map(mapBadge) : [];
+    const locked = Array.isArray(root.locked) ? root.locked.map(mapBadge) : [];
+
+    // Handle flat array response where all badges are returned together
+    if (!Array.isArray(root.unlocked) && !Array.isArray(root.locked) && Array.isArray(data)) {
+      const all = (data as unknown[]).map(mapBadge);
+      return { unlocked: all.filter((b) => b.unlocked_at), locked: all.filter((b) => !b.unlocked_at) };
+    }
+
+    return { unlocked, locked };
+  } catch {
+    return { unlocked: [], locked: [] };
+  }
 };

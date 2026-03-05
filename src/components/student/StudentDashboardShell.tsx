@@ -15,12 +15,15 @@ import {
 } from "@/services/student/dashboard.api";
 import { Skeleton } from "@/components/ui/skeleton";
 import StudentStatsDisplay from "@/components/student/StudentStatsDisplay";
+import BatteryIndicator from "@/components/shared/BatteryIndicator";
 
 const TABS = [
   { key: "dashboard", label: "Dashboard", href: "" },
   { key: "courses", label: "Courses", href: "/courses" },
   { key: "academic-records", label: "Academic Records", href: "/academic-records" },
   { key: "wallet", label: "Wallet", href: "/wallet" },
+  { key: "leaderboard", label: "Leaderboard", href: "/leaderboard" },
+  { key: "achievements", label: "Achievements", href: "/achievements" },
   { key: "settings", label: "Settings", href: "/settings" },
 ] as const;
 
@@ -83,6 +86,7 @@ export default function StudentDashboardShell({
 
             {/* Left: Avatar + Name */}
             <div className="flex items-center gap-6">
+              {/* Avatar */}
               {isLoading ? (
                 <Skeleton className="size-20 rounded-full shrink-0" />
               ) : (
@@ -95,21 +99,31 @@ export default function StudentDashboardShell({
                   />
                 </div>
               )}
-              <div className="flex flex-col gap-2">
-                {isLoading ? (
-                  <>
-                    <Skeleton className="h-9 w-60" />
-                    <Skeleton className="h-5 w-80" />
-                  </>
-                ) : (
-                  <>
-                    <h1 className="font-montserrat font-semibold text-2xl text-[#0d0d0d] leading-[1.5]">
-                      Hello, {profile?.full_name?.split(" ")[0] || "Student"} 👋🏻
-                    </h1>
-                    <p className="font-montserrat text-base text-[#666] leading-[1.4]">
-                      {profile?.headline || "Welcome back to your dashboard"}
-                    </p>
-                  </>
+
+              {/* Name / headline + Battery */}
+              <div className="flex items-center gap-3">
+                <div className="flex flex-col gap-2">
+                  {isLoading ? (
+                    <>
+                      <Skeleton className="h-9 w-60" />
+                      <Skeleton className="h-5 w-80" />
+                    </>
+                  ) : (
+                    <>
+                      <h1 className="font-montserrat font-semibold text-2xl text-[#0d0d0d] leading-[1.5]">
+                        Hello, {profile?.full_name?.split(" ")[0] || "Student"} 👋🏻
+                      </h1>
+                      <p className="font-montserrat text-base text-[#666] leading-[1.4]">
+                        {profile?.headline || "Welcome back to your dashboard"}
+                      </p>
+                    </>
+                  )}
+                </div>
+                {!isLoading && profile && (
+                  <BatteryIndicator
+                    percentage={Math.min(profile.coins ?? 0, 100)}
+                    size="md"
+                  />
                 )}
               </div>
             </div>

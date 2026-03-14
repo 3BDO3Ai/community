@@ -40,7 +40,17 @@ export interface StudentTask {
   accessibility?: 'free' | 'paid';
   milestones?: unknown[];
   goals?: string[];
+  student_stars?: number;
+  current_milestone_id?: number | null;
   [key: string]: unknown;
+}
+
+export interface StudentStarsPayload {
+  student_stars: number;
+}
+
+export interface StudentMilestonePayload {
+  current_milestone_id: number;
 }
 
 /** Shape returned when access is denied (not enrolled / not purchased) */
@@ -261,4 +271,50 @@ export async function markCourseComplete(courseId: string): Promise<void> {
   }
 
   console.error('[StudentContentAPI] markCourseComplete — no working endpoint found. Please confirm the backend URL with the API team.');
+}
+
+/**
+ * Add one star for the current student in the active task context.
+ * POST /api/panel/student-content/add-star
+ */
+export async function addStudentStar(courseId?: number, reason?: string): Promise<StudentStarsPayload> {
+  const body: Record<string, unknown> = {};
+  if (courseId != null) body.course_id = courseId;
+  if (reason) body.reason = reason;
+  const response = await api.post('/panel/student-content/add-star', Object.keys(body).length ? body : undefined);
+  const raw = response?.data as Record<string, unknown>;
+
+  if (raw?.success === false) {
+    throw new Error(String(raw?.message ?? 'Failed to add star'));
+  }
+
+  const payload = (raw?.data ?? raw) as Record<string, unknown>;
+  return {
+    student_stars: Number(payload?.student_stars ?? 0),
+  };
+}
+
+/**
+ * Update the student's current milestone for a task.
+ * POST /api/panel/student-content/courses/{courseId}/tasks/{taskId}/milestone
+ */
+export async function updateStudentTaskMilestone(
+  courseId: string,
+  taskId: string,
+  milestoneId: number
+): Promise<StudentMilestonePayload> {
+  const response = await api.post(
+    `/panel/student-content/courses/${courseId}/tasks/${taskId}/milestone`,
+    { milestone_id: milestoneId }
+  );
+  const raw = response?.data as Record<string, unknown>;
+
+  if (raw?.success === false) {
+    throw new Error(String(raw?.message ?? 'Failed to update milestone'));
+  }
+
+  const payload = (raw?.data ?? raw) as Record<string, unknown>;
+  return {
+    current_milestone_id: Number(payload?.current_milestone_id ?? 0),
+  };
 }

@@ -13,6 +13,10 @@ import { ShoppingCart, Lock, Star, Users } from 'lucide-react'
 import Image from 'next/image'
 import { useRouter } from '@/i18n/routing'
 import { cn } from '@/lib/utils'
+import { useParams } from 'next/navigation'
+import { useStudentWebCheckout } from '@/hooks/student/useStudentDashboard'
+import { useAuth } from '@/hooks/auth/useAuth'
+import { toast } from 'sonner'
 
 export interface PurchaseCourseModalProps {
   open: boolean
@@ -42,6 +46,10 @@ export function PurchaseCourseModal({
   rate,
 }: PurchaseCourseModalProps) {
   const router = useRouter()
+  const params = useParams<{ locale: string }>()
+  const locale = params?.locale ?? 'en'
+  const { isAuthenticated } = useAuth()
+  const { mutateAsync: generateWebCheckout, isPending: isGeneratingCheckout } = useStudentWebCheckout()
 
   const displayImage = courseThumbnail ?? courseImage
   const hasDiscount =
@@ -52,9 +60,26 @@ export function PurchaseCourseModal({
   const displayPrice = priceWithDiscount ?? price
   const isFree = displayPrice === 0
 
-  const handleGoToCourse = () => {
+  const handleStartPurchase = async () => {
+    if (!isAuthenticated) {
+      onOpenChange(false)
+      router.push(`/${locale}/login` as Parameters<typeof router.push>[0])
+      return
+    }
+
+    try {
+      const checkout = await generateWebCheckout(undefined)
+      if (checkout.checkout_url) {
+        onOpenChange(false)
+        window.location.href = checkout.checkout_url
+        return
+      }
+    } catch {
+      // Fall back to in-app checkout flow.
+    }
+
     onOpenChange(false)
-    router.push(`/courses/${courseId}` as Parameters<typeof router.push>[0])
+    router.push('/student/checkout' as Parameters<typeof router.push>[0])
   }
 
   return (
@@ -139,11 +164,16 @@ export function PurchaseCourseModal({
             </div>
 
             <Button
-              onClick={handleGoToCourse}
+              onClick={() => void handleStartPurchase()}
+              disabled={isGeneratingCheckout}
               className="flex items-center gap-2 h-11 px-6 rounded-xl"
             >
               <ShoppingCart className="h-4 w-4" />
-              {isFree ? 'Enroll for Free' : 'Purchase Course'}
+              {isGeneratingCheckout
+                ? 'Processing...'
+                : isFree
+                  ? 'Enroll for Free'
+                  : 'Purchase Course'}
             </Button>
           </div>
 

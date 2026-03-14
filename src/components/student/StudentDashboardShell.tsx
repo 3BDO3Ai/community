@@ -4,15 +4,21 @@ import Image from "next/image";
 import Link from "next/link";
 import { useParams, usePathname } from "next/navigation";
 import { useEffect } from "react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   STUDENT_QUERY_KEYS,
   useStudentProfile,
+  useStarsHistory,
+  useStudentPoints,
+  useStudentDollarValue,
+  useStudentCourses,
 } from "@/hooks/student/useStudentDashboard";
 import {
   getStudentAnalytics,
   getStudentCourses,
 } from "@/services/student/dashboard.api";
+import { getCourseDetails } from "@/services/public/course.api";
+import { getStudentTaskContent } from "@/services/student/student-content.api";
 import { Skeleton } from "@/components/ui/skeleton";
 import StudentStatsDisplay from "@/components/student/StudentStatsDisplay";
 import BatteryIndicator from "@/components/shared/BatteryIndicator";
@@ -39,6 +45,36 @@ export default function StudentDashboardShell({
   const basePath = `/${locale}/student/dashboard`;
 
   const { data: profile, isLoading } = useStudentProfile();
+  const { data: starsHistory } = useStarsHistory();
+  const { data: pointsState } = useStudentPoints();
+  const { data: dollarValueState } = useStudentDollarValue();
+  const { data: coursesData } = useStudentCourses(1);
+
+  const activeCourseId =
+    coursesData?.courses?.find((course) => !course.is_completed)?.id ??
+    coursesData?.courses?.[0]?.id ??
+    null;
+
+  const { data: starsFromCurrentTask } = useQuery({
+    queryKey: ["student", "dashboard", "top-stats", "stars", "current-task", activeCourseId],
+    enabled: Boolean(activeCourseId),
+    staleTime: 2 * 60 * 1000,
+    queryFn: async () => {
+      if (!activeCourseId) return null;
+
+      const details = await getCourseDetails(activeCourseId);
+      const currentTaskId = Number(details?.current_task?.id ?? 0);
+      if (!currentTaskId) return null;
+
+      const taskData = await getStudentTaskContent(String(activeCourseId), String(currentTaskId));
+      return Number(taskData?.student_stars ?? 0);
+    },
+  });
+
+  const stars = starsFromCurrentTask ?? starsHistory?.total_stars ?? profile?.badges_count ?? 0;
+  const points = pointsState?.points ?? profile?.coins ?? 0;
+  const dollarValue = Math.round(dollarValueState?.total_dollar_value ?? points * 10);
+
 
   const activeTab = TABS.find((tab) => {
     if (tab.href === "") {
@@ -121,6 +157,7 @@ export default function StudentDashboardShell({
                 </div>
                 {!isLoading && profile && (
                   <BatteryIndicator
+                    level="beginner"
                     percentage={Math.min(profile.coins ?? 0, 100)}
                     size="md"
                   />
@@ -128,13 +165,13 @@ export default function StudentDashboardShell({
               </div>
             </div>
 
-            {/* Right: Badges / Certificates / Coins */}
+            {/* Right: Stars / Points / Dollar Value */}
             {!isLoading && profile && (
               <div className="flex items-center shrink-0">
                 <StudentStatsDisplay
-                  badges={profile.badges_count ?? 0}
-                  certificates={profile.certificates_count ?? 0}
-                  coins={profile.coins ?? 0}
+                  stars={stars}
+                  points={points}
+                  dollarValue={dollarValue}
                 />
               </div>
             )}

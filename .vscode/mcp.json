@@ -3,6 +3,14 @@
     "figma": {
       "url": "https://mcp.figma.com/mcp",
       "type": "http"
-    }
+    },
+    "puppeteer": {
+		"type": "stdio",
+		"command": "npx",
+		"args": [
+			"-y",
+			"@modelcontextprotocol/server-puppeteer"
+		]
+		}
   }
 }

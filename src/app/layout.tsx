@@ -27,7 +27,14 @@ export default function RootLayout({
         <RouteProgress />
 
         {children}
-        <Toaster position="top-center" richColors closeButton />
+        <Toaster
+          position="top-center"
+          richColors
+          closeButton
+          expand
+          visibleToasts={5}
+          offset={16}
+        />
       </body>
     </html>
   )

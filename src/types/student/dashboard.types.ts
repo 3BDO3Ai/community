@@ -110,6 +110,7 @@ export interface StudentCourse {
   certificate_available?: boolean;
   enrolled_at?: string;
   updated_at?: string;
+    battery_progress?: BatteryParallelStats;
 }
 
 export interface CourseInstructor {
@@ -271,26 +272,6 @@ export interface AcademicCourse {
   instructor: CourseInstructor;
 }
 
-export interface WishlistCourse {
-  id: number;
-  title: string;
-  slug: string;
-  image: string;
-  description: string;
-  category: string;
-  rating: number;
-  reviews_count: number;
-  price: number;
-  original_price: number;
-  discount_percent: number;
-  instructor: CourseInstructor;
-}
-
-export interface WishlistResponse {
-  courses: WishlistCourse[];
-  pagination: Pagination;
-}
-
 export interface StudentProfile {
   id: number;
   full_name: string;
@@ -333,6 +314,8 @@ export interface LeaderboardResponse {
   entries: LeaderboardEntry[];
   current_user_rank: number | null;
   total_students: number;
+  course_name?: string | null;
+  date_range?: string | null;
 }
 
 // ─── Badges / Achievements ───────────────────────────────────────────────────
@@ -343,12 +326,179 @@ export interface BadgeEntry {
   type: string;
   description: string;
   image: string;
+  score?: number;
+  progress?: number;
+  earned_at?: number | null;
   unlocked_at?: string | null;
+  condition?: {
+    from: string;
+    to: string;
+  } | null;
 }
 
 export interface BadgesResponse {
+  earned: BadgeEntry[];
   unlocked: BadgeEntry[];
   locked: BadgeEntry[];
+  next_badge: BadgeEntry | null;
+  statistics: {
+    total_earned: number;
+    total_locked: number;
+    total_available: number;
+  };
+}
+
+// ─── Battery Levels ─────────────────────────────────────────────────────────
+
+export interface BatteryLevel {
+  id: number;
+  name: "beginner" | "intermediate" | "advanced" | "expert";
+  min_tasks: number;
+  max_tasks: number;
+  color: string;
+  icon: string;
+  description: string;
+}
+
+export interface StudentBatteryStatus {
+  current_level: BatteryLevel;
+  next_level: BatteryLevel | null;
+  completed_tasks: number;
+  level_progress_percentage: number;
+  tasks_to_next_level: number;
+  unlocked_at: string | null;
+}
+
+// ─── Streak Data ────────────────────────────────────────────────────────────
+
+export interface StreakEntry {
+  date: string;
+  action: "lesson_completed" | "quiz_passed" | "assignment_submitted" | "daily_login";
+  points: number;
+}
+
+export interface StudentStreak {
+  current_streak: number;
+  longest_streak: number;
+  streak_goal: number;
+  progress_to_goal: number;
+  milestone_bonus_points: number;
+  recent_activity: StreakEntry[];
+}
+
+// Parallel battery stats – all 3 levels are tracked independently
+export interface BatteryLevelStats {
+  level: "beginner" | "intermediate" | "advanced";
+  percentage: number;
+  completed_tasks: number;
+  total_tasks: number;
+  tasks_remaining: number;
+  battery_bars: { bar_1: number; bar_2: number };
+}
+
+export interface BatteryParallelStats {
+  beginner: BatteryLevelStats;
+  intermediate: BatteryLevelStats;
+  advanced: BatteryLevelStats;
+}
+
+export interface StudentPointsState {
+  points: number;
+}
+
+export interface StudentContentStreakState {
+  streak: number;
+}
+
+// ─── Coins & Tickets ────────────────────────────────────────────────────────
+
+export interface CoinTransaction {
+  id: number;
+  type: "earned" | "spent" | "converted";
+  amount: number;
+  reason: string;
+  source: string;
+  created_at: string;
+}
+
+export interface TicketTransaction {
+  id: number;
+  type: "earned" | "used";
+  amount: number;
+  reason: string;
+  for_reward: string;
+  created_at: string;
+}
+
+export interface CoinsTicketsHistory {
+  coin_balance: number;
+  ticket_balance: number;
+  coin_transactions: CoinTransaction[];
+  ticket_transactions: TicketTransaction[];
+  conversion_rate: number; // coins per ticket
+}
+
+export interface ConvertCoinsPayload {
+  coins_amount: number;
+}
+
+export interface ConvertCoinsResponse {
+  success: boolean;
+  coins_remaining: number;
+  tickets_earned: number;
+  new_coin_balance: number;
+  new_ticket_balance: number;
+  message: string;
+}
+
+// ─── Stars History ──────────────────────────────────────────────────────────
+
+export interface StarTransaction {
+  id: number;
+  type: "earned" | "spent" | "lost";
+  amount: number;
+  reason: string;
+  course?: string;
+  created_at: string;
+}
+
+export interface StarsHistory {
+  total_stars: number;
+  transactions: StarTransaction[];
+}
+
+// ─── Achievements Summary ────────────────────────────────────────────────────
+
+// ─── Dollar Value / Market Value ────────────────────────────────────────────
+
+export interface DollarValueBreakdown {
+  source: string;
+  contribution_amount: number;
+  contribution_percentage: number;
+}
+
+export interface StudentDollarValue {
+  total_dollar_value: number;
+  currency: string;
+  badges_value: number;
+  certificates_value: number;
+  courses_completed_value: number;
+  coins_value: number;
+  stars_value: number;
+  skills_value: number;
+  breakdown: DollarValueBreakdown[];
+  estimated_market_level: "beginner" | "intermediate" | "advanced" | "expert";
+  last_updated: string;
+}
+
+export interface AchievementsSummary {
+  badges: BadgesResponse;
+  battery: StudentBatteryStatus;
+  streak: StudentStreak;
+  stars: StarsHistory;
+  coins_tickets: CoinsTicketsHistory;
+  earned_certificates: StudentCertificate[];
+  dollar_value?: StudentDollarValue;
 }
 
 export interface UpdateProfilePayload {

@@ -22,6 +22,8 @@ export default function StudentCourseCard({
   const locale = params?.locale ?? "en";
   const actionHref = course.details_url || course.resume_url || `/${locale}/student/courses/${course.slug}`;
   const progressPercent = course.progress_percent ?? course.completion_percentage ?? 0;
+  const titleWords = (course.title ?? "").trim().split(/\s+/).filter(Boolean);
+  const displayTitle = titleWords.length > 1 ? `${titleWords[0]}...` : course.title;
 
   return (
     <div className="flex flex-col justify-center items-start flex-grow-0 flex-shrink-0 w-[302px] relative gap-2 p-3 rounded-xl bg-white border border-[#e6e6e6]">
@@ -69,9 +71,28 @@ export default function StudentCourseCard({
           <div className="flex flex-col justify-start items-start flex-grow-0 flex-shrink-0 relative gap-2">
             <div className="flex justify-between items-center w-full gap-2">
               <p className="text-lg font-semibold text-left text-[#0d0d0d] truncate">
-                {course.title}
+                {displayTitle}
               </p>
-              <BatteryIndicator percentage={progressPercent} size="sm" />
+              <div className="flex items-center gap-1">
+                <BatteryIndicator
+                  level="beginner"
+                  levelData={course.battery_progress?.beginner}
+                  percentage={course.battery_progress?.beginner?.percentage ?? progressPercent}
+                  size="sm"
+                />
+                <BatteryIndicator
+                  level="intermediate"
+                  levelData={course.battery_progress?.intermediate}
+                  percentage={course.battery_progress?.intermediate?.percentage ?? progressPercent}
+                  size="sm"
+                />
+                <BatteryIndicator
+                  level="advanced"
+                  levelData={course.battery_progress?.advanced}
+                  percentage={course.battery_progress?.advanced?.percentage ?? progressPercent}
+                  size="sm"
+                />
+              </div>
             </div>
             <div className="flex justify-start items-center flex-grow-0 flex-shrink-0 relative gap-1">
               <svg

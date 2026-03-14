@@ -234,10 +234,6 @@ export default function CheckoutView() {
               Home
             </Link>
             <ChevronRight className="size-4 text-[#999] shrink-0" />
-            <Link href={`/${locale}/student/dashboard/cart`} className="font-montserrat text-base text-[#999] hover:text-[#ff7f24] transition-colors">
-              Shopping Cart
-            </Link>
-            <ChevronRight className="size-4 text-[#999] shrink-0" />
             <span className="font-montserrat font-semibold text-base text-[#0d0d0d]">Check Out</span>
           </nav>
         </div>

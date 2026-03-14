@@ -10,7 +10,6 @@ import type {
   StudentAssignmentsResponse,
   StudentAssignment,
   AcademicRecords,
-  WishlistResponse,
   StudentProfile,
   UpdateProfilePayload,
   ChangePasswordPayload,
@@ -22,9 +21,24 @@ import type {
   AnalyticsTimeFilter,
   LeaderboardResponse,
   BadgesResponse,
+  StudentBatteryStatus,
+  StudentStreak,
+  StudentPointsState,
+  StudentContentStreakState,
+  CoinsTicketsHistory,
+  StarsHistory,
+  ConvertCoinsPayload,
+  ConvertCoinsResponse,
+  StudentDollarValue,
+  AchievementsSummary,
+} from "@/types/student/dashboard.types";
+import type {
+  BatteryParallelStats,
+  BatteryLevelStats,
 } from "@/types/student/dashboard.types";
 
 const BASE = "/panel/dashboard";
+const CONTENT_BASE = "/panel/student-content";
 
 const CART_BASE = "/cart";
 
@@ -127,6 +141,16 @@ const readNumber = (value: unknown): number => {
   if (typeof value === "string") {
     const parsed = Number.parseFloat(value);
     return Number.isFinite(parsed) ? parsed : 0;
+  }
+  return 0;
+};
+
+const extractCountValue = (payload: unknown, keys: string[]): number => {
+  const root = asRecord(payload);
+  for (const key of keys) {
+    if (key in root) {
+      return readNumber(root[key]);
+    }
   }
   return 0;
 };
@@ -247,6 +271,18 @@ const normalizeAssignmentsResponse = (payload: unknown): StudentAssignmentsRespo
 const mapStudentCourse = (item: unknown, index: number): StudentCourse => {
   const row = asRecord(item);
   const teacher = asRecord(row.teacher || row.instructor);
+  const mapBatteryLevelStats = (lvl: unknown): BatteryLevelStats => {
+    const r = asRecord(lvl);
+    const bars = asRecord(r.battery_bars);
+    return {
+      level: asString(r.level || "") as BatteryLevelStats["level"],
+      percentage: readNumber(r.percentage ?? 0),
+      completed_tasks: readNumber(r.completed_tasks ?? 0),
+      total_tasks: readNumber(r.total_tasks ?? 0),
+      tasks_remaining: readNumber(r.tasks_remaining ?? 0),
+      battery_bars: { bar_1: readNumber(bars.bar_1 ?? 0), bar_2: readNumber(bars.bar_2 ?? 0) },
+    };
+  };
   const ratingValue = readNumber(row.rating);
   const completion = readNumber(row.completion_percentage || row.progress_percent || row.progress);
   const isCompleted = asBoolean(row.is_completed) || asBoolean(row.is_compeleted);
@@ -289,6 +325,15 @@ const mapStudentCourse = (item: unknown, index: number): StudentCourse => {
     certificate_available: asBoolean(row.certificate_available) || asBoolean(row.has_certificate),
     enrolled_at: asString(row.enrolled_at),
     updated_at: asString(row.updated_at),
+    battery_progress: (() => {
+      const bp = asRecord(row.battery_progress);
+      if (!bp.beginner && !bp.intermediate && !bp.advanced) return undefined;
+      return {
+        beginner: mapBatteryLevelStats(bp.beginner),
+        intermediate: mapBatteryLevelStats(bp.intermediate),
+        advanced: mapBatteryLevelStats(bp.advanced),
+      };
+    })(),
   };
 };
 
@@ -368,13 +413,6 @@ export const getStudentAssignments = async (
 
 export const getAcademicRecords = async (): Promise<AcademicRecords> => {
   const res = await api.get(`${BASE}/academic-records`);
-  return res.data.data;
-};
-
-export const getStudentWishlist = async (
-  page = 1
-): Promise<WishlistResponse> => {
-  const res = await api.get(`${BASE}/wishlist`, { params: { page } });
   return res.data.data;
 };
 
@@ -484,6 +522,8 @@ export const getLeaderboard = async (): Promise<LeaderboardResponse> => {
       entries,
       current_user_rank: root.current_user_rank ? Number(root.current_user_rank) : null,
       total_students: Number(root.total_students ?? entries.length),
+      course_name: root.course_name ? asString(root.course_name) : null,
+      date_range: root.date_range ? asString(root.date_range) : null,
     };
   } catch {
     // Return empty leaderboard on error
@@ -499,27 +539,564 @@ export const getStudentBadges = async (): Promise<BadgesResponse> => {
 
     const mapBadge = (item: unknown) => {
       const r = asRecord(item);
+      const condition = asRecord(r.condition);
+      const earnedAt = readNumber(r.earned_at);
+      const unlockedAtRaw = r.unlocked_at ?? r.earned_at ?? null;
       return {
         id: Number(r.id),
         title: asString(r.title ?? r.name ?? ""),
         type: asString(r.type ?? r.category ?? "General"),
         description: asString(r.description ?? r.condition ?? ""),
         image: asString(r.image ?? r.icon ?? ""),
-        unlocked_at: r.unlocked_at ? asString(r.unlocked_at) : null,
+        score: readNumber(r.score),
+        progress: readNumber(r.progress),
+        earned_at: earnedAt || null,
+        unlocked_at: unlockedAtRaw == null ? null : asString(unlockedAtRaw),
+        condition:
+          Object.keys(condition).length > 0
+            ? {
+                from: asString(condition.from ?? ""),
+                to: asString(condition.to ?? ""),
+              }
+            : null,
       };
     };
 
-    const unlocked = Array.isArray(root.unlocked) ? root.unlocked.map(mapBadge) : [];
-    const locked = Array.isArray(root.locked) ? root.locked.map(mapBadge) : [];
+    const earned = Array.isArray(root.earned_badges)
+      ? root.earned_badges.map(mapBadge)
+      : Array.isArray(root.unlocked)
+        ? root.unlocked.map(mapBadge)
+        : [];
+    const locked = Array.isArray(root.locked_badges)
+      ? root.locked_badges.map(mapBadge)
+      : Array.isArray(root.locked)
+        ? root.locked.map(mapBadge)
+        : [];
+    const nextBadge = root.next_badge && typeof root.next_badge === "object" ? mapBadge(root.next_badge) : null;
+    const statisticsRoot = asRecord(root.statistics);
+    const statistics = {
+      total_earned: readNumber(statisticsRoot.total_earned || earned.length),
+      total_locked: readNumber(statisticsRoot.total_locked || locked.length),
+      total_available: readNumber(
+        statisticsRoot.total_available || earned.length + locked.length
+      ),
+    };
 
     // Handle flat array response where all badges are returned together
     if (!Array.isArray(root.unlocked) && !Array.isArray(root.locked) && Array.isArray(data)) {
       const all = (data as unknown[]).map(mapBadge);
-      return { unlocked: all.filter((b) => b.unlocked_at), locked: all.filter((b) => !b.unlocked_at) };
+      const unlocked = all.filter((badge) => badge.unlocked_at || badge.earned_at);
+      const locked = all.filter((badge) => !badge.unlocked_at && !badge.earned_at);
+      return {
+        earned: unlocked,
+        unlocked,
+        locked,
+        next_badge: null,
+        statistics: {
+          total_earned: unlocked.length,
+          total_locked: locked.length,
+          total_available: all.length,
+        },
+      };
     }
 
-    return { unlocked, locked };
+    return {
+      earned,
+      unlocked: earned,
+      locked,
+      next_badge: nextBadge,
+      statistics,
+    };
   } catch {
-    return { unlocked: [], locked: [] };
+    return {
+      earned: [],
+      unlocked: [],
+      locked: [],
+      next_badge: null,
+      statistics: {
+        total_earned: 0,
+        total_locked: 0,
+        total_available: 0,
+      },
+    };
   }
 };
+
+// ─── Student Content Points (CRUD) ─────────────────────────────────────────
+
+export const getStudentPoints = async (): Promise<StudentPointsState> => {
+  const res = await api.get(`${CONTENT_BASE}/points`);
+  const data = extractData<unknown>(res.data);
+  const points = extractCountValue(data, [
+    "student_points",
+    "points",
+    "current_points",
+    "coin_balance",
+    "coins",
+  ]);
+  return { points };
+};
+
+type AddStudentPointsPayload = {
+  points: number;
+  reason?: string;
+};
+
+export const addStudentPoints = async (
+  payload: number | AddStudentPointsPayload = 1
+): Promise<StudentPointsState> => {
+  const body =
+    typeof payload === "number"
+      ? { points: payload }
+      : { points: payload.points, reason: payload.reason };
+
+  const res = await api.post(`${CONTENT_BASE}/points`, body);
+  const data = extractData<unknown>(res.data);
+  const next = extractCountValue(data, [
+    "student_points",
+    "points",
+    "current_points",
+    "coin_balance",
+    "coins",
+  ]);
+  return { points: next };
+};
+
+export const updateStudentPoints = async (points: number): Promise<StudentPointsState> => {
+  const res = await api.put(`${CONTENT_BASE}/points`, { points });
+  const data = extractData<unknown>(res.data);
+  const next = extractCountValue(data, [
+    "student_points",
+    "points",
+    "current_points",
+    "coin_balance",
+    "coins",
+  ]);
+  return { points: next };
+};
+
+export const resetStudentPoints = async (): Promise<StudentPointsState> => {
+  await api.delete(`${CONTENT_BASE}/points`);
+  return { points: 0 };
+};
+
+// ─── Student Content Streak (CRUD) ─────────────────────────────────────────
+
+export const getStudentContentStreak = async (): Promise<StudentContentStreakState> => {
+  const res = await api.get(`${CONTENT_BASE}/streak`);
+  const data = extractData<unknown>(res.data);
+  const streak = extractCountValue(data, ["streak", "current_streak", "login_streak"]);
+  return { streak };
+};
+
+export const incrementStudentContentStreak = async (): Promise<StudentContentStreakState> => {
+  const res = await api.post(`${CONTENT_BASE}/streak`);
+  const data = extractData<unknown>(res.data);
+  const streak = extractCountValue(data, ["streak", "current_streak", "login_streak"]);
+  return { streak };
+};
+
+export const resetStudentContentStreak = async (): Promise<StudentContentStreakState> => {
+  await api.delete(`${CONTENT_BASE}/streak`);
+  return { streak: 0 };
+};
+
+// ─── Battery Level Status ────────────────────────────────────────────────────
+
+export const getStudentBatteryStatus = async (): Promise<StudentBatteryStatus> => {
+  try {
+    const res = await api.get(`${BASE}/battery-status`);
+    const data = extractData<unknown>(res.data);
+    const root = asRecord(data);
+
+    const currentLvl = asRecord(root.current_level || root.current);
+    const nextLvl = asRecord(root.next_level || root.next);
+
+    return {
+      current_level: {
+        id: readNumber(currentLvl.id) || 1,
+        name: (asString(currentLvl.name) || "beginner") as any,
+        min_tasks: readNumber(currentLvl.min_tasks || 0),
+        max_tasks: readNumber(currentLvl.max_tasks || 24),
+        color: asString(currentLvl.color || "#EA8032"),
+        icon: asString(currentLvl.icon || ""),
+        description: asString(currentLvl.description || ""),
+      },
+      next_level: nextLvl && nextLvl.id
+        ? {
+            id: readNumber(nextLvl.id) || 2,
+            name: (asString(nextLvl.name) || "intermediate") as any,
+            min_tasks: readNumber(nextLvl.min_tasks || 24),
+            max_tasks: readNumber(nextLvl.max_tasks || 60),
+            color: asString(nextLvl.color || "#F4BB19"),
+            icon: asString(nextLvl.icon || ""),
+            description: asString(nextLvl.description || ""),
+          }
+        : null,
+      completed_tasks: readNumber(root.completed_tasks || 0),
+      level_progress_percentage: readNumber(root.level_progress_percentage || 0),
+      tasks_to_next_level: readNumber(root.tasks_to_next_level || 0),
+      unlocked_at: root.unlocked_at ? asString(root.unlocked_at) : null,
+    };
+  } catch {
+    return {
+      current_level: {
+        id: 1,
+        name: "beginner",
+        min_tasks: 0,
+        max_tasks: 24,
+        color: "#EA8032",
+        icon: "",
+        description: "",
+      },
+      next_level: null,
+      completed_tasks: 0,
+      level_progress_percentage: 0,
+      tasks_to_next_level: 24,
+      unlocked_at: null,
+    };
+  }
+};
+
+// ─── Overall Battery Stats (parallel 3-level) ───────────────────────────────
+
+export const getBatteryStats = async (): Promise<BatteryParallelStats> => {
+  const defaultLevel = (level: BatteryLevelStats["level"]): BatteryLevelStats => ({
+    level, percentage: 0, completed_tasks: 0, total_tasks: 0, tasks_remaining: 0,
+    battery_bars: { bar_1: 0, bar_2: 0 },
+  });
+  try {
+    const res = await api.get(`${BASE}/battery-stats`);
+    const data = extractData<unknown>(res.data);
+    const root = asRecord(data);
+    const raw = asRecord(root.overall_battery_stats ?? root);
+
+    const parseLvl = (lvl: unknown, fallbackName: BatteryLevelStats["level"]): BatteryLevelStats => {
+      const r = asRecord(lvl);
+      const bars = asRecord(r.battery_bars);
+      return {
+        level: (asString(r.level) || fallbackName) as BatteryLevelStats["level"],
+        percentage: readNumber(r.percentage ?? 0),
+        completed_tasks: readNumber(r.completed_tasks ?? 0),
+        total_tasks: readNumber(r.total_tasks ?? 0),
+        tasks_remaining: readNumber(r.tasks_remaining ?? 0),
+        battery_bars: { bar_1: readNumber(bars.bar_1 ?? 0), bar_2: readNumber(bars.bar_2 ?? 0) },
+      };
+    };
+
+    return {
+      beginner:     parseLvl(raw.beginner,     "beginner"),
+      intermediate: parseLvl(raw.intermediate, "intermediate"),
+      advanced:     parseLvl(raw.advanced,     "advanced"),
+    };
+  } catch {
+    return {
+      beginner:     defaultLevel("beginner"),
+      intermediate: defaultLevel("intermediate"),
+      advanced:     defaultLevel("advanced"),
+    };
+  }
+};
+
+// ─── Streak Status ──────────────────────────────────────────────────────────
+
+export const getStudentStreak = async (): Promise<StudentStreak> => {
+  try {
+    const res = await api.get(`${BASE}/streak`);
+    const data = extractData<unknown>(res.data);
+    const root = asRecord(data);
+
+    const activityArray = root.recent_activity || root.activity;
+    const activities = Array.isArray(activityArray)
+      ? (activityArray as unknown[]).map((item: unknown) => {
+          const r = asRecord(item);
+          // API returns has_activity (boolean) + day_name; map to legacy shape
+          const hasActivity = r.has_activity === true || r.action != null;
+          return {
+            date: asString(r.date || r.created_at || ""),
+            action: (asString(r.action || (hasActivity ? "daily_login" : "")) as any),
+            points: readNumber(r.points || 0),
+            has_activity: hasActivity,
+            day_name: asString(r.day_name || ""),
+          };
+        })
+      : [];
+
+    return {
+      current_streak: readNumber(root.current_streak || 0),
+      longest_streak: readNumber(root.longest_streak || 0),
+      streak_goal: readNumber(root.streak_goal || 10),
+      progress_to_goal: readNumber(root.progress_to_goal || 0),
+      milestone_bonus_points: readNumber(root.milestone_bonus_points || 30),
+      recent_activity: activities,
+    };
+  } catch {
+    return {
+      current_streak: 0,
+      longest_streak: 0,
+      streak_goal: 10,
+      progress_to_goal: 0,
+      milestone_bonus_points: 30,
+      recent_activity: [],
+    };
+  }
+};
+
+// ─── Coins & Tickets History ───────────────────────────────────────────────
+
+export const getCoinsTicketsHistory = async (): Promise<CoinsTicketsHistory> => {
+  try {
+    const res = await api.get(`${BASE}/coins-tickets-history`);
+    const data = extractData<unknown>(res.data);
+    const root = asRecord(data);
+
+    // API returns balance nested under `balance` key: { coins, tickets }
+    const balanceRec = asRecord(root.balance);
+    const coinBalance = readNumber(balanceRec.coins ?? root.coin_balance ?? 0);
+    const ticketBalance = readNumber(balanceRec.tickets ?? root.ticket_balance ?? 0);
+    const conversionRate = readNumber(root.exchange_rate ?? root.conversion_rate ?? 3);
+
+    // API returns a unified `transactions` array; split by item.type ("coin" / "ticket")
+    const allTransactions = Array.isArray(root.transactions)
+      ? (root.transactions as unknown[])
+      : [];
+
+    const coinTxns = allTransactions
+      .filter((item: unknown) => asString(asRecord(item).type) === "coin")
+      .map((item: unknown) => {
+        const r = asRecord(item);
+        const status = asString(r.status || "earned");
+        return {
+          id: readNumber(r.id),
+          type: (status === "spent" ? "spent" : "earned") as "earned" | "spent" | "converted",
+          amount: readNumber(r.amount ?? 0),
+          reason: asString(r.description ?? r.reason ?? ""),
+          source: asString(r.transaction_type ?? r.source ?? ""),
+          created_at: r.date ? asString(r.date) : toIsoDate(r.created_at as number),
+        };
+      });
+
+    const ticketTxns = allTransactions
+      .filter((item: unknown) => asString(asRecord(item).type) === "ticket")
+      .map((item: unknown) => {
+        const r = asRecord(item);
+        const status = asString(r.status || "earned");
+        return {
+          id: readNumber(r.id),
+          type: (status === "spent" ? "used" : "earned") as "earned" | "used",
+          amount: readNumber(r.amount ?? 0),
+          reason: asString(r.description ?? r.reason ?? ""),
+          for_reward: asString(r.transaction_type ?? r.for_reward ?? ""),
+          created_at: r.date ? asString(r.date) : toIsoDate(r.created_at as number),
+        };
+      });
+
+    return {
+      coin_balance: coinBalance,
+      ticket_balance: ticketBalance,
+      coin_transactions: coinTxns,
+      ticket_transactions: ticketTxns,
+      conversion_rate: conversionRate,
+    };
+  } catch {
+    return {
+      coin_balance: 0,
+      ticket_balance: 0,
+      coin_transactions: [],
+      ticket_transactions: [],
+      conversion_rate: 3,
+    };
+  }
+};
+
+// ─── Stars History ──────────────────────────────────────────────────────────
+
+export const getStarsHistory = async (): Promise<StarsHistory> => {
+  try {
+    const res = await api.get(`${BASE}/stars-history`);
+    const data = extractData<unknown>(res.data);
+    const root = asRecord(data);
+
+    const transactions = Array.isArray(root.transactions)
+      ? root.transactions.map((item: unknown) => {
+          const r = asRecord(item);
+          return {
+            id: readNumber(r.id),
+            type: (asString(r.type || "earned") as any),
+            amount: readNumber(r.amount || 0),
+            reason: asString(r.reason || r.description || ""),
+            course: r.course ? asString(r.course) : undefined,
+            created_at: asString(r.created_at || r.date || ""),
+          };
+        })
+      : [];
+
+    return {
+      total_stars: readNumber(root.total_stars || root.student_stars || root.stars || 0),
+      transactions,
+    };
+  } catch {
+    return {
+      total_stars: 0,
+      transactions: [],
+    };
+  }
+};
+
+// ─── Convert Coins to Tickets ───────────────────────────────────────────────
+
+export const convertCoinsToTickets = async (
+  payload: ConvertCoinsPayload
+): Promise<ConvertCoinsResponse> => {
+  try {
+    // API expects `coins_amount` field
+    const res = await api.post(`${BASE}/convert-coins`, { coins_amount: payload.coins_amount });
+    const data = extractData<unknown>(res.data);
+    const root = asRecord(data);
+
+    const newCoinBalance = readNumber(root.new_coin_balance ?? root.coins_remaining ?? root.remaining_coins ?? 0);
+    const newTicketBalance = readNumber(root.new_ticket_balance ?? root.ticket_balance ?? 0);
+    return {
+      success: asBoolean(root.success ?? true),
+      coins_remaining: newCoinBalance,
+      tickets_earned: readNumber(root.tickets_received ?? root.tickets_earned ?? root.tickets ?? 0),
+      new_coin_balance: newCoinBalance,
+      new_ticket_balance: newTicketBalance,
+      message: asString(root.message || "Conversion successful"),
+    };
+  } catch (error) {
+    return {
+      success: false,
+      coins_remaining: 0,
+      tickets_earned: 0,
+      new_coin_balance: 0,
+      new_ticket_balance: 0,
+      message: error instanceof AxiosError ? error.response?.data?.message || "Conversion failed" : "Conversion failed",
+    };
+  }
+};
+
+// ─── Dollar Value / Market Value ────────────────────────────────────────────
+
+export const getStudentDollarValue = async (): Promise<StudentDollarValue> => {
+  try {
+    const res = await api.get(`${BASE}/dollar-value`);
+    const data = extractData<unknown>(res.data);
+    const root = asRecord(data);
+
+    const breakdown = Array.isArray(root.breakdown)
+      ? root.breakdown.map((item: unknown) => {
+          const r = asRecord(item);
+          return {
+            source: asString(r.source || r.name || "Unknown"),
+            contribution_amount: readNumber(r.contribution_amount || r.amount || 0),
+            contribution_percentage: readNumber(r.contribution_percentage || r.percentage || 0),
+          };
+        })
+      : [];
+
+    return {
+      total_dollar_value: readNumber(root.total_dollar_value || root.total_value || 0),
+      currency: asString(root.currency || "USD") || "USD",
+      badges_value: readNumber(root.badges_value || 0),
+      certificates_value: readNumber(root.certificates_value || 0),
+      courses_completed_value: readNumber(root.courses_completed_value || 0),
+      coins_value: readNumber(root.coins_value || 0),
+      stars_value: readNumber(root.stars_value || 0),
+      skills_value: readNumber(root.skills_value || 0),
+      breakdown,
+      estimated_market_level: (asString(root.estimated_market_level || "beginner") as any) || "beginner",
+      last_updated: asString(root.last_updated || new Date().toISOString()),
+    };
+  } catch {
+    return {
+      total_dollar_value: 0,
+      currency: "USD",
+      badges_value: 0,
+      certificates_value: 0,
+      courses_completed_value: 0,
+      coins_value: 0,
+      stars_value: 0,
+      skills_value: 0,
+      breakdown: [],
+      estimated_market_level: "beginner",
+      last_updated: new Date().toISOString(),
+    };
+  }
+};
+
+// ─── Full Achievements Summary ───────────────────────────────────────────────
+
+export const getAchievementsSummary = async (): Promise<AchievementsSummary> => {
+  try {
+    const [badges, battery, streak, stars, coinsTickets, profile] = await Promise.all([
+      getStudentBadges(),
+      getStudentBatteryStatus(),
+      getStudentStreak(),
+      getStarsHistory(),
+      getCoinsTicketsHistory(),
+      getStudentProfile(),
+    ]);
+
+    const certificates = (
+      await getStudentCertificates()
+    ).certificates;
+
+    return {
+      badges,
+      battery,
+      streak,
+      stars,
+      coins_tickets: coinsTickets,
+      earned_certificates: certificates,
+    };
+  } catch {
+    return {
+      badges: {
+        earned: [],
+        unlocked: [],
+        locked: [],
+        next_badge: null,
+        statistics: {
+          total_earned: 0,
+          total_locked: 0,
+          total_available: 0,
+        },
+      },
+      battery: {
+        current_level: {
+          id: 1,
+          name: "beginner",
+          min_tasks: 0,
+          max_tasks: 24,
+          color: "#EA8032",
+          icon: "",
+          description: "",
+        },
+        next_level: null,
+        completed_tasks: 0,
+        level_progress_percentage: 0,
+        tasks_to_next_level: 24,
+        unlocked_at: null,
+      },
+      streak: {
+        current_streak: 0,
+        longest_streak: 0,
+        streak_goal: 10,
+        progress_to_goal: 0,
+        milestone_bonus_points: 30,
+        recent_activity: [],
+      },
+      stars: { total_stars: 0, transactions: [] },
+      coins_tickets: {
+        coin_balance: 0,
+        ticket_balance: 0,
+        coin_transactions: [],
+        ticket_transactions: [],
+        conversion_rate: 3,
+      },
+      earned_certificates: [],
+    };
+  }
+};
+

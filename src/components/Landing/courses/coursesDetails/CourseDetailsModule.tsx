@@ -8,7 +8,6 @@ import CourseDetailsCard from './CourseDetailsCard';
 import AssessmentPopup from './AssessmentPopup';
 import type { Chapter } from '@/types/Course';
 import { useCourseDetails } from "@/hooks/landing/useCourseDetails";
-import {MOCK_COURSE} from "./Mockup"
 interface CourseDetailsModuleProps {
   courseId: string;
 }
@@ -20,25 +19,34 @@ const CourseDetailsModule = ({ courseId }: CourseDetailsModuleProps) => {
   const areaIdFromUrl = Number(searchParams?.get('areaId')) || null;
   const showAssessmentFromUrl = searchParams?.get('showAssessment') === 'true';
 
-  const { data: course, isLoading, isError } = useCourseDetails(courseId);
-console.log(course)
+  const { data: course, isLoading } = useCourseDetails(courseId);
   const [activeChapterId, setActiveChapterId] = useState<number | null>(areaIdFromUrl);
   const [showAssessmentPopup, setShowAssessmentPopup] = useState(showAssessmentFromUrl);
 
-  useEffect(() => {
-    if (course?.chapters?.length) {
-      if (activeChapterId === null) {
-          setActiveChapterId(course.chapters[0].id);
-      } else {
-        const isValid = course.chapters.some(
-          (chapter: Chapter) => chapter.id === activeChapterId
-        );
-        if (!isValid) {
-          setActiveChapterId(course.chapters[0].id);
-        }
-      }
+  const resolveInitialChapterId = () => {
+    if (!course?.chapters?.length) return null;
+
+    if (areaIdFromUrl !== null) {
+      const byUrl = course.chapters.find((chapter: Chapter) => chapter.id === areaIdFromUrl);
+      if (byUrl) return byUrl.id;
     }
-  }, [course, activeChapterId]);
+
+    if (course.current_topic != null) {
+      const byCurrentTopic = course.chapters.find((chapter: Chapter) => chapter.id === course.current_topic);
+      if (byCurrentTopic) return byCurrentTopic.id;
+    }
+
+    return course.chapters[0].id;
+  };
+
+  useEffect(() => {
+    if (!course?.chapters?.length) return;
+
+    const resolved = resolveInitialChapterId();
+    if (resolved !== null && resolved !== activeChapterId) {
+      setActiveChapterId(resolved);
+    }
+  }, [course, activeChapterId, areaIdFromUrl]);
 
   if (isLoading) {
     return (
@@ -59,6 +67,7 @@ console.log(course)
         courseId={courseId}
         activeChapterId={activeChapterId}
         onChapterChange={setActiveChapterId}
+        activeTaskId={course.current_task?.id ?? null}
       />
 
       <AssessmentPopup

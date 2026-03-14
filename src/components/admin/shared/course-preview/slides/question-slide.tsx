@@ -27,19 +27,34 @@ type Props = {
   slide: Slide
   /** Optional: if parent wants to move to next slide */
   onContinue?: () => void
+  /** Controlled mode — provided by course-content to sync with the Next button */
+  controlledSelectedChoice?: number | null
+  controlledShowResult?: boolean
+  onSelectChoice?: (idx: number) => void
+  onReset?: () => void
 }
 
-export default function QuestionSlide({ slide, onContinue }: Props) {
+export default function QuestionSlide({
+  slide,
+  onContinue,
+  controlledSelectedChoice,
+  controlledShowResult,
+  onSelectChoice,
+  onReset,
+}: Props) {
   const t = useTranslations("taskPreview.question-slide")
   const locale = useLocale()
   const dir = locale === "ar" ? "rtl" : "ltr"
 
-  const [selectedChoice, setSelectedChoice] = React.useState<number | null>(
-    null
-  )
-  const [showResult, setShowResult] = React.useState(false)
+  const isControlled = onSelectChoice !== undefined
+
+  const [localSelectedChoice, setLocalSelectedChoice] = React.useState<number | null>(null)
+  const [localShowResult, setLocalShowResult] = React.useState(false)
   const [reportText, setReportText] = React.useState("")
   const [showReportPopover, setShowReportPopover] = React.useState(false)
+
+  const selectedChoice = isControlled ? (controlledSelectedChoice ?? null) : localSelectedChoice
+  const showResult = isControlled ? (controlledShowResult ?? false) : localShowResult
 
   const choices = slide.choices ?? []
   const correctChoice = slide.correct_choice ?? 0
@@ -48,13 +63,22 @@ export default function QuestionSlide({ slide, onContinue }: Props) {
 
   const handleChoiceClick = (index: number) => {
     if (showResult) return
-    setSelectedChoice(index)
-    setShowResult(true)
+    if (isControlled) {
+      onSelectChoice!(index)
+    } else {
+      setLocalSelectedChoice(index)
+      // standalone mode: still auto-show result immediately
+      setLocalShowResult(true)
+    }
   }
 
   const handleReset = () => {
-    setSelectedChoice(null)
-    setShowResult(false)
+    if (isControlled) {
+      onReset?.()
+    } else {
+      setLocalSelectedChoice(null)
+      setLocalShowResult(false)
+    }
   }
 
   const handleContinue = () => {

@@ -22,6 +22,8 @@ interface Lesson {
   summary: string | null;
   duration: number | null;
   milestones_count: number | null;
+  can_view?: boolean;
+  accessibility?: 'free' | 'paid';
 }
 
 type LessonState = 'locked' | 'inProgress' | 'completed';
@@ -150,8 +152,13 @@ const LessonIcon: React.FC<{
 
 // --- Main Component ---
 
-const TasksProgress: React.FC<{ lessons: Lesson[]; chapterTitle: string; courseId?: string }> = ({ 
-  lessons, chapterTitle, courseId 
+const TasksProgress: React.FC<{
+  lessons: Lesson[];
+  chapterTitle: string;
+  courseId?: string;
+  activeTaskId?: number | null;
+}> = ({ 
+  lessons, chapterTitle, courseId, activeTaskId 
 }) => {
   const locale = useLocale();
   const router = useRouter();
@@ -167,17 +174,57 @@ const TasksProgress: React.FC<{ lessons: Lesson[]; chapterTitle: string; courseI
 
   useEffect(() => {
     if (lessons?.length) {
+      const activeIdx = activeTaskId
+        ? lessons.findIndex((lesson) => lesson.id === activeTaskId)
+        : -1;
+
       const saved = localStorage.getItem(getStorageKey(chapterTitle));
-      const index = saved ? parseInt(saved, 10) : 0;
-      const validIndex = !isNaN(index) && index < lessons.length ? index : 0;
-      
-      setSelectedIndex(validIndex);
-      setSelectedLesson(lessons[validIndex]);
+      const savedIndex = saved ? parseInt(saved, 10) : 0;
+      const fallbackIndex = !isNaN(savedIndex) && savedIndex < lessons.length ? savedIndex : 0;
+      let validIndex = activeIdx >= 0 ? activeIdx : fallbackIndex;
+
+      // Advance validIndex based on lessons already completed locally
+      // (so the UI updates immediately after returning from a completed lesson,
+      //  without waiting for the backend to advance current_task)
+      if (courseId) {
+        try {
+          const completedIds = JSON.parse(
+            localStorage.getItem(`completed_lessons:${courseId}`) || '[]'
+          ) as number[];
+
+          if (completedIds.length > 0) {
+            let highestCompletedIdx = -1;
+            for (let i = 0; i < lessons.length; i++) {
+              if (lessons[i].id != null && completedIds.includes(Number(lessons[i].id))) {
+                highestCompletedIdx = i;
+              }
+            }
+            // If the active lesson has already been completed, advance past it
+            if (highestCompletedIdx >= validIndex) {
+              validIndex = highestCompletedIdx + 1; // may equal lessons.length (all done)
+            }
+          }
+        } catch { /* ignore localStorage errors */ }
+      }
+
+      // displayIndex stays in bounds; validIndex may equal lessons.length to mark all complete
+      const displayIndex = Math.min(validIndex, lessons.length - 1);
+      setSelectedIndex(displayIndex);
+      setSelectedLesson(lessons[displayIndex]);
       setLessonStates(lessons.map((_, i) => i < validIndex ? 'completed' : i === validIndex ? 'inProgress' : 'locked'));
     }
-  }, [chapterTitle, lessons]);
+  }, [chapterTitle, lessons, activeTaskId, courseId]);
+
+  const canOpenLesson = (index: number, lesson: Lesson) => {
+    if (lesson.can_view === true) return true;
+    if (lesson.accessibility === 'free') return true;
+    if (lesson.id && activeTaskId && lesson.id === activeTaskId) return true;
+    return index <= selectedIndex;
+  };
 
   const handleLessonClick = (index: number, lesson: Lesson) => {
+    if (!canOpenLesson(index, lesson)) return;
+
     setSelectedIndex(index);
     setSelectedLesson(lesson);
     setLessonStates(prev => prev.map((_, i) => i < index ? 'completed' : i === index ? 'inProgress' : 'locked'));
@@ -218,7 +265,15 @@ const TasksProgress: React.FC<{ lessons: Lesson[]; chapterTitle: string; courseI
           <div className="flex items-center gap-3 text-blue-800 font-medium"><BookOpen className="w-5 h-5" /><span>{selectedLesson?.milestones_count || 0} Tasks</span></div>
           <div className="flex items-center gap-3 text-blue-800 font-medium"><Clock className="w-5 h-5" /><span>{selectedLesson?.duration ? `${selectedLesson.duration} mins` : 'Varies'}</span></div>
         </div>
-        <Button onClick={() => isAuthenticated ? router.push(`/${locale}/courses/${courseId}/lesson/${selectedLesson?.id}`) : router.push(`/${locale}/login`)} className="w-full bg-transparent text-orange-500 hover:text-white font-bold border-none shadow-none">
+        <Button
+          disabled={isAuthenticated && !selectedLesson?.id}
+          onClick={() =>
+            isAuthenticated
+              ? selectedLesson?.id && router.push(`/${locale}/courses/${courseId}/lesson/${selectedLesson.id}`)
+              : router.push(`/${locale}/login`)
+          }
+          className="w-full bg-transparent text-orange-500 hover:text-white font-bold border-none shadow-none disabled:opacity-50"
+        >
           {isAuthenticated ? "Start This Lesson" : "Login to Start"} <ArrowRight className="ml-2 h-4 w-4" />
         </Button>
       </motion.div>

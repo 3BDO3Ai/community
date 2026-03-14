@@ -111,11 +111,13 @@ export type TaskPreviewData = {
   milestones: ApiMilestone[]
   goals?: string[]
   taskName?: string
+  initialMilestoneId?: number | null
+  studentStars?: number
 }
 
 type TaskPreviewContextValue = {
   data: TaskPreviewData | null
-  setData: (data: TaskPreviewData) => void
+  setData: React.Dispatch<React.SetStateAction<TaskPreviewData | null>>
   milestones: Milestone[]
   currentMilestoneIndex: number
   currentSlideIndex: number
@@ -156,6 +158,7 @@ export function TaskPreviewProvider({
   const [currentSlideIndex, setCurrentSlideIndex] = React.useState(0)
   const [sidebarCollapsed, setSidebarCollapsed] = React.useState(false)
   const [isCompleted, setIsCompleted] = React.useState(false)
+  const hydratedMilestoneIdRef = React.useRef<number | null>(null)
 
   const markCompleted = React.useCallback(() => {
     setIsCompleted(true)
@@ -189,6 +192,19 @@ export function TaskPreviewProvider({
 
     return originalMilestones
   }, [data])
+
+  React.useEffect(() => {
+    const targetMilestoneId = data?.initialMilestoneId
+    if (!targetMilestoneId || milestones.length === 0) return
+    if (hydratedMilestoneIdRef.current === targetMilestoneId) return
+
+    const idx = milestones.findIndex((milestone) => milestone.id === targetMilestoneId)
+    if (idx >= 0) {
+      setCurrentMilestoneIndex(idx)
+      setCurrentSlideIndex(0)
+      hydratedMilestoneIdRef.current = targetMilestoneId
+    }
+  }, [data?.initialMilestoneId, milestones])
 
   const currentMilestone = milestones[currentMilestoneIndex] ?? null
   const currentSlide = currentMilestone?.slides?.[currentSlideIndex] ?? null

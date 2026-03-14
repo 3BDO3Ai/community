@@ -1,102 +1,111 @@
 "use client";
 
-import * as Progress from "@radix-ui/react-progress";
-import { Zap } from "lucide-react";
+import Image from "next/image";
+
+import type { BatteryLevelStats } from "@/types/student/dashboard.types";
+
+type BatteryLevel = "beginner" | "intermediate" | "advanced";
 
 interface BatteryIndicatorProps {
-  percentage: number;
+  level: BatteryLevel;
+  levelData?: BatteryLevelStats;
   size?: "sm" | "md";
+  percentage?: number;
 }
 
-const SIZES = {
-  sm: { bodyW: 14, bodyH: 28, nubW: 8,  nubH: 4,  pad: 2, border: 1 },
-  md: { bodyW: 22, bodyH: 44, nubW: 12, nubH: 5,  pad: 3, border: 2 },
+const LEVEL_CONFIG: Record<
+  BatteryLevel,
+  { label: string; color: string; bg: string; icon: string }
+> = {
+  beginner: {
+    label: "Beginner",
+    color: "#ea8032",
+    bg: "rgba(234,128,50,0.10)",
+    icon: "/icons/achievements/Battery_Beginner.svg",
+  },
+  intermediate: {
+    label: "Intermediate",
+    color: "#f4bb19",
+    bg: "rgba(244,187,25,0.12)",
+    icon: "/icons/achievements/Battery_Intermediate.svg",
+  },
+  advanced: {
+    label: "Advanced",
+    color: "#0027b2",
+    bg: "rgba(0,39,178,0.08)",
+    icon: "/icons/achievements/Battery_Advanced.svg",
+  },
 };
 
-/** Color transitions from red (0-30%) → orange (30-60%) → green (60-100%) */
-function getBackgroundStyle(
-  pct: number
-): React.CSSProperties {
-  // Red: 0° | Orange: 30° | Green: 120°
-  // Map percentage to hue: 0-100% → 0° to 120° (red to green)
-  const hue = (pct / 100) * 120;
-  const saturation = 80;
-  const lightness = pct < 30 ? 45 : pct < 60 ? 50 : 50;
-
-  return {
-    background: `linear-gradient(to top, hsl(${hue}, ${saturation}%, ${lightness}%), hsl(${Math.max(hue - 15, 0)}, ${saturation}%, ${lightness + 10}%))`,
-  };
-}
-
 export default function BatteryIndicator({
+  level,
+  levelData,
+  size = "sm",
   percentage,
-  size = "md",
 }: BatteryIndicatorProps) {
-  const pct = Math.min(100, Math.max(0, Math.round(percentage)));
-  const s = SIZES[size];
+  const cfg = LEVEL_CONFIG[level];
+  const pct =
+    levelData?.percentage ?? Math.min(100, Math.max(0, Math.round(percentage ?? 0)));
+  const iconPath = cfg.icon;
+  const w = size === "sm" ? 15 : 24;
+  const h = size === "sm" ? 15 : 24;
 
   return (
-    <div
-      className="flex flex-col items-center flex-shrink-0"
-      style={{ gap: 0 }}
-      title={`${pct}%`}
-    >
-      {/*  Terminal nub (top)  */}
-      <div
-        className="bg-slate-700 rounded-t-[2px] flex-shrink-0"
-        style={{ width: s.nubW, height: s.nubH }}
-      />
+    <div className="relative group flex items-center justify-center flex-shrink-0">
+      <Image src={iconPath} alt={`${cfg.label} ${pct}%`} width={w} height={h} />
 
-      {/*  Battery body  */}
+      {/* Hover popover */}
       <div
-        className="bg-slate-950 rounded-sm flex flex-col justify-end relative overflow-hidden"
-        style={{
-          width: s.bodyW,
-          height: s.bodyH,
-          borderWidth: s.border,
-          borderColor: "rgb(30 41 59)",
-          borderStyle: "solid",
-          padding: s.pad,
-        }}
+        className="pointer-events-none absolute top-full right-0 mt-2 z-50
+                   w-44 opacity-0 invisible translate-y-1
+                   group-hover:opacity-100 group-hover:visible group-hover:translate-y-0
+                   transition-all duration-200"
       >
-        {/* Radix Progress — provides role="progressbar" + aria semantics */}
-        <Progress.Root
-          value={pct}
-          max={100}
-          className="w-full overflow-hidden rounded-[1px] relative"
-          style={{ height: "100%" }}
-        >
-          {/* Vertical fill — rises from bottom */}
-          <div
-            className="w-full rounded-[1px] transition-all duration-500 ease-in-out"
-            style={{
-              ...getBackgroundStyle(pct),
-              height: `${pct}%`,
-              minHeight: pct > 0 ? 2 : 0,
-              position: "absolute",
-              bottom: 0,
-              left: 0,
-              right: 0,
-            }}
-          />
-        </Progress.Root>
-
-        {/* Zap icon — centered, floats above fill */}
-        <Zap
-          className="absolute inset-0 m-auto pointer-events-none text-white/70 drop-shadow-sm"
-          style={{
-            width: s.bodyW * 0.6,
-            height: s.bodyW * 0.6,
-            zIndex: 10,
-          }}
-          strokeWidth={2.5}
-        />
-
-        {/* Luxury shine overlay */}
-        <div
-          className="absolute inset-x-0 top-0 pointer-events-none bg-white/[0.07]"
-          style={{ height: "40%" }}
-        />
+        <div className="rounded-xl shadow-lg border border-[#e8edf8] bg-white p-3 space-y-2">
+          <div className="flex items-center gap-2">
+            <Image
+              src={cfg.icon}
+              alt={cfg.label}
+              width={18}
+              height={18}
+            />
+            <span className="font-montserrat font-bold text-xs" style={{ color: cfg.color }}>
+              {cfg.label}
+            </span>
+            <span
+              className="ml-auto rounded-full px-2 py-0.5 font-montserrat font-semibold text-[10px]"
+              style={{ backgroundColor: cfg.bg, color: cfg.color }}
+            >
+              {pct}%
+            </span>
+          </div>
+          <p className="font-montserrat text-[10px] text-[#666]">
+            Level: <span className="font-semibold" style={{ color: cfg.color }}>{cfg.label}</span>
+          </p>
+          <div className="w-full h-1.5 rounded-full bg-[#f0f0f0] overflow-hidden">
+            <div
+              className="h-full rounded-full transition-all"
+              style={{ width: `${pct}%`, backgroundColor: cfg.color }}
+            />
+          </div>
+          {levelData && (
+            <div className="flex items-center justify-between">
+              <span className="font-montserrat text-[10px] text-[#888]">
+                {levelData.completed_tasks}/{levelData.total_tasks} tasks
+              </span>
+              {levelData.tasks_remaining > 0 ? (
+                <span className="font-montserrat text-[10px] text-[#aaa]">
+                  {levelData.tasks_remaining} left
+                </span>
+              ) : (
+                <span className="font-montserrat text-[10px] font-semibold text-[#11a75c]">
+                  ✓ Complete
+                </span>
+              )}
+            </div>
+          )}
+        </div>
+        <div className="absolute -top-1.5 right-2 w-3 h-3 rotate-45 bg-white border-l border-t border-[#e8edf8]" />
       </div>
     </div>
   );

@@ -7,7 +7,7 @@ import { useRouter } from "@/i18n/routing"
 import { cn } from "@/lib/utils"
 
 const celebrationImage =
-  "https://www.figma.com/api/mcp/asset/5866db24-126d-49f9-8ac3-a26c44e88852"
+  "/images/courseDetails/CompletedLessonIcon.png"
 
 interface CourseCompletionScreenProps {
   taskName?: string

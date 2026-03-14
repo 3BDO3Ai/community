@@ -5,9 +5,10 @@ import Cookies from "js-cookie";
 import { api } from "@/services/api/auth.api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 
-type EndpointMethod = "GET" | "PUT";
+type EndpointMethod = "GET" | "PUT" | "POST" | "DELETE";
 type BodyType = "none" | "json" | "form-data";
 type QueryParamValue = string | number | boolean;
 
@@ -21,6 +22,11 @@ type EndpointConfig = {
   params?: Record<string, QueryParamValue>;
   /** When true, appends ?page=N to the request */
   paginated?: boolean;
+  /** Top-level tab label */
+  tab?: string;
+  /** Category for grouping endpoints */
+  category?: string;
+  description?: string;
 };
 
 type EndpointResult = {
@@ -32,14 +38,19 @@ type EndpointResult = {
   error?: string;
 };
 
+const CORE_TAB = "Core API Tests";
+const GAMIFICATION_TAB = "Gamification & Coin Conversion";
+
 const ENDPOINTS: EndpointConfig[] = [
-  // ── GET endpoints ────────────────────────────────────────────────────
+  // ── Dashboard & Profile Endpoints ────────────────────────────────────
   {
     id: "analytics",
     name: "1. Dashboard Analytics",
     method: "GET",
     path: "/panel/dashboard/analytics",
     bodyType: "none",
+    category: "Dashboard & Profile",
+    tab: CORE_TAB,
   },
   {
     id: "courses-all",
@@ -48,6 +59,8 @@ const ENDPOINTS: EndpointConfig[] = [
     path: "/panel/dashboard/courses",
     bodyType: "none",
     paginated: true,
+    category: "Dashboard & Profile",
+    tab: CORE_TAB,
   },
   {
     id: "courses-active",
@@ -60,6 +73,8 @@ const ENDPOINTS: EndpointConfig[] = [
       is_completed: 0,
       is_compeleted: 0,
     },
+    category: "Dashboard & Profile",
+    tab: CORE_TAB,
   },
   {
     id: "courses-completed",
@@ -72,6 +87,8 @@ const ENDPOINTS: EndpointConfig[] = [
       is_completed: 1,
       is_compeleted: 1,
     },
+    category: "Dashboard & Profile",
+    tab: CORE_TAB,
   },
   {
     id: "quizzes",
@@ -80,6 +97,8 @@ const ENDPOINTS: EndpointConfig[] = [
     path: "/panel/dashboard/quizzes",
     bodyType: "none",
     paginated: true,
+    category: "Dashboard & Profile",
+    tab: CORE_TAB,
   },
   {
     id: "certificates",
@@ -88,6 +107,8 @@ const ENDPOINTS: EndpointConfig[] = [
     path: "/panel/dashboard/certificates",
     bodyType: "none",
     paginated: true,
+    category: "Dashboard & Profile",
+    tab: CORE_TAB,
   },
   {
     id: "financial",
@@ -95,6 +116,8 @@ const ENDPOINTS: EndpointConfig[] = [
     method: "GET",
     path: "/panel/dashboard/financial",
     bodyType: "none",
+    category: "Dashboard & Profile",
+    tab: CORE_TAB,
   },
   {
     id: "assignments",
@@ -103,6 +126,8 @@ const ENDPOINTS: EndpointConfig[] = [
     path: "/panel/dashboard/assignments",
     bodyType: "none",
     paginated: true,
+    category: "Dashboard & Profile",
+    tab: CORE_TAB,
   },
   {
     id: "academic-records",
@@ -110,14 +135,8 @@ const ENDPOINTS: EndpointConfig[] = [
     method: "GET",
     path: "/panel/dashboard/academic-records",
     bodyType: "none",
-  },
-  {
-    id: "wishlist",
-    name: "8. Wishlist (Favorites)",
-    method: "GET",
-    path: "/panel/dashboard/wishlist",
-    bodyType: "none",
-    paginated: true,
+    category: "Dashboard & Profile",
+    tab: CORE_TAB,
   },
   {
     id: "profile-get",
@@ -125,8 +144,9 @@ const ENDPOINTS: EndpointConfig[] = [
     method: "GET",
     path: "/panel/dashboard/profile",
     bodyType: "none",
+    category: "Dashboard & Profile",
+    tab: CORE_TAB,
   },
-  // ── PUT endpoints ────────────────────────────────────────────────────
   {
     id: "profile-update-json",
     name: "10. Update Profile (JSON)",
@@ -150,6 +170,8 @@ const ENDPOINTS: EndpointConfig[] = [
       language: "en",
       timezone: "Africa/Cairo",
     },
+    category: "Dashboard & Profile",
+    tab: CORE_TAB,
   },
   {
     id: "profile-update-form",
@@ -157,6 +179,8 @@ const ENDPOINTS: EndpointConfig[] = [
     method: "PUT",
     path: "/panel/dashboard/profile",
     bodyType: "form-data",
+    category: "Dashboard & Profile",
+    tab: CORE_TAB,
   },
   {
     id: "change-password",
@@ -169,6 +193,8 @@ const ENDPOINTS: EndpointConfig[] = [
       new_password: "newSecurePassword456",
       new_password_confirmation: "newSecurePassword456",
     },
+    category: "Dashboard & Profile",
+    tab: CORE_TAB,
   },
   {
     id: "settings",
@@ -181,14 +207,18 @@ const ENDPOINTS: EndpointConfig[] = [
       email: "newemail@example.com",
       password_confirmation: "currentPassword123",
     },
+    category: "Dashboard & Profile",
+    tab: CORE_TAB,
   },
-  // ── Student Content Access endpoints ────────────────────────────────
+  // ── Student Content Access ────────────────────────────────────────────
   {
     id: "course-content",
     name: "13. Get Course Content (with access check)",
     method: "GET",
     path: "/panel/student-content/courses/{courseId}",
     bodyType: "none",
+    category: "Student Content",
+    tab: CORE_TAB,
   },
   {
     id: "topic-content",
@@ -196,6 +226,8 @@ const ENDPOINTS: EndpointConfig[] = [
     method: "GET",
     path: "/panel/student-content/courses/{courseId}/topics/{topicId}",
     bodyType: "none",
+    category: "Student Content",
+    tab: CORE_TAB,
   },
   {
     id: "task-content",
@@ -203,6 +235,249 @@ const ENDPOINTS: EndpointConfig[] = [
     method: "GET",
     path: "/panel/student-content/courses/{courseId}/tasks/{taskId}",
     bodyType: "none",
+    category: "Student Content",
+    tab: CORE_TAB,
+  },
+  // ── Points System CRUD ────────────────────────────────────────────────
+  {
+    id: "points-get",
+    name: "16. Get Student Points",
+    method: "GET",
+    path: "/panel/student-content/points",
+    bodyType: "none",
+    category: "Points System",
+    tab: CORE_TAB,
+  },
+  {
+    id: "points-add",
+    name: "17. Add Points to Student",
+    method: "POST",
+    path: "/panel/student-content/points",
+    bodyType: "json",
+    defaultBody: {
+      points: 100,
+    },
+    category: "Points System",
+    tab: CORE_TAB,
+  },
+  {
+    id: "points-update",
+    name: "18. Update/Override Student Points",
+    method: "PUT",
+    path: "/panel/student-content/points",
+    bodyType: "json",
+    defaultBody: {
+      points: 50,
+    },
+    category: "Points System",
+    tab: CORE_TAB,
+  },
+  {
+    id: "points-delete",
+    name: "19. Reset Student Points to Zero",
+    method: "DELETE",
+    path: "/panel/student-content/points",
+    bodyType: "none",
+    category: "Points System",
+    tab: CORE_TAB,
+  },
+  // ── Streak System CRUD ────────────────────────────────────────────────
+  {
+    id: "streak-get",
+    name: "20. Get Student Login Streak",
+    method: "GET",
+    path: "/panel/student-content/streak",
+    bodyType: "none",
+    category: "Streak System",
+    tab: CORE_TAB,
+  },
+  {
+    id: "streak-increment",
+    name: "21. Increment Student Streak",
+    method: "POST",
+    path: "/panel/student-content/streak",
+    bodyType: "none",
+    category: "Streak System",
+    tab: CORE_TAB,
+  },
+  {
+    id: "streak-delete",
+    name: "22. Reset Student Streak to Zero",
+    method: "DELETE",
+    path: "/panel/student-content/streak",
+    bodyType: "none",
+    category: "Streak System",
+    tab: CORE_TAB,
+  },
+  // ── Stars System ──────────────────────────────────────────────────────
+  {
+    id: "stars-get",
+    name: "23. Get Student Stars",
+    method: "GET",
+    path: "/panel/student-content/stars",
+    bodyType: "none",
+    category: "Stars System",
+    tab: CORE_TAB,
+  },
+  {
+    id: "stars-add",
+    name: "24. Add Star to Student (+1)",
+    method: "POST",
+    path: "/panel/student-content/add-star",
+    bodyType: "none",
+    category: "Stars System",
+    tab: CORE_TAB,
+  },
+  {
+    id: "stars-delete",
+    name: "25. Reset Student Stars to Zero",
+    method: "DELETE",
+    path: "/panel/student-content/stars",
+    bodyType: "none",
+    category: "Stars System",
+    tab: CORE_TAB,
+  },
+  // ── Gamification & Coin Conversion ───────────────────────────────────
+  {
+    id: "game-streak-info",
+    name: "1. Get Streak Information",
+    method: "GET",
+    path: "/panel/dashboard/streak",
+    bodyType: "none",
+    tab: GAMIFICATION_TAB,
+    category: "Gamification",
+    description: "Returns current streak, longest streak, and recent activity (last 7 days).",
+  },
+  {
+    id: "game-coins-history",
+    name: "2. Get Coins & Tickets History",
+    method: "GET",
+    path: "/panel/dashboard/coins-tickets-history",
+    bodyType: "none",
+    tab: GAMIFICATION_TAB,
+    category: "Gamification",
+    description: "Returns coin and ticket balance with transaction history.",
+  },
+  {
+    id: "game-convert-coins",
+    name: "3. Convert Coins to Tickets",
+    method: "POST",
+    path: "/panel/dashboard/convert-coins",
+    bodyType: "json",
+    defaultBody: {
+      coins_amount: 100,
+    },
+    tab: GAMIFICATION_TAB,
+    category: "Gamification",
+    description: "Converts coins to tickets based on the configured exchange rate.",
+  },
+  {
+    id: "game-stars-history",
+    name: "4. Get Stars History",
+    method: "GET",
+    path: "/panel/dashboard/stars-history",
+    bodyType: "none",
+    tab: GAMIFICATION_TAB,
+    category: "Gamification",
+    description: "Returns total stars earned and star transaction history.",
+  },
+  {
+    id: "game-badges",
+    name: "5. Get Badges",
+    method: "GET",
+    path: "/panel/dashboard/badges",
+    bodyType: "none",
+    tab: GAMIFICATION_TAB,
+    category: "Gamification",
+    description: "Returns earned badges, locked badges, and the next badge to unlock.",
+  },
+  {
+    id: "battery-courses",
+    name: "6. Get Enrolled Courses with Battery Progress",
+    method: "GET",
+    path: "/panel/dashboard/courses",
+    bodyType: "none",
+    tab: GAMIFICATION_TAB,
+    category: "Battery Gamification",
+    description: "Returns enrolled courses with battery progress data in each course object.",
+  },
+  {
+    id: "battery-progress-course",
+    name: "7. Get Battery Progress for Specific Course",
+    method: "GET",
+    path: "/panel/dashboard/battery-progress/{courseId}",
+    bodyType: "none",
+    tab: GAMIFICATION_TAB,
+    category: "Battery Gamification",
+    description: "Returns detailed battery progress for a specific course by difficulty level.",
+  },
+  {
+    id: "battery-stats-overall",
+    name: "8. Get Overall Battery Statistics",
+    method: "GET",
+    path: "/panel/dashboard/battery-stats",
+    bodyType: "none",
+    tab: GAMIFICATION_TAB,
+    category: "Battery Gamification",
+    description: "Returns aggregated battery statistics across all enrolled courses.",
+  },
+  {
+    id: "content-points-get",
+    name: "9. Get Points",
+    method: "GET",
+    path: "/panel/student-content/points",
+    bodyType: "none",
+    tab: GAMIFICATION_TAB,
+    category: "Student Content Gamification",
+    description: "Gets the student's current points state.",
+  },
+  {
+    id: "content-points-add",
+    name: "10. Add Points",
+    method: "POST",
+    path: "/panel/student-content/points",
+    bodyType: "json",
+    defaultBody: {
+      points: 10,
+      reason: "Course completion",
+    },
+    tab: GAMIFICATION_TAB,
+    category: "Student Content Gamification",
+    description: "Adds points to the student account.",
+  },
+  {
+    id: "content-streak-get",
+    name: "11. Get Streak",
+    method: "GET",
+    path: "/panel/student-content/streak",
+    bodyType: "none",
+    tab: GAMIFICATION_TAB,
+    category: "Student Content Gamification",
+    description: "Gets student streak information.",
+  },
+  {
+    id: "content-streak-increment",
+    name: "12. Increment Streak",
+    method: "POST",
+    path: "/panel/student-content/streak",
+    bodyType: "none",
+    tab: GAMIFICATION_TAB,
+    category: "Student Content Gamification",
+    description: "Increments the student's streak.",
+  },
+  {
+    id: "content-add-star",
+    name: "13. Add Star",
+    method: "POST",
+    path: "/panel/student-content/add-star",
+    bodyType: "json",
+    defaultBody: {
+      course_id: 123,
+      reason: "Excellent performance",
+    },
+    tab: GAMIFICATION_TAB,
+    category: "Student Content Gamification",
+    description: "Adds a star to the student's achievement record.",
   },
 ];
 
@@ -237,6 +512,7 @@ const getErrorText = (error: unknown): string => {
 };
 
 export default function ApiTestView() {
+  const [activeTab, setActiveTab] = useState(CORE_TAB);
   const [page, setPage] = useState("1");
   const [token, setToken] = useState("");
   const [tokenSource, setTokenSource] = useState<"cookie" | "manual" | "none">("none");
@@ -256,6 +532,34 @@ export default function ApiTestView() {
   const [coverFile, setCoverFile] = useState<File | null>(null);
   const [results, setResults] = useState<Record<string, EndpointResult>>({});
   const [runningAll, setRunningAll] = useState(false);
+
+  const endpointsByTab = useMemo(() => {
+    const grouped: Record<string, Record<string, EndpointConfig[]>> = {};
+
+    ENDPOINTS.forEach((endpoint) => {
+      const tab = endpoint.tab || CORE_TAB;
+      const category = endpoint.category || "Other";
+
+      if (!grouped[tab]) {
+        grouped[tab] = {};
+      }
+
+      if (!grouped[tab][category]) {
+        grouped[tab][category] = [];
+      }
+
+      grouped[tab][category].push(endpoint);
+    });
+
+    return grouped;
+  }, []);
+
+  const tabLabels = useMemo(() => Object.keys(endpointsByTab), [endpointsByTab]);
+
+  const activeTabEndpoints = useMemo(
+    () => Object.values(endpointsByTab[activeTab] || {}).flat(),
+    [activeTab, endpointsByTab]
+  );
 
   useEffect(() => {
     const cookieToken = Cookies.get("token");
@@ -420,7 +724,7 @@ export default function ApiTestView() {
   const runAll = async () => {
     setRunningAll(true);
     try {
-      for (const endpoint of ENDPOINTS) {
+      for (const endpoint of activeTabEndpoints) {
         // eslint-disable-next-line no-await-in-loop
         await runEndpoint(endpoint);
       }
@@ -432,6 +736,10 @@ export default function ApiTestView() {
   const clearResults = () => setResults({});
 
   const hasResults = useMemo(() => Object.keys(results).length > 0, [results]);
+  const activeTabHasResults = useMemo(
+    () => activeTabEndpoints.some((endpoint) => Boolean(results[endpoint.id])),
+    [activeTabEndpoints, results]
+  );
 
   return (
     <div className="space-y-8">
@@ -441,7 +749,7 @@ export default function ApiTestView() {
             Student Dashboard API Test
           </h2>
           <p className="font-montserrat text-sm text-[#666]">
-            Run all student dashboard endpoints and inspect their responses in one place.
+            Run student dashboard requests by tab and inspect their responses in one place.
           </p>
           <p className="font-montserrat text-xs text-[#999] mt-2">
             Base URL: {`${process.env.NEXT_PUBLIC_API_ENDPOINT || "https://admin.delveng.com/api/development"}`}
@@ -531,7 +839,7 @@ export default function ApiTestView() {
             />
           </div>
           <Button onClick={runAll} disabled={runningAll} className="h-10 px-5">
-            {runningAll ? "Running..." : "Run All"}
+            {runningAll ? "Running..." : `Run ${activeTab}`}
           </Button>
           <Button onClick={clearResults} variant="outline" className="h-10 px-5">
             Clear
@@ -539,185 +847,212 @@ export default function ApiTestView() {
         </div>
       </div>
 
-      <div className="space-y-4">
-        {ENDPOINTS.map((endpoint) => {
-          const endpointResult = results[endpoint.id];
-          
-          // Resolve dynamic parameters in the path
-          let resolvedPath = endpoint.path;
-          if (endpoint.path.includes("{courseId}")) {
-            resolvedPath = resolvedPath.replace("{courseId}", courseId || "{courseId}");
-          }
-          if (endpoint.path.includes("{topicId}")) {
-            resolvedPath = resolvedPath.replace("{topicId}", topicId || "{topicId}");
-          }
-          if (endpoint.path.includes("{taskId}")) {
-            resolvedPath = resolvedPath.replace("{taskId}", taskId || "{taskId}");
-          }
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
+        <TabsList className="h-auto w-full flex-wrap justify-start rounded-[16px] bg-white p-1.5">
+          {tabLabels.map((tabLabel) => (
+            <TabsTrigger
+              key={tabLabel}
+              value={tabLabel}
+              className="h-11 rounded-[12px] border-0 bg-transparent px-4 py-2 text-sm font-semibold text-[#666] shadow-none transition-none hover:bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0 data-[state=active]:bg-[#fff3e8] data-[state=active]:text-[#f97316] data-[state=active]:shadow-none"
+            >
+              {tabLabel}
+            </TabsTrigger>
+          ))}
+        </TabsList>
 
-          const displayParams: Record<string, QueryParamValue> = {
-            ...(endpoint.params ?? {}),
-            ...(endpoint.paginated ? { page: Number(page) || 1 } : {}),
-          };
-          const paramsQuery = new URLSearchParams(
-            Object.entries(displayParams).map(([key, value]) => [key, String(value)])
-          ).toString();
-          const displayPath = paramsQuery ? `${resolvedPath}?${paramsQuery}` : resolvedPath;
-
-          return (
-            <div key={endpoint.id} className="rounded-xl border border-[#e6e6e6] bg-white p-5 space-y-4">
-              <div className="flex items-center justify-between gap-4 flex-wrap">
-                <div>
-                  <p className="font-montserrat font-semibold text-[#0d0d0d]">{endpoint.name}</p>
-                  <p className="font-montserrat text-sm text-[#666]">
-                    <span className="font-semibold">{endpoint.method}</span> {resolvedPath}
-                  </p>
-                  <p className="font-montserrat text-xs text-[#999] mt-1">
-                    Full URL: {`${process.env.NEXT_PUBLIC_API_ENDPOINT ?? ""}${displayPath}`}
-                  </p>
+        {tabLabels.map((tabLabel) => (
+          <TabsContent key={tabLabel} value={tabLabel} className="space-y-4">
+            {Object.entries(endpointsByTab[tabLabel] || {}).map(([category, endpoints]) => (
+              <div key={category} className="space-y-4">
+                <div className="sticky top-0 z-10 bg-gradient-to-r from-[#f5f5f5] to-[#ffffff] px-4 py-3 rounded-lg border-l-4 border-[#4f46e5] mt-6 first:mt-0">
+                  <h3 className="font-montserrat font-bold text-[16px] text-[#0d0d0d]">{category}</h3>
                 </div>
 
-                <div className="flex items-center gap-2">
-                  {endpointResult && (
-                    <span
-                      className={`rounded-full px-3 h-8 inline-flex items-center font-montserrat text-xs font-semibold ${
-                        endpointResult.ok
-                          ? "bg-[#eafbf2] text-[#138a4f]"
-                          : "bg-[#ffecef] text-[#b42318]"
-                      }`}
-                    >
-                      {endpointResult.loading
-                        ? "Loading..."
-                        : `Status ${endpointResult.status ?? "ERR"} • ${endpointResult.durationMs ?? 0}ms`}
-                    </span>
-                  )}
+                {endpoints.map((endpoint) => {
+                const endpointResult = results[endpoint.id];
+                
+                // Resolve dynamic parameters in the path
+                let resolvedPath = endpoint.path;
+                if (endpoint.path.includes("{courseId}")) {
+                  resolvedPath = resolvedPath.replace("{courseId}", courseId || "{courseId}");
+                }
+                if (endpoint.path.includes("{topicId}")) {
+                  resolvedPath = resolvedPath.replace("{topicId}", topicId || "{topicId}");
+                }
+                if (endpoint.path.includes("{taskId}")) {
+                  resolvedPath = resolvedPath.replace("{taskId}", taskId || "{taskId}");
+                }
 
-                  <Button
-                    onClick={() => runEndpoint(endpoint)}
-                    disabled={endpointResult?.loading || runningAll}
-                    className="h-9"
-                  >
-                    {endpointResult?.loading ? "Running..." : "Run"}
-                  </Button>
-                </div>
+                const displayParams: Record<string, QueryParamValue> = {
+                  ...(endpoint.params ?? {}),
+                  ...(endpoint.paginated ? { page: Number(page) || 1 } : {}),
+                };
+                const paramsQuery = new URLSearchParams(
+                  Object.entries(displayParams).map(([key, value]) => [key, String(value)])
+                ).toString();
+                const displayPath = paramsQuery ? `${resolvedPath}?${paramsQuery}` : resolvedPath;
+
+                return (
+                  <div key={endpoint.id} className="rounded-xl border border-[#e6e6e6] bg-white p-5 space-y-4">
+                    <div className="flex items-center justify-between gap-4 flex-wrap">
+                      <div>
+                        <p className="font-montserrat font-semibold text-[#0d0d0d]">{endpoint.name}</p>
+                        <p className="font-montserrat text-sm text-[#666]">
+                          <span className="font-semibold">{endpoint.method}</span> {resolvedPath}
+                        </p>
+                        {endpoint.description && (
+                          <p className="font-montserrat text-xs text-[#777] mt-1">{endpoint.description}</p>
+                        )}
+                        <p className="font-montserrat text-xs text-[#999] mt-1">
+                          Full URL: {`${process.env.NEXT_PUBLIC_API_ENDPOINT ?? ""}${displayPath}`}
+                        </p>
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        {endpointResult && (
+                          <span
+                            className={`rounded-full px-3 h-8 inline-flex items-center font-montserrat text-xs font-semibold ${
+                              endpointResult.ok
+                                ? "bg-[#eafbf2] text-[#138a4f]"
+                                : "bg-[#ffecef] text-[#b42318]"
+                            }`}
+                          >
+                            {endpointResult.loading
+                              ? "Loading..."
+                              : `Status ${endpointResult.status ?? "ERR"} • ${endpointResult.durationMs ?? 0}ms`}
+                          </span>
+                        )}
+
+                        <Button
+                          onClick={() => runEndpoint(endpoint)}
+                          disabled={endpointResult?.loading || runningAll}
+                          className="h-9"
+                        >
+                          {endpointResult?.loading ? "Running..." : "Run"}
+                        </Button>
+                      </div>
+                    </div>
+
+                    {(endpoint.path.includes("{courseId}") ||
+                      endpoint.path.includes("{topicId}") ||
+                      endpoint.path.includes("{taskId}")) && (
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 bg-[#f9f9f9] p-4 rounded-lg border border-[#e6e6e6]">
+                        {endpoint.path.includes("{courseId}") && (
+                          <div className="space-y-1">
+                            <label className="font-montserrat text-xs font-semibold text-[#0d0d0d]">courseId</label>
+                            <Input
+                              value={courseId}
+                              onChange={(e) => setCourseId(e.target.value)}
+                              type="number"
+                              placeholder="Enter course ID"
+                            />
+                          </div>
+                        )}
+                        {endpoint.path.includes("{topicId}") && (
+                          <div className="space-y-1">
+                            <label className="font-montserrat text-xs font-semibold text-[#0d0d0d]">topicId</label>
+                            <Input
+                              value={topicId}
+                              onChange={(e) => setTopicId(e.target.value)}
+                              type="number"
+                              placeholder="Enter topic ID"
+                            />
+                          </div>
+                        )}
+                        {endpoint.path.includes("{taskId}") && (
+                          <div className="space-y-1">
+                            <label className="font-montserrat text-xs font-semibold text-[#0d0d0d]">taskId</label>
+                            <Input
+                              value={taskId}
+                              onChange={(e) => setTaskId(e.target.value)}
+                              type="number"
+                              placeholder="Enter task ID"
+                            />
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    {endpoint.bodyType === "json" && (
+                      <Textarea
+                        rows={8}
+                        value={jsonBodies[endpoint.id] ?? "{}"}
+                        onChange={(event) =>
+                          setJsonBodies((prev) => ({
+                            ...prev,
+                            [endpoint.id]: event.target.value,
+                          }))
+                        }
+                        className="font-mono text-xs"
+                      />
+                    )}
+
+                    {endpoint.bodyType === "form-data" && (
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <Input
+                          value={formFields.full_name}
+                          onChange={(e) => setFormFields((prev) => ({ ...prev, full_name: e.target.value }))}
+                          placeholder="full_name"
+                        />
+                        <Input
+                          value={formFields.mobile}
+                          onChange={(e) => setFormFields((prev) => ({ ...prev, mobile: e.target.value }))}
+                          placeholder="mobile"
+                        />
+                        <Input
+                          value={formFields.headline}
+                          onChange={(e) => setFormFields((prev) => ({ ...prev, headline: e.target.value }))}
+                          placeholder="headline"
+                        />
+                        <Input
+                          value={formFields.bio}
+                          onChange={(e) => setFormFields((prev) => ({ ...prev, bio: e.target.value }))}
+                          placeholder="bio"
+                        />
+                        <div className="space-y-1">
+                          <p className="font-montserrat text-xs text-[#666]">avatar (jpeg/png/jpg/gif, max 2 MB)</p>
+                          <Input type="file" accept="image/*" onChange={(e) => setAvatarFile(e.target.files?.[0] ?? null)} />
+                        </div>
+                        <div className="space-y-1">
+                          <p className="font-montserrat text-xs text-[#666]">cover_img (jpeg/png/jpg/gif, max 2 MB)</p>
+                          <Input type="file" accept="image/*" onChange={(e) => setCoverFile(e.target.files?.[0] ?? null)} />
+                        </div>
+                      </div>
+                    )}
+
+                    {endpointResult && !endpointResult.loading && (
+                      <div className="space-y-2">
+                        {endpointResult.ok ? (
+                          <pre className="bg-[#0d1117] text-[#e6edf3] rounded-lg p-4 overflow-auto text-xs leading-5 max-h-[400px]">
+                            {JSON.stringify(endpointResult.data, null, 2)}
+                          </pre>
+                        ) : (
+                          <div className="bg-[#ffecef] border border-[#ffb3ba] text-[#b42318] p-4 rounded-lg">
+                            <p className="font-montserrat font-semibold mb-2">Error</p>
+                            <pre className="font-mono text-xs overflow-auto max-h-[200px] whitespace-pre-wrap break-words">
+                              {typeof endpointResult.data === "object"
+                                ? JSON.stringify(endpointResult.data, null, 2)
+                                : String(endpointResult.data || endpointResult.error || "Unknown error")}
+                            </pre>
+                            <p className="font-montserrat text-xs mt-3 text-[#666]">
+                              💡 Tip: If you see HTML (starts with &lt;!DOCTYPE&gt;), the endpoint doesn&apos;t exist on the backend yet.
+                            </p>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+                })}
               </div>
+            ))}
+          </TabsContent>
+        ))}
+      </Tabs>
 
-              {(endpoint.path.includes("{courseId}") ||
-                endpoint.path.includes("{topicId}") ||
-                endpoint.path.includes("{taskId}")) && (
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-3 bg-[#f9f9f9] p-4 rounded-lg border border-[#e6e6e6]">
-                  {endpoint.path.includes("{courseId}") && (
-                    <div className="space-y-1">
-                      <label className="font-montserrat text-xs font-semibold text-[#0d0d0d]">courseId</label>
-                      <Input
-                        value={courseId}
-                        onChange={(e) => setCourseId(e.target.value)}
-                        type="number"
-                        placeholder="Enter course ID"
-                      />
-                    </div>
-                  )}
-                  {endpoint.path.includes("{topicId}") && (
-                    <div className="space-y-1">
-                      <label className="font-montserrat text-xs font-semibold text-[#0d0d0d]">topicId</label>
-                      <Input
-                        value={topicId}
-                        onChange={(e) => setTopicId(e.target.value)}
-                        type="number"
-                        placeholder="Enter topic ID"
-                      />
-                    </div>
-                  )}
-                  {endpoint.path.includes("{taskId}") && (
-                    <div className="space-y-1">
-                      <label className="font-montserrat text-xs font-semibold text-[#0d0d0d]">taskId</label>
-                      <Input
-                        value={taskId}
-                        onChange={(e) => setTaskId(e.target.value)}
-                        type="number"
-                        placeholder="Enter task ID"
-                      />
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {endpoint.bodyType === "json" && (
-                <Textarea
-                  rows={8}
-                  value={jsonBodies[endpoint.id] ?? "{}"}
-                  onChange={(event) =>
-                    setJsonBodies((prev) => ({
-                      ...prev,
-                      [endpoint.id]: event.target.value,
-                    }))
-                  }
-                  className="font-mono text-xs"
-                />
-              )}
-
-              {endpoint.bodyType === "form-data" && (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  <Input
-                    value={formFields.full_name}
-                    onChange={(e) => setFormFields((prev) => ({ ...prev, full_name: e.target.value }))}
-                    placeholder="full_name"
-                  />
-                  <Input
-                    value={formFields.mobile}
-                    onChange={(e) => setFormFields((prev) => ({ ...prev, mobile: e.target.value }))}
-                    placeholder="mobile"
-                  />
-                  <Input
-                    value={formFields.headline}
-                    onChange={(e) => setFormFields((prev) => ({ ...prev, headline: e.target.value }))}
-                    placeholder="headline"
-                  />
-                  <Input
-                    value={formFields.bio}
-                    onChange={(e) => setFormFields((prev) => ({ ...prev, bio: e.target.value }))}
-                    placeholder="bio"
-                  />
-                  <div className="space-y-1">
-                    <p className="font-montserrat text-xs text-[#666]">avatar (jpeg/png/jpg/gif, max 2 MB)</p>
-                    <Input type="file" accept="image/*" onChange={(e) => setAvatarFile(e.target.files?.[0] ?? null)} />
-                  </div>
-                  <div className="space-y-1">
-                    <p className="font-montserrat text-xs text-[#666]">cover_img (jpeg/png/jpg/gif, max 2 MB)</p>
-                    <Input type="file" accept="image/*" onChange={(e) => setCoverFile(e.target.files?.[0] ?? null)} />
-                  </div>
-                </div>
-              )}
-
-              {endpointResult && !endpointResult.loading && (
-                <div className="space-y-2">
-                  {endpointResult.ok ? (
-                    <pre className="bg-[#0d1117] text-[#e6edf3] rounded-lg p-4 overflow-auto text-xs leading-5 max-h-[400px]">
-                      {JSON.stringify(endpointResult.data, null, 2)}
-                    </pre>
-                  ) : (
-                    <div className="bg-[#ffecef] border border-[#ffb3ba] text-[#b42318] p-4 rounded-lg">
-                      <p className="font-montserrat font-semibold mb-2">Error</p>
-                      <pre className="font-mono text-xs overflow-auto max-h-[200px] whitespace-pre-wrap break-words">
-                        {typeof endpointResult.data === "object"
-                          ? JSON.stringify(endpointResult.data, null, 2)
-                          : String(endpointResult.data || endpointResult.error || "Unknown error")}
-                      </pre>
-                      <p className="font-montserrat text-xs mt-3 text-[#666]">
-                        💡 Tip: If you see HTML (starts with &lt;!DOCTYPE&gt;), the endpoint doesn&apos;t exist on the backend yet.
-                      </p>
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-          );
-        })}
-      </div>
-
-      {!hasResults && (
+      {!activeTabHasResults && !hasResults && (
         <p className="font-montserrat text-sm text-[#666]">
-          No responses yet. Click <span className="font-semibold">Run All</span> or run endpoints one by one.
+          No responses yet in this tab. Click <span className="font-semibold">Run {activeTab}</span> or run endpoints one by one.
         </p>
       )}
     </div>

@@ -47,7 +47,6 @@
 // }
 import { NextIntlClientProvider, useMessages } from "next-intl"
 import AppProviders from "@/providers/AppProviders"
-import { Toaster } from "sonner"
 
 export default function LocaleLayout({
   children,
@@ -63,7 +62,6 @@ export default function LocaleLayout({
     <div lang={params.locale} dir={dir} className="bg-[#f2f2f2]">
       <NextIntlClientProvider locale={params.locale} messages={messages}>
         <AppProviders>{children}</AppProviders>
-        <Toaster />
       </NextIntlClientProvider>
     </div>
   )

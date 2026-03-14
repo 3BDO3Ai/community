@@ -8,8 +8,16 @@ import QuestionSlide from "./question-slide"
 import GoalsSlide from "./goals-slide"
 import PracticeSlide from "./practice-slide"
 
+type QuestionProps = {
+  selectedChoice: number | null
+  showResult: boolean
+  onSelectChoice: (idx: number) => void
+  onReset: () => void
+}
+
 type Props = {
   slide: Slide
+  questionProps?: QuestionProps
 }
 
 const practiceSlideTypes = [
@@ -23,7 +31,7 @@ const practiceSlideTypes = [
   "practice_answer_3"
 ]
 
-export default function SlideRenderer({ slide }: Props) {
+export default function SlideRenderer({ slide, questionProps }: Props) {
   const slideType = slide.slide_type
 
   if (slideType === "goals") {
@@ -43,7 +51,15 @@ export default function SlideRenderer({ slide }: Props) {
   }
 
   if (slideType === "question") {
-    return <QuestionSlide slide={slide} />
+    return (
+      <QuestionSlide
+        slide={slide}
+        controlledSelectedChoice={questionProps?.selectedChoice ?? null}
+        controlledShowResult={questionProps?.showResult ?? false}
+        onSelectChoice={questionProps?.onSelectChoice}
+        onReset={questionProps?.onReset}
+      />
+    )
   }
 
   if (practiceSlideTypes.includes(slideType)) {

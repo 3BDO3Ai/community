@@ -24,17 +24,18 @@ interface CourseDetailsCardProps {
   courseId: string
   activeChapterId: number | null
   onChapterChange: (chapterId: number) => void
+  activeTaskId?: number | null
 }
 
 const CourseDetailsCard = ({
   courseData,
   courseId,
   activeChapterId,
-  onChapterChange
+  onChapterChange,
+  activeTaskId
 }: CourseDetailsCardProps) => {
   const t = useTranslations("courseDetails")
   const locale = useLocale()
-  console.log(courseData)
   const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false)
   const [level, setLevel] = useState("All")
 
@@ -208,10 +209,13 @@ const CourseDetailsCard = ({
               title: lesson.title,
               duration: lesson.duration,
               summary: lesson.summary,
-              milestones_count: 0
+              milestones_count: 0,
+              accessibility: lesson.accessibility,
+              can_view: lesson.can_view
             }))}
             chapterTitle={activeChapter.title}
             courseId={courseId}
+            activeTaskId={activeTaskId}
           />
         )}
       </div>

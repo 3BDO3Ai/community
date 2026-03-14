@@ -5,6 +5,9 @@ import { Progress } from "@/components/ui/progress"
 import { cn } from "@/lib/utils"
 import * as React from "react"
 import { useTaskPreview } from "./task-preview-context"
+import StarEarnedBadge from "./star-earned-badge"
+import CoinsEarnedBadge from "./coins-earned-badge"
+import { useStudentPoints } from "@/hooks/student/useStudentDashboard"
 
 export default function ProgressBar() {
   const t = useTranslations("taskPreview")
@@ -12,6 +15,9 @@ export default function ProgressBar() {
 
   const milestones = data?.milestones ?? []
   const totalMilestones = milestones.length
+  const stars = Number(data?.studentStars ?? 0)
+  const { data: pointsData } = useStudentPoints()
+  const coins = Number(pointsData?.points ?? 0)
 
   return (
     <div
@@ -49,12 +55,10 @@ export default function ProgressBar() {
           </div>
         </div>
 
-        {/* <div className="hidden sm:flex items-center gap-2 text-xs text-muted-foreground">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 font-medium">
-            <span className="h-2 w-2 rounded-full bg-green-500" />
-            {currentMilestoneIndex + 1} / {totalMilestones} {t("milestones")}
-          </span>
-        </div> */}
+        <div className="flex items-center gap-3">
+          <CoinsEarnedBadge coins={coins} />
+          <StarEarnedBadge stars={stars} />
+        </div>
       </div>
 
       <div className="relative">

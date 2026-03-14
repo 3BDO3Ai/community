@@ -7,5 +7,7 @@ export const useCourseDetails = (courseId: string | number) => {
     queryKey: ["courseDetails", courseId],
     queryFn: () => getCourseDetails(courseId),
     enabled: !!courseId,
+    staleTime: 0,
+    refetchOnMount: 'always',
   })
 }

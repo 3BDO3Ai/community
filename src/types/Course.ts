@@ -14,6 +14,12 @@ export interface Lesson {
   order: number;
   accessibility: 'free' | 'paid';
   summary: string | null;
+  can_view?: boolean;
+}
+
+export interface CurrentTaskRef {
+  id: number;
+  type: string;
 }
 
 export interface Chapter {
@@ -61,6 +67,8 @@ export interface Course {
     most_expensive_chapter: number | null;
     user_owned_chapters: number;
   };
+  current_topic?: number | null;
+  current_task?: CurrentTaskRef | null;
   chapters: Chapter[];
   description: string;
   certificate: number;

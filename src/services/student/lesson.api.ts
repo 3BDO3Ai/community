@@ -25,6 +25,9 @@ export async function getStudentLessonContent(courseId: string, lessonId: string
       milestones: raw.milestones,
       goals: (raw.goals as string[]) ?? [],
       taskName: (raw.name as string) ?? (raw.title as string) ?? '',
+      studentStars: Number(raw.student_stars ?? 0),
+      currentMilestoneId:
+        raw.current_milestone_id == null ? null : Number(raw.current_milestone_id),
     };
   }
 
@@ -35,6 +38,9 @@ export async function getStudentLessonContent(courseId: string, lessonId: string
       milestones: task.milestones,
       goals: (task.goals as string[]) ?? [],
       taskName: (task.name as string) ?? (task.title as string) ?? '',
+      studentStars: Number(task.student_stars ?? 0),
+      currentMilestoneId:
+        task.current_milestone_id == null ? null : Number(task.current_milestone_id),
     };
   }
 
@@ -43,5 +49,8 @@ export async function getStudentLessonContent(courseId: string, lessonId: string
     milestones: [],
     goals: [],
     taskName: (raw?.name as string) ?? (raw?.title as string) ?? '',
+    studentStars: Number(raw?.student_stars ?? 0),
+    currentMilestoneId:
+      raw?.current_milestone_id == null ? null : Number(raw?.current_milestone_id),
   };
 }

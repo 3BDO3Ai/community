@@ -1,258 +1,398 @@
 "use client";
 
 import Image from "next/image";
-import { Trophy, Medal, Star, Crown } from "lucide-react";
+import { useState } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   useStudentLeaderboard,
-  useStudentProfile,
 } from "@/hooks/student/useStudentDashboard";
-import StatCard from "@/components/student/dashboard/StatCard";
+import type {
+  LeaderboardEntry,
+  LeaderboardResponse,
+} from "@/types/student/dashboard.types";
 
-const RANK_STYLES: Record<number, { bg: string; text: string; icon: React.ReactNode }> = {
-  1: {
-    bg: "bg-[#fff7e0] border-[#f5c842]",
-    text: "text-[#b8860b]",
-    icon: <Crown className="w-4 h-4 text-[#f5c842]" />,
+/* ────────────────────────────────────────────────────────────
+   Helpers
+──────────────────────────────────────────────────────────── */
+
+function getWeekRange(offsetWeeks = 0): string {
+  const now = new Date();
+  const day = now.getDay(); // 0 = Sunday
+  const monday = new Date(now);
+  monday.setDate(now.getDate() - (day === 0 ? 6 : day - 1) + offsetWeeks * 7);
+  const sunday = new Date(monday);
+  sunday.setDate(monday.getDate() + 6);
+
+  const fmt = (d: Date) =>
+    d.toLocaleDateString("en-US", { day: "numeric", month: "short" });
+  return `${fmt(monday)} - ${fmt(sunday)}`;
+}
+
+/* ────────────────────────────────────────────────────────────
+   Mock Data (API-shaped fallback)
+──────────────────────────────────────────────────────────── */
+
+const MOCK_LEADERBOARD_BY_WEEK: Record<"this_week" | "last_week", LeaderboardResponse> = {
+  this_week: {
+    course_name: "Civil Engineering – Structural Design",
+    date_range: "1 Mar - 7 Mar",
+    current_user_rank: 6,
+    total_students: 38,
+    entries: [
+      { user_id: 1, full_name: "Sarah Adel", avatar: null, rank: 1, coins: 2850, badges_count: 2850, completed_courses: 2850, is_current_user: false },
+      { user_id: 2, full_name: "Ali Hassan", avatar: null, rank: 2, coins: 2510, badges_count: 2240, completed_courses: 2700, is_current_user: false },
+      { user_id: 3, full_name: "Ahmed Roshdy", avatar: null, rank: 3, coins: 2370, badges_count: 2100, completed_courses: 2480, is_current_user: false },
+      { user_id: 4, full_name: "Ahmed Ali", avatar: null, rank: 4, coins: 980, badges_count: 980, completed_courses: 4, is_current_user: false },
+      { user_id: 5, full_name: "Mona Salem", avatar: null, rank: 5, coins: 910, badges_count: 920, completed_courses: 4, is_current_user: false },
+      { user_id: 6, full_name: "You", avatar: null, rank: 6, coins: 860, badges_count: 880, completed_courses: 4, is_current_user: true },
+      { user_id: 7, full_name: "Omar Tarek", avatar: null, rank: 7, coins: 830, badges_count: 810, completed_courses: 3, is_current_user: false },
+      { user_id: 8, full_name: "Nour Emad", avatar: null, rank: 8, coins: 780, badges_count: 760, completed_courses: 3, is_current_user: false },
+    ],
   },
-  2: {
-    bg: "bg-[#f2f4f7] border-[#b0b8c9]",
-    text: "text-[#6b7280]",
-    icon: <Medal className="w-4 h-4 text-[#9ca3af]" />,
-  },
-  3: {
-    bg: "bg-[#fff3ef] border-[#f4a27a]",
-    text: "text-[#c2540a]",
-    icon: <Medal className="w-4 h-4 text-[#f97316]" />,
+  last_week: {
+    course_name: "Civil Engineering – Structural Design",
+    date_range: "22 Feb - 28 Feb",
+    current_user_rank: 4,
+    total_students: 36,
+    entries: [
+      { user_id: 1, full_name: "Ali Hassan", avatar: null, rank: 1, coins: 2680, badges_count: 2510, completed_courses: 2920, is_current_user: false },
+      { user_id: 2, full_name: "Sarah Adel", avatar: null, rank: 2, coins: 2410, badges_count: 2320, completed_courses: 2710, is_current_user: false },
+      { user_id: 3, full_name: "You", avatar: null, rank: 3, coins: 2190, badges_count: 2080, completed_courses: 2520, is_current_user: true },
+      { user_id: 4, full_name: "Ahmed Roshdy", avatar: null, rank: 4, coins: 960, badges_count: 930, completed_courses: 4, is_current_user: false },
+      { user_id: 5, full_name: "Ahmed Ali", avatar: null, rank: 5, coins: 910, badges_count: 900, completed_courses: 4, is_current_user: false },
+      { user_id: 6, full_name: "Mona Salem", avatar: null, rank: 6, coins: 845, badges_count: 820, completed_courses: 3, is_current_user: false },
+      { user_id: 7, full_name: "Omar Tarek", avatar: null, rank: 7, coins: 800, badges_count: 780, completed_courses: 3, is_current_user: false },
+      { user_id: 8, full_name: "Nour Emad", avatar: null, rank: 8, coins: 760, badges_count: 740, completed_courses: 3, is_current_user: false },
+    ],
   },
 };
 
+function StatIcon({
+  src,
+  alt,
+  size,
+}: {
+  src: string;
+  alt: string;
+  size: number;
+}) {
+  return (
+    <Image
+      src={src}
+      alt={alt}
+      width={size}
+      height={size}
+      className="object-contain"
+    />
+  );
+}
+
+/* ────────────────────────────────────────────────────────────
+   Main Component
+──────────────────────────────────────────────────────────── */
+
 export default function LeaderboardView() {
   const { data: leaderboard, isLoading } = useStudentLeaderboard();
-  const { data: profile } = useStudentProfile();
+  const [activeTab, setActiveTab] = useState<"this_week" | "last_week">(
+    "this_week"
+  );
 
-  if (isLoading) {
-    return <LeaderboardSkeleton />;
-  }
+  if (isLoading) return <LeaderboardSkeleton />;
 
-  const entries = leaderboard?.entries ?? [];
-  const currentUserRank = leaderboard?.current_user_rank;
-  const currentUserEntry = entries.find((e) => e.is_current_user);
+  const activeFallback = MOCK_LEADERBOARD_BY_WEEK[activeTab];
+  const useFallback = !leaderboard?.entries?.length;
+  const effectiveData = useFallback ? activeFallback : leaderboard;
+
+  const entries = effectiveData?.entries ?? [];
+  const top3 = entries.slice(0, 3);
+  const rest = entries.slice(3);
+
+  const courseName =
+    effectiveData?.course_name || "Civil Engineering – Structural Design";
+  const dateRange =
+    effectiveData?.date_range ||
+    (activeTab === "this_week" ? getWeekRange(0) : getWeekRange(-1));
 
   return (
-    <div className="space-y-8">
-      <h2 className="font-montserrat font-bold text-[28px] text-[#0d0d0d] leading-[1.5]">
-        Leaderboard
-      </h2>
+    <div className="-mx-10 -my-10 bg-[#EEF2F7] min-h-full px-8 pb-10">
+      {/* ── Header ─────────────────────────────────────────── */}
+      <div className="flex items-start justify-between pt-8 pb-6">
+        <div className="flex flex-col gap-1.5">
+          {/* Breadcrumb */}
+          <span className="font-montserrat text-sm text-[#6B7280]">
+            Leaderboard
+          </span>
+          {/* Course title */}
+          <h1 className="font-montserrat font-semibold text-[28px] leading-tight text-[#007BFF] md:text-[36px] md:leading-[44px]">
+            {courseName}
+          </h1>
+          {/* Date range */}
+          <span className="font-montserrat text-base font-medium text-[#4A5568]">
+            {dateRange}
+          </span>
+        </div>
 
-      {/* Stats row */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <StatCard
-          icon={Crown}
-          value={currentUserRank ?? "—"}
-          label="Your Rank"
-          iconBgColor="#fff7e0"
-          iconColor="#f5c842"
-        />
-        <StatCard
-          icon={Trophy}
-          value={currentUserEntry?.completed_courses ?? 0}
-          label="Completed Courses"
-          iconBgColor="#d7ffeb"
-          iconColor="#11a75c"
-        />
-        <StatCard
-          icon={Star}
-          value={profile?.coins ?? 0}
-          label="Coins Earned"
-          iconBgColor="#fff0e5"
-          iconColor="#ff7f24"
-        />
+        {/* Week Toggle */}
+        <div className="flex items-center mt-2">
+          <button
+            onClick={() => setActiveTab("this_week")}
+            className={`
+              font-montserrat font-semibold text-base px-6 py-2.5 rounded-lg transition-all
+              ${
+                activeTab === "this_week"
+                  ? "bg-[#FF7F24] text-white shadow-sm"
+                  : "bg-[#ECEEF2] text-[#8795A9] border border-transparent hover:bg-[#E4E8EE]"
+              }
+            `}
+          >
+            This week
+          </button>
+          <button
+            onClick={() => setActiveTab("last_week")}
+            className={`
+              font-montserrat font-semibold text-base px-6 py-2.5 rounded-lg transition-all ml-2
+              ${
+                activeTab === "last_week"
+                  ? "bg-[#FF7F24] text-white shadow-sm"
+                  : "bg-[#ECEEF2] text-[#8795A9] border border-transparent hover:bg-[#E4E8EE]"
+              }
+            `}
+          >
+            Last week
+          </button>
+        </div>
       </div>
 
-      {/* Top 3 podium */}
-      {entries.length >= 3 && (
-        <div className="flex items-end justify-center gap-4 py-6">
-          <PodiumCard entry={entries[1]} rank={2} />
-          <PodiumCard entry={entries[0]} rank={1} elevated />
-          <PodiumCard entry={entries[2]} rank={3} />
+      {/* ── Top 3 Cards ─────────────────────────────────────── */}
+      {top3.length > 0 && (
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
+          {top3.map((entry) => (
+            <TopThreeCard key={entry.user_id} entry={entry} />
+          ))}
         </div>
       )}
 
-      {/* Full Leaderboard Table */}
-      <div className="rounded-2xl border border-[#e6e6e6] overflow-hidden">
-        <div className="px-6 py-4 bg-[#f8f9fb] border-b border-[#e6e6e6]">
-          <p className="font-montserrat font-semibold text-base text-[#0d0d0d]">
-            All Students
+      {/* ── Leaderboard rows (rank 4+) ───────────────────────── */}
+      {rest.length > 0 && (
+        <div className="flex flex-col gap-3">
+          {rest.map((entry) => (
+            <LeaderboardRow key={entry.user_id} entry={entry} />
+          ))}
+        </div>
+      )}
+
+      {/* Empty state */}
+      {entries.length === 0 && (
+        <div className="flex flex-col items-center justify-center py-24 gap-3">
+          <StatIcon src="/icons/leaderboard/Ster.svg" alt="Leaderboard" size={48} />
+          <p className="font-montserrat text-base text-[#9CA3AF]">
+            Leaderboard data coming soon
           </p>
         </div>
+      )}
+    </div>
+  );
+}
 
-        <div className="divide-y divide-[#f0f0f0]">
-          {entries.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-16 gap-3">
-              <Trophy className="w-12 h-12 text-[#ccc]" />
-              <p className="font-montserrat text-base text-[#999]">
-                Leaderboard data coming soon
-              </p>
-            </div>
-          ) : (
-            entries.map((entry) => {
-              const rankStyle = RANK_STYLES[entry.rank];
-              const isCurrentUser = entry.is_current_user;
-              return (
-                <div
-                  key={entry.user_id}
-                  className={`flex items-center gap-4 px-6 py-4 transition-colors ${
-                    isCurrentUser ? "bg-[#fff8f3]" : "hover:bg-[#fafafa]"
-                  }`}
-                >
-                  {/* Rank badge */}
-                  <div
-                    className={`flex-shrink-0 w-9 h-9 flex items-center justify-center rounded-full border font-montserrat font-bold text-sm
-                      ${rankStyle ? `${rankStyle.bg} ${rankStyle.text}` : "bg-[#f2f2f2] border-[#e6e6e6] text-[#666]"}`}
-                  >
-                    {rankStyle?.icon ?? entry.rank}
-                  </div>
+/* ────────────────────────────────────────────────────────────
+   Top 3 Card
+──────────────────────────────────────────────────────────── */
 
-                  {/* Avatar */}
-                  <div className="relative flex-shrink-0 w-10 h-10 rounded-full overflow-hidden border-2 border-white shadow-sm">
-                    <Image
-                      src={entry.avatar || "/images/icons/default-avatar.png"}
-                      alt={entry.full_name}
-                      fill
-                      className="object-cover"
-                    />
-                  </div>
+function TopThreeCard({ entry }: { entry: LeaderboardEntry }) {
+  const rankColors: Record<number, string> = {
+    1: "#FF7F24",
+    2: "#FBBF24",
+    3: "#9CA3AF",
+  };
+  const badgeColor = rankColors[entry.rank] ?? "#6B7280";
 
-                  {/* Name & rank label */}
-                  <div className="flex-1 min-w-0">
-                    <p
-                      className={`font-montserrat font-semibold text-sm leading-[1.4] truncate ${
-                        isCurrentUser ? "text-[#ff7f24]" : "text-[#0d0d0d]"
-                      }`}
-                    >
-                      {entry.full_name}
-                      {isCurrentUser && (
-                        <span className="ml-2 text-xs font-normal text-[#ff7f24]">
-                          (You)
-                        </span>
-                      )}
-                    </p>
-                    <p className="font-montserrat text-xs text-[#999] mt-0.5">
-                      Rank #{entry.rank}
-                    </p>
-                  </div>
+  return (
+    <div
+      className={`
+        bg-white rounded-2xl shadow-sm border border-[#E5E7EB] p-8 flex flex-col items-center gap-4
+        ${entry.is_current_user ? "ring-2 ring-[#FF7F24] ring-offset-2" : ""}
+      `}
+    >
+      {/* Avatar with rank badge */}
+      <div className="relative">
+        <div className="w-24 h-24 rounded-full overflow-hidden border-4 border-white shadow-md">
+          <Image
+            src={entry.avatar || "/images/avatar.png"}
+            alt={entry.full_name}
+            width={96}
+            height={96}
+            className="object-cover w-full h-full"
+          />
+        </div>
+        {/* Rank badge */}
+        <div
+          className="absolute -bottom-1 -right-1 w-8 h-8 rounded-full flex items-center justify-center text-white font-montserrat font-bold text-sm shadow-md border-2 border-white"
+          style={{ backgroundColor: badgeColor }}
+        >
+          {entry.rank}
+        </div>
+      </div>
 
-                  {/* Stats */}
-                  <div className="hidden sm:flex items-center gap-6 flex-shrink-0">
-                    <div className="text-center">
-                      <p className="font-montserrat font-bold text-sm text-[#0d0d0d]">
-                        {entry.completed_courses}
-                      </p>
-                      <p className="font-montserrat text-xs text-[#999]">Courses</p>
-                    </div>
-                    <div className="text-center">
-                      <p className="font-montserrat font-bold text-sm text-[#0d0d0d]">
-                        {entry.badges_count}
-                      </p>
-                      <p className="font-montserrat text-xs text-[#999]">Badges</p>
-                    </div>
-                    <div className="text-center">
-                      <p className="font-montserrat font-bold text-sm text-[#ff7f24]">
-                        {entry.coins}
-                      </p>
-                      <p className="font-montserrat text-xs text-[#999]">Coins</p>
-                    </div>
-                  </div>
-                </div>
-              );
-            })
-          )}
+      {/* Name */}
+      <h3 className="font-montserrat font-semibold text-[20px] text-[#050C0D] text-center leading-snug">
+        {entry.full_name}
+        {entry.is_current_user && (
+          <span className="block text-xs text-[#FF7F24] font-normal mt-0.5">
+            (You)
+          </span>
+        )}
+      </h3>
+
+      {/* Stats row */}
+      <div className="flex items-start justify-between w-full pt-2 border-t border-[#F3F4F6]">
+        {/* Courses */}
+        <div className="flex flex-col items-center gap-1 flex-1">
+          <StatIcon src="/icons/leaderboard/Ster.svg" alt="Completed courses" size={26} />
+          <span className="font-montserrat font-semibold text-base text-[#050C0D]">
+            {entry.completed_courses}
+          </span>
+        </div>
+        {/* Coins */}
+        <div className="flex flex-col items-center gap-1 flex-1">
+          <StatIcon src="/icons/leaderboard/point.svg" alt="Points" size={26} />
+          <span className="font-montserrat font-semibold text-base text-[#050C0D]">
+            {entry.coins}
+          </span>
+        </div>
+        {/* Badges */}
+        <div className="flex flex-col items-center gap-1 flex-1">
+          <StatIcon src="/icons/leaderboard/Dollar%20Value.svg" alt="Dollar value" size={26} />
+          <span className="font-montserrat font-semibold text-base text-[#050C0D]">
+            {entry.badges_count}
+          </span>
         </div>
       </div>
     </div>
   );
 }
 
-/* ── Podium card ── */
-interface PodiumCardProps {
-  entry: {
-    user_id: number;
-    full_name: string;
-    avatar: string | null;
-    rank: number;
-    coins: number;
-    completed_courses: number;
-    badges_count: number;
-    is_current_user: boolean;
-  };
-  rank: number;
-  elevated?: boolean;
-}
+/* ────────────────────────────────────────────────────────────
+   Leaderboard Row (rank 4+)
+──────────────────────────────────────────────────────────── */
 
-function PodiumCard({ entry, rank, elevated = false }: PodiumCardProps) {
-  const medalColors: Record<number, string> = {
-    1: "#f5c842",
-    2: "#9ca3af",
-    3: "#f97316",
-  };
+function LeaderboardRow({ entry }: { entry: LeaderboardEntry }) {
   return (
-    <div className={`flex flex-col items-center gap-2 ${elevated ? "mb-0" : "mb-4"}`}>
-      {elevated && <Crown className="w-6 h-6 text-[#f5c842]" />}
-      <div
-        className={`relative rounded-full overflow-hidden border-4 shadow-md ${
-          elevated ? "w-20 h-20" : "w-14 h-14"
-        }`}
-        style={{ borderColor: medalColors[rank] }}
-      >
-        <Image
-          src={entry.avatar || "/images/icons/default-avatar.png"}
-          alt={entry.full_name}
-          fill
-          className="object-cover"
-        />
+    <div
+      className={`
+        bg-white rounded-2xl shadow-sm border border-[#E5E7EB]
+        flex items-center gap-4 px-6 h-[88px]
+        ${entry.is_current_user ? "ring-2 ring-[#FF7F24] ring-offset-1" : ""}
+      `}
+    >
+      {/* Rank number */}
+      <div className="w-8 flex-shrink-0 text-center">
+        <span className="font-montserrat font-medium text-base text-[#9CA3AF]">
+          {entry.rank}
+        </span>
       </div>
-      <div
-        className={`flex items-center justify-center rounded-full font-montserrat font-bold text-white text-sm ${
-          elevated ? "w-7 h-7" : "w-6 h-6"
-        }`}
-        style={{ backgroundColor: medalColors[rank] }}
-      >
-        {rank}
+
+      {/* Avatar + Name */}
+      <div className="flex items-center gap-3 flex-1 min-w-0">
+        <div className="relative w-12 h-12 rounded-full overflow-hidden flex-shrink-0 border-2 border-white shadow-sm">
+          <Image
+            src={entry.avatar || "/images/avatar.png"}
+            alt={entry.full_name}
+            width={48}
+            height={48}
+            className="object-cover w-full h-full"
+          />
+        </div>
+        <div className="min-w-0">
+          <span
+            className={`font-montserrat font-medium text-base truncate block ${
+              entry.is_current_user ? "text-[#FF7F24]" : "text-[#050C0D]"
+            }`}
+          >
+            {entry.full_name}
+            {entry.is_current_user && (
+              <span className="ml-1.5 text-xs font-normal">(You)</span>
+            )}
+          </span>
+        </div>
       </div>
-      <p className="font-montserrat font-semibold text-sm text-[#0d0d0d] text-center max-w-[90px] truncate">
-        {entry.full_name}
-      </p>
-      <p className="font-montserrat text-xs text-[#ff7f24] font-bold">
-        {entry.coins} coins
-      </p>
+
+      {/* Stats */}
+      <div className="hidden sm:flex items-center gap-6 flex-shrink-0">
+        {/* Courses */}
+        <div className="flex items-center gap-1.5 w-[120px] justify-center">
+          <StatIcon src="/icons/leaderboard/Ster.svg" alt="Completed courses" size={16} />
+          <span className="font-montserrat font-medium text-base text-[#050C0D]">
+            {entry.completed_courses}
+          </span>
+        </div>
+        {/* Coins */}
+        <div className="flex items-center gap-1.5 w-[120px] justify-center">
+          <StatIcon src="/icons/leaderboard/point.svg" alt="Points" size={16} />
+          <span className="font-montserrat font-medium text-base text-[#050C0D]">
+            {entry.coins}
+          </span>
+        </div>
+        {/* Badges */}
+        <div className="flex items-center gap-1.5 w-[120px] justify-center">
+          <StatIcon src="/icons/leaderboard/Dollar%20Value.svg" alt="Dollar value" size={16} />
+          <span className="font-montserrat font-medium text-base text-[#050C0D]">
+            {entry.badges_count}
+          </span>
+        </div>
+      </div>
     </div>
   );
 }
 
-/* ── Skeleton ── */
+/* ────────────────────────────────────────────────────────────
+   Skeleton
+──────────────────────────────────────────────────────────── */
+
 function LeaderboardSkeleton() {
   return (
-    <div className="space-y-8">
-      <Skeleton className="h-9 w-48" />
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+    <div className="-mx-10 -my-10 bg-[#EEF2F7] min-h-full px-8 pb-10">
+      {/* Header skeleton */}
+      <div className="flex items-start justify-between pt-8 pb-6">
+        <div className="flex flex-col gap-2">
+          <Skeleton className="h-4 w-24" />
+          <Skeleton className="h-9 w-80" />
+          <Skeleton className="h-4 w-32" />
+        </div>
+        <div className="flex gap-2 mt-2">
+          <Skeleton className="h-11 w-28 rounded-lg" />
+          <Skeleton className="h-11 w-28 rounded-lg" />
+        </div>
+      </div>
+
+      {/* Top 3 skeleton */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
         {[...Array(3)].map((_, i) => (
-          <Skeleton key={i} className="h-24 rounded-2xl" />
+          <div key={i} className="bg-white rounded-2xl p-8 flex flex-col items-center gap-4">
+            <Skeleton className="w-24 h-24 rounded-full" />
+            <Skeleton className="h-6 w-32" />
+            <div className="flex justify-between w-full pt-2 border-t border-[#F3F4F6]">
+              {[...Array(3)].map((_, j) => (
+                <div key={j} className="flex flex-col items-center gap-1 flex-1">
+                  <Skeleton className="w-7 h-7 rounded-full" />
+                  <Skeleton className="h-5 w-10" />
+                </div>
+              ))}
+            </div>
+          </div>
         ))}
       </div>
-      <div className="rounded-2xl border border-[#e6e6e6] overflow-hidden">
-        {[...Array(8)].map((_, i) => (
-          <div key={i} className="flex items-center gap-4 px-6 py-4 border-b border-[#f0f0f0]">
-            <Skeleton className="w-9 h-9 rounded-full" />
-            <Skeleton className="w-10 h-10 rounded-full" />
-            <div className="flex-1 space-y-2">
-              <Skeleton className="h-4 w-40" />
-              <Skeleton className="h-3 w-20" />
-            </div>
+
+      {/* Rows skeleton */}
+      <div className="flex flex-col gap-3">
+        {[...Array(5)].map((_, i) => (
+          <div key={i} className="bg-white rounded-2xl h-[88px] flex items-center px-6 gap-4">
+            <Skeleton className="w-8 h-5" />
+            <Skeleton className="w-12 h-12 rounded-full" />
+            <Skeleton className="h-5 w-36 flex-1" />
             <div className="hidden sm:flex gap-6">
-              <Skeleton className="h-8 w-16 rounded" />
-              <Skeleton className="h-8 w-16 rounded" />
-              <Skeleton className="h-8 w-16 rounded" />
+              {[...Array(3)].map((_, j) => (
+                <Skeleton key={j} className="h-5 w-16" />
+              ))}
             </div>
           </div>
         ))}
@@ -260,3 +400,4 @@ function LeaderboardSkeleton() {
     </div>
   );
 }
+

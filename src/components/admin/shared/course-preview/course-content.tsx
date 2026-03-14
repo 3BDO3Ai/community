@@ -12,8 +12,12 @@ import { SafeHtml } from "@/lib/safeHtml"
 export default function CourseContent() {
   const t = useTranslations("taskPreview")
   const {
+    data,
+    setData,
     currentMilestone,
     currentSlide,
+    currentMilestoneIndex,
+    currentSlideIndex,
     goToNextSlide,
     goToPrevSlide,
     canGoNext,
@@ -23,6 +27,30 @@ export default function CourseContent() {
 
   const locale = useLocale()
   const isRTL = locale === "ar"
+
+  // ── Question answers cache: key = "milestoneIdx-slideIdx" ──────────────────
+  const isQuestionSlide = currentSlide?.slide_type === "question"
+  type QuestionAnswer = { selectedChoice: number | null; showResult: boolean }
+  const [questionCache, setQuestionCache] = React.useState<Map<string, QuestionAnswer>>(
+    () => new Map()
+  )
+
+  const slideKey = `${currentMilestoneIndex}-${currentSlideIndex}`
+  const cachedAnswer = questionCache.get(slideKey) ?? { selectedChoice: null, showResult: false }
+  const questionSelectedChoice = cachedAnswer.selectedChoice
+  const questionShowResult = cachedAnswer.showResult
+
+  const updateQuestionCache = React.useCallback(
+    (patch: Partial<QuestionAnswer>) => {
+      setQuestionCache(prev => {
+        const next = new Map(prev)
+        const current = next.get(slideKey) ?? { selectedChoice: null, showResult: false }
+        next.set(slideKey, { ...current, ...patch })
+        return next
+      })
+    },
+    [slideKey]
+  )
 
   if (!currentMilestone || !currentSlide) {
     // Milestone exists but has no slides — show skip UI
@@ -101,7 +129,20 @@ export default function CourseContent() {
       </div>
 
       <div>
-        <SlideRenderer slide={currentSlide} />
+        <SlideRenderer
+          key={`${currentMilestoneIndex}-${currentSlideIndex}`}
+          slide={currentSlide}
+          questionProps={
+            isQuestionSlide
+              ? {
+                  selectedChoice: questionSelectedChoice,
+                  showResult: questionShowResult,
+                  onSelectChoice: (idx) => updateQuestionCache({ selectedChoice: idx }),
+                  onReset: () => updateQuestionCache({ selectedChoice: null, showResult: false }),
+                }
+              : undefined
+          }
+        />
         <div className="mt-5 text-lg sm:text-xl md:text-2xl leading-relaxed">
           <SafeHtml html={currentSlide.description} />
         </div>
@@ -125,24 +166,50 @@ export default function CourseContent() {
           {isRTL ? <>{t("previous")}</> : <>{t("previous")}</>}
         </Button>
 
-        {/* NEXT / COMPLETE */}
-        <Button
-          onClick={canGoNext ? goToNextSlide : markCompleted}
-          className={cn(
-            "w-[156px] h-[56px]",
-            "px-8 py-2 gap-2",
-            "rounded-xl border border-slate-200 bg-white",
-            "hover:bg-slate-50 transition-all duration-200",
-            "text-black",
-            "shadow-[0_-4px_0_0_#E2E2E280_inset]"
-          )}
-        >
-          {canGoNext
-            ? isPracticeMilestone && isPracticeTask1
-              ? t("showAnswer")
-              : t("next")
-            : t("complete")}
-        </Button>
+        {/* NEXT / CHECK ANSWER / COMPLETE */}
+        {(() => {
+          // Question slide — choice selected but not yet checked
+          const needsCheck = isQuestionSlide && questionSelectedChoice !== null && !questionShowResult
+
+          const handleClick = () => {
+            if (needsCheck) {
+              updateQuestionCache({ showResult: true })
+              return
+            }
+
+            const proceed = () => {
+              if (canGoNext) goToNextSlide()
+              else markCompleted()
+            }
+
+            proceed()
+          }
+
+          const label = needsCheck
+            ? t("checkAnswer")
+            : canGoNext
+              ? isPracticeMilestone && isPracticeTask1
+                ? t("showAnswer")
+                : t("next")
+              : t("complete")
+
+          const isPrimary = needsCheck || !canGoNext
+
+          return (
+            <Button
+              onClick={handleClick}
+              className={cn(
+                "w-[156px] h-[56px]",
+                "px-8 py-2 gap-2 rounded-xl transition-all duration-200",
+                isPrimary
+                  ? "bg-[#0027B2] hover:bg-[#001d8a] text-white font-semibold border-0"
+                  : "border border-slate-200 bg-white hover:bg-slate-50 text-black shadow-[0_-4px_0_0_#E2E2E280_inset]"
+              )}
+            >
+              {label}
+            </Button>
+          )
+        })()}
       </div>
     </div>
   )

@@ -1,11 +1,10 @@
-import CartView from "@/components/student/cart/CartView";
-import { Metadata } from "next";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = {
-  title: "Shopping Cart - Delveng",
-  description: "Review your selected courses and proceed to checkout",
-};
-
-export default function CartPage() {
-  return <CartView />;
+export default async function CartPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  redirect(`/${locale}/student/checkout`);
 }

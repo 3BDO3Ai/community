@@ -2,7 +2,7 @@
 'use client';
 
 import Image from 'next/image';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
 import { useLocale } from 'next-intl';
@@ -49,7 +49,10 @@ const ICONS = {
 
 // --- Helper Functions ---
 
-const getStorageKey = (chapterTitle?: string) => `chapterSelectedLessonIndex:${chapterTitle || 'default'}`;
+const getStorageKey = (courseId?: string, chapterId?: number | null, chapterTitle?: string) => {
+  const chapterPart = chapterId != null ? String(chapterId) : (chapterTitle || 'default');
+  return `chapterSelectedLessonIndex:${courseId || 'course'}:${chapterPart}`;
+};
 
 const truncateTitle = (title: string | null) => {
   if (!title) return 'Untitled Lesson';
@@ -154,11 +157,12 @@ const LessonIcon: React.FC<{
 
 const TasksProgress: React.FC<{
   lessons: Lesson[];
+  chapterId?: number | null;
   chapterTitle: string;
   courseId?: string;
   activeTaskId?: number | null;
 }> = ({ 
-  lessons, chapterTitle, courseId, activeTaskId 
+  lessons, chapterId, chapterTitle, courseId, activeTaskId 
 }) => {
   const locale = useLocale();
   const router = useRouter();
@@ -166,6 +170,7 @@ const TasksProgress: React.FC<{
   const [selectedLesson, setSelectedLesson] = useState<Lesson | null>(null);
   const [lessonStates, setLessonStates] = useState<LessonState[]>([]);
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const progressContainerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const token = Cookies.get('token') || localStorage.getItem('auth_token');
@@ -178,7 +183,7 @@ const TasksProgress: React.FC<{
         ? lessons.findIndex((lesson) => lesson.id === activeTaskId)
         : -1;
 
-      const saved = localStorage.getItem(getStorageKey(chapterTitle));
+      const saved = localStorage.getItem(getStorageKey(courseId, chapterId, chapterTitle));
       const savedIndex = saved ? parseInt(saved, 10) : 0;
       const fallbackIndex = !isNaN(savedIndex) && savedIndex < lessons.length ? savedIndex : 0;
       let validIndex = activeIdx >= 0 ? activeIdx : fallbackIndex;
@@ -213,7 +218,7 @@ const TasksProgress: React.FC<{
       setSelectedLesson(lessons[displayIndex]);
       setLessonStates(lessons.map((_, i) => i < validIndex ? 'completed' : i === validIndex ? 'inProgress' : 'locked'));
     }
-  }, [chapterTitle, lessons, activeTaskId, courseId]);
+  }, [chapterTitle, chapterId, lessons, activeTaskId, courseId]);
 
   const canOpenLesson = (index: number, lesson: Lesson) => {
     if (lesson.can_view === true) return true;
@@ -228,7 +233,10 @@ const TasksProgress: React.FC<{
     setSelectedIndex(index);
     setSelectedLesson(lesson);
     setLessonStates(prev => prev.map((_, i) => i < index ? 'completed' : i === index ? 'inProgress' : 'locked'));
-    localStorage.setItem(getStorageKey(chapterTitle), String(index));
+    localStorage.setItem(getStorageKey(courseId, chapterId, chapterTitle), String(index));
+
+    // Keep transitions between tasks smooth on long pages.
+    progressContainerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   const getDynamicConnector = (index: number) => {
@@ -251,7 +259,7 @@ const TasksProgress: React.FC<{
   const totalMapHeight = Math.max(1200, Math.ceil((lessons.length - 2) / 4) * 560 + 900);
 
   return (
-    <div className="flex flex-col lg:flex-row gap-8 items-start ">
+    <div ref={progressContainerRef} className="flex flex-col lg:flex-row gap-8 items-start ">
       {/* Sidebar Info Card */}
       <motion.div 
         initial={{ opacity: 0, x: -20 }} 

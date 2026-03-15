@@ -305,6 +305,8 @@ export interface LeaderboardEntry {
   avatar: string | null;
   rank: number;
   coins: number;
+  stars: number;
+  hourly_rate: number;
   badges_count: number;
   completed_courses: number;
   is_current_user: boolean;
@@ -463,6 +465,9 @@ export interface StarTransaction {
 }
 
 export interface StarsHistory {
+  balance: {
+    stars: number;
+  };
   total_stars: number;
   transactions: StarTransaction[];
 }
@@ -478,6 +483,8 @@ export interface DollarValueBreakdown {
 }
 
 export interface StudentDollarValue {
+  hourly_rate: number;
+  formatted: string;
   total_dollar_value: number;
   currency: string;
   badges_value: number;

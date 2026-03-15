@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useEffect, useMemo, useState } from "react"
+import React, { useMemo, useRef, useState } from "react"
 import { motion } from "framer-motion"
 import { ChevronDown, ArrowRight } from "lucide-react"
 import { useLocale, useTranslations } from "next-intl"
@@ -38,6 +38,7 @@ const CourseDetailsCard = ({
   const locale = useLocale()
   const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false)
   const [level, setLevel] = useState("All")
+  const tasksSectionRef = useRef<HTMLDivElement | null>(null)
 
   const activeChapter = useMemo(() => {
     return (
@@ -56,6 +57,18 @@ const CourseDetailsCard = ({
     ],
     [t]
   )
+
+  const handleChapterChange = (chapterId: number) => {
+    onChapterChange(chapterId)
+
+    // Keep navigation feeling continuous by moving the viewport to tasks.
+    requestAnimationFrame(() => {
+      tasksSectionRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+      })
+    })
+  }
 
   return (
     <div className="min-h-screen bg-white pt-10  max-w-360 mx-auto px-10 py-6">
@@ -172,13 +185,16 @@ const CourseDetailsCard = ({
         <h2 className="text-2xl font-bold text-primary mb-6">
           {t("knowledgeAreas")}
         </h2>
-        <div className="flex items-center overflow-x-auto scrollbar-hide mb-10">
+        <div className="relative z-30 flex items-center overflow-x-auto scrollbar-hide mb-10 pointer-events-auto">
           {(courseData?.chapters || []).map((item, index) => (
-            <div key={index} className="flex items-center">
+            <div key={item.id} className="flex items-center">
               <button
-                key={item.id}
-                onClick={() => onChapterChange(item.id)}
-                className={`px-4 py-2 rounded-lg font-[400] text-[14px] transition-colors duration-200 whitespace-nowrap ${
+                onClick={(event) => {
+                  event.preventDefault()
+                  event.stopPropagation()
+                  handleChapterChange(item.id)
+                }}
+                className={`px-4 py-2 rounded-lg font-[400] text-[14px] transition-colors duration-200 whitespace-nowrap pointer-events-auto ${
                   activeChapterId === item.id
                     ? "bg-primary2 text-white"
                     : "bg-gray-100 text-gray-700 hover:bg-gray-200"
@@ -189,7 +205,7 @@ const CourseDetailsCard = ({
 
               {/* Only show the dashed line and circle if this is not the last chapter */}
               {index < (courseData?.chapters || []).length - 1 && (
-                <div className="flex items-center">
+                <div className="flex items-center pointer-events-none">
                   <div
                     className={`w-[7rem] h-0.5 mx-1 border-dashed border-t-2 ${activeChapterId === item.id ? "border-primary2" : "border-gray-300"}`}
                   ></div>
@@ -203,20 +219,24 @@ const CourseDetailsCard = ({
           ))}
         </div>
         {activeChapter && (
-          <TasksProgress
-            lessons={activeChapter.lessons.map((lesson: Lesson) => ({
-              id: lesson.id,
-              title: lesson.title,
-              duration: lesson.duration,
-              summary: lesson.summary,
-              milestones_count: 0,
-              accessibility: lesson.accessibility,
-              can_view: lesson.can_view
-            }))}
-            chapterTitle={activeChapter.title}
-            courseId={courseId}
-            activeTaskId={activeTaskId}
-          />
+          <div ref={tasksSectionRef}>
+            <TasksProgress
+              key={activeChapter.id}
+              lessons={activeChapter.lessons.map((lesson: Lesson) => ({
+                id: lesson.id,
+                title: lesson.title,
+                duration: lesson.duration,
+                summary: lesson.summary,
+                milestones_count: 0,
+                accessibility: lesson.accessibility,
+                can_view: lesson.can_view
+              }))}
+              chapterId={activeChapter.id}
+              chapterTitle={activeChapter.title}
+              courseId={courseId}
+              activeTaskId={activeTaskId}
+            />
+          </div>
         )}
       </div>
     </div>

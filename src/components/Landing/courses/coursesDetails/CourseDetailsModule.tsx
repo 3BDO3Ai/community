@@ -43,10 +43,16 @@ const CourseDetailsModule = ({ courseId }: CourseDetailsModuleProps) => {
     if (!course?.chapters?.length) return;
 
     const resolved = resolveInitialChapterId();
-    if (resolved !== null && resolved !== activeChapterId) {
-      setActiveChapterId(resolved);
-    }
-  }, [course, activeChapterId, areaIdFromUrl]);
+    if (resolved === null) return;
+
+    setActiveChapterId((prev) => {
+      // Respect explicit URL topic selection whenever it exists.
+      if (areaIdFromUrl !== null) return resolved;
+
+      // Otherwise initialize once and keep user's manual topic switches.
+      return prev ?? resolved;
+    });
+  }, [course, areaIdFromUrl]);
 
   if (isLoading) {
     return (

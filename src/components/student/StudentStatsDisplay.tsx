@@ -5,7 +5,7 @@ import Image from "next/image";
 interface StudentStatsDisplayProps {
   stars: number;
   points: number;
-  dollarValue: number;
+  dollarValue: string;
 }
 
 function StatItem({
@@ -55,7 +55,7 @@ export default function StudentStatsDisplay({ stars, points, dollarValue }: Stud
         iconSrc="/icons/achievements/Dollar%20Value.svg"
         iconAlt="Dollar Value"
         iconSize={46}
-        value={`$${dollarValue}`}
+        value={dollarValue}
         label="Dollar Value"
       />
     </div>

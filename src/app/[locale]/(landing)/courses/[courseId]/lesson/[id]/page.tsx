@@ -24,7 +24,7 @@ import {
   updateStudentTaskMilestone,
   addStudentStar,
 } from "@/services/student/student-content.api"
-import { addStudentPoints } from "@/services/student/dashboard.api"
+import { addStudentPoints, getStudentCourses } from "@/services/student/dashboard.api"
 import { getCourseDetails } from "@/services/public/course.api"
 import { PurchaseCourseModal } from "@/components/Landing/dialogs/PurchaseCourseModal"
 import CourseCompletionScreen from "@/components/admin/shared/course-preview/course-completion-screen"
@@ -124,8 +124,25 @@ function LessonContent() {
     refetchOnMount: "always",
   })
 
-  // 3. If not enrolled, also fetch public course info for price / modal data
-  const notEnrolled = isAccessDenied(taskQuery.error) || isAccessDenied(courseQuery.error)
+  // 3a. Check enrollment via dashboard courses list (uses cache if user visited dashboard)
+  const enrolledQuery = useQuery({
+    queryKey: ["student", "dashboard", "courses", 1],
+    queryFn: () => getStudentCourses(1),
+    staleTime: 5 * 60 * 1000,
+    enabled: !!courseId,
+  })
+  // null = loading, true = enrolled, false = not enrolled
+  const isCourseEnrolled: boolean | null =
+    enrolledQuery.data == null
+      ? null
+      : (enrolledQuery.data.courses ?? []).some(
+          (c: { id: number }) => String(c.id) === String(courseId)
+        )
+
+  // 3b. Only treat access errors as "not enrolled" when enrollment status is confirmed false
+  const notEnrolled =
+    isCourseEnrolled !== true &&
+    (isAccessDenied(taskQuery.error) || isAccessDenied(courseQuery.error))
   const publicCourseQuery = useQuery({
     queryKey: ["public-course", courseId],
     queryFn: () => getCourseDetails(courseId!),
@@ -483,8 +500,8 @@ function LessonContent() {
           courseTitle={courseTitle || publicCourse?.title}
           courseImage={publicCourse?.image}
           courseThumbnail={publicCourse?.thumbnail}
-          price={publicCourse?.price}
-          priceWithDiscount={publicCourse?.price_with_discount}
+          price={publicCourse?.price ?? undefined}
+          priceWithDiscount={publicCourse?.price_with_discount ?? undefined}
           instructorName={publicCourse?.teacher?.full_name}
           studentsCount={publicCourse?.students_count}
           rate={publicCourse?.rate}

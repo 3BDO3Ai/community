@@ -66,7 +66,7 @@ export const STUDENT_QUERY_KEYS = {
   points: ["student", "dashboard", "points"] as const,
   coinsTicketsHistory: ["student", "dashboard", "coins-tickets-history"] as const,
   starsHistory: ["student", "dashboard", "stars-history"] as const,
-  dollarValue: ["student", "dashboard", "dollar-value"] as const,
+  dollarValue: ["student", "dashboard", "hourly-rate"] as const,
   achievementsSummary: ["student", "dashboard", "achievements-summary"] as const,
 };
 

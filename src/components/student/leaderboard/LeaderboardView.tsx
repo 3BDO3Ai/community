@@ -8,7 +8,6 @@ import {
 } from "@/hooks/student/useStudentDashboard";
 import type {
   LeaderboardEntry,
-  LeaderboardResponse,
 } from "@/types/student/dashboard.types";
 
 /* ────────────────────────────────────────────────────────────
@@ -27,45 +26,6 @@ function getWeekRange(offsetWeeks = 0): string {
     d.toLocaleDateString("en-US", { day: "numeric", month: "short" });
   return `${fmt(monday)} - ${fmt(sunday)}`;
 }
-
-/* ────────────────────────────────────────────────────────────
-   Mock Data (API-shaped fallback)
-──────────────────────────────────────────────────────────── */
-
-const MOCK_LEADERBOARD_BY_WEEK: Record<"this_week" | "last_week", LeaderboardResponse> = {
-  this_week: {
-    course_name: "Civil Engineering – Structural Design",
-    date_range: "1 Mar - 7 Mar",
-    current_user_rank: 6,
-    total_students: 38,
-    entries: [
-      { user_id: 1, full_name: "Sarah Adel", avatar: null, rank: 1, coins: 2850, badges_count: 2850, completed_courses: 2850, is_current_user: false },
-      { user_id: 2, full_name: "Ali Hassan", avatar: null, rank: 2, coins: 2510, badges_count: 2240, completed_courses: 2700, is_current_user: false },
-      { user_id: 3, full_name: "Ahmed Roshdy", avatar: null, rank: 3, coins: 2370, badges_count: 2100, completed_courses: 2480, is_current_user: false },
-      { user_id: 4, full_name: "Ahmed Ali", avatar: null, rank: 4, coins: 980, badges_count: 980, completed_courses: 4, is_current_user: false },
-      { user_id: 5, full_name: "Mona Salem", avatar: null, rank: 5, coins: 910, badges_count: 920, completed_courses: 4, is_current_user: false },
-      { user_id: 6, full_name: "You", avatar: null, rank: 6, coins: 860, badges_count: 880, completed_courses: 4, is_current_user: true },
-      { user_id: 7, full_name: "Omar Tarek", avatar: null, rank: 7, coins: 830, badges_count: 810, completed_courses: 3, is_current_user: false },
-      { user_id: 8, full_name: "Nour Emad", avatar: null, rank: 8, coins: 780, badges_count: 760, completed_courses: 3, is_current_user: false },
-    ],
-  },
-  last_week: {
-    course_name: "Civil Engineering – Structural Design",
-    date_range: "22 Feb - 28 Feb",
-    current_user_rank: 4,
-    total_students: 36,
-    entries: [
-      { user_id: 1, full_name: "Ali Hassan", avatar: null, rank: 1, coins: 2680, badges_count: 2510, completed_courses: 2920, is_current_user: false },
-      { user_id: 2, full_name: "Sarah Adel", avatar: null, rank: 2, coins: 2410, badges_count: 2320, completed_courses: 2710, is_current_user: false },
-      { user_id: 3, full_name: "You", avatar: null, rank: 3, coins: 2190, badges_count: 2080, completed_courses: 2520, is_current_user: true },
-      { user_id: 4, full_name: "Ahmed Roshdy", avatar: null, rank: 4, coins: 960, badges_count: 930, completed_courses: 4, is_current_user: false },
-      { user_id: 5, full_name: "Ahmed Ali", avatar: null, rank: 5, coins: 910, badges_count: 900, completed_courses: 4, is_current_user: false },
-      { user_id: 6, full_name: "Mona Salem", avatar: null, rank: 6, coins: 845, badges_count: 820, completed_courses: 3, is_current_user: false },
-      { user_id: 7, full_name: "Omar Tarek", avatar: null, rank: 7, coins: 800, badges_count: 780, completed_courses: 3, is_current_user: false },
-      { user_id: 8, full_name: "Nour Emad", avatar: null, rank: 8, coins: 760, badges_count: 740, completed_courses: 3, is_current_user: false },
-    ],
-  },
-};
 
 function StatIcon({
   src,
@@ -99,29 +59,23 @@ export default function LeaderboardView() {
 
   if (isLoading) return <LeaderboardSkeleton />;
 
-  const activeFallback = MOCK_LEADERBOARD_BY_WEEK[activeTab];
-  const useFallback = !leaderboard?.entries?.length;
-  const effectiveData = useFallback ? activeFallback : leaderboard;
+  const effectiveData = leaderboard;
 
   const entries = effectiveData?.entries ?? [];
   const top3 = entries.slice(0, 3);
   const rest = entries.slice(3);
 
   const courseName =
-    effectiveData?.course_name || "Civil Engineering – Structural Design";
+    effectiveData?.course_name || "Leaderboard";
   const dateRange =
     effectiveData?.date_range ||
-    (activeTab === "this_week" ? getWeekRange(0) : getWeekRange(-1));
+    getWeekRange(0);
 
   return (
     <div className="-mx-10 -my-10 bg-[#EEF2F7] min-h-full px-8 pb-10">
       {/* ── Header ─────────────────────────────────────────── */}
       <div className="flex items-start justify-between pt-8 pb-6">
         <div className="flex flex-col gap-1.5">
-          {/* Breadcrumb */}
-          <span className="font-montserrat text-sm text-[#6B7280]">
-            Leaderboard
-          </span>
           {/* Course title */}
           <h1 className="font-montserrat font-semibold text-[28px] leading-tight text-[#007BFF] md:text-[36px] md:leading-[44px]">
             {courseName}
@@ -247,9 +201,9 @@ function TopThreeCard({ entry }: { entry: LeaderboardEntry }) {
       <div className="flex items-start justify-between w-full pt-2 border-t border-[#F3F4F6]">
         {/* Courses */}
         <div className="flex flex-col items-center gap-1 flex-1">
-          <StatIcon src="/icons/leaderboard/Ster.svg" alt="Completed courses" size={26} />
+          <StatIcon src="/icons/leaderboard/Ster.svg" alt="Stars" size={26} />
           <span className="font-montserrat font-semibold text-base text-[#050C0D]">
-            {entry.completed_courses}
+            {entry.stars}
           </span>
         </div>
         {/* Coins */}
@@ -263,7 +217,7 @@ function TopThreeCard({ entry }: { entry: LeaderboardEntry }) {
         <div className="flex flex-col items-center gap-1 flex-1">
           <StatIcon src="/icons/leaderboard/Dollar%20Value.svg" alt="Dollar value" size={26} />
           <span className="font-montserrat font-semibold text-base text-[#050C0D]">
-            {entry.badges_count}
+            ${entry.hourly_rate}
           </span>
         </div>
       </div>
@@ -320,9 +274,9 @@ function LeaderboardRow({ entry }: { entry: LeaderboardEntry }) {
       <div className="hidden sm:flex items-center gap-6 flex-shrink-0">
         {/* Courses */}
         <div className="flex items-center gap-1.5 w-[120px] justify-center">
-          <StatIcon src="/icons/leaderboard/Ster.svg" alt="Completed courses" size={16} />
+          <StatIcon src="/icons/leaderboard/Ster.svg" alt="Stars" size={16} />
           <span className="font-montserrat font-medium text-base text-[#050C0D]">
-            {entry.completed_courses}
+            {entry.stars}
           </span>
         </div>
         {/* Coins */}
@@ -336,7 +290,7 @@ function LeaderboardRow({ entry }: { entry: LeaderboardEntry }) {
         <div className="flex items-center gap-1.5 w-[120px] justify-center">
           <StatIcon src="/icons/leaderboard/Dollar%20Value.svg" alt="Dollar value" size={16} />
           <span className="font-montserrat font-medium text-base text-[#050C0D]">
-            {entry.badges_count}
+            ${entry.hourly_rate}
           </span>
         </div>
       </div>

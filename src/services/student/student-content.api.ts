@@ -67,15 +67,17 @@ export interface AccessDeniedError extends Error {
 function isAccessDenied(raw: unknown): boolean {
   if (!raw || typeof raw !== 'object') return false;
   const r = raw as Record<string, unknown>;
+  if (r['success'] !== false) return false;
+  const msg = String(r['message'] ?? '').toLowerCase();
+  // Deliberately narrow: do NOT match on 'not' alone — far too broad and causes false positives
+  // for enrolled users when the API returns generic failure messages.
   return (
-    r['success'] === false &&
-    (
-      String(r['message'] ?? '').toLowerCase().includes('not') ||
-      String(r['message'] ?? '').toLowerCase().includes('access') ||
-      String(r['message'] ?? '').toLowerCase().includes('enroll') ||
-      String(r['message'] ?? '').toLowerCase().includes('bought') ||
-      String(r['message'] ?? '').toLowerCase().includes('purchas')
-    )
+    msg.includes('access') ||
+    msg.includes('enroll') ||
+    msg.includes('bought') ||
+    msg.includes('purchas') ||
+    msg.includes('not enrolled') ||
+    msg.includes('not purchased')
   );
 }
 
@@ -137,8 +139,8 @@ export async function getStudentCourseContent(courseId: string): Promise<Student
   const dataObj = (raw?.data ?? raw) as Record<string, unknown>;
   const course = (dataObj?.course ?? dataObj) as StudentCourseContent;
 
-  // Check can_view flag — if false, user hasn't purchased the course
-  if (course?.can_view === false) {
+  // Check can_view flag — skip if auth_has_bought confirms the user already enrolled
+  if (course?.can_view === false && course?.auth_has_bought !== true) {
     throw buildAccessDeniedError(courseId, {
       message: 'You need to purchase this course to access the content.',
       data: course as unknown as Record<string, unknown>,
@@ -180,8 +182,8 @@ export async function getStudentTopicContent(
   const dataObj = (raw?.data ?? raw) as Record<string, unknown>;
   const topic = (dataObj?.topic ?? dataObj) as StudentTopic;
 
-  // Check can_view flag
-  if (topic?.can_view === false) {
+  // Check can_view flag — skip if auth_has_bought confirms the user already enrolled
+  if (topic?.can_view === false && (topic as any)?.auth_has_bought !== true) {
     throw buildAccessDeniedError(courseId, {
       message: 'You need to purchase this course to access this topic.',
       data: topic as unknown as Record<string, unknown>,
@@ -224,8 +226,8 @@ export async function getStudentTaskContent(
   const dataObj = (raw?.data ?? raw) as Record<string, unknown>;
   const task = (dataObj?.task ?? dataObj) as StudentTask;
 
-  // Check can_view flag
-  if (task?.can_view === false) {
+  // Check can_view flag — skip if auth_has_bought confirms the user already enrolled
+  if (task?.can_view === false && task?.auth_has_bought !== true) {
     throw buildAccessDeniedError(courseId, {
       message: 'You need to purchase this course to access this lesson.',
       data: task as unknown as Record<string, unknown>,

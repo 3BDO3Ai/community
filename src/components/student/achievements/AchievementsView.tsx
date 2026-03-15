@@ -1,7 +1,6 @@
 "use client";
 
 import Image from "next/image";
-import { useQuery } from "@tanstack/react-query";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   useAcademicRecords,
@@ -12,11 +11,10 @@ import {
   useConvertCoinsToTickets,
   useStarsHistory,
   useStudentContentStreak,
+  useStudentDollarValue,
   useStudentPoints,
   useStudentProfile,
 } from "@/hooks/student/useStudentDashboard";
-import { getCourseDetails } from "@/services/public/course.api";
-import { getStudentTaskContent } from "@/services/student/student-content.api";
 import type {
   AcademicCertificate,
   AcademicRecord,
@@ -254,8 +252,7 @@ function SectionHeading({ children }: { children: React.ReactNode }) {
 /* ────────────────────────────────────────────────────────────── */
 /*  Left column – Stat mini-cards                                */
 /* ────────────────────────────────────────────────────────────── */
-function MarketValueCard({ coins }: { coins: number }) {
-  const dollarValue = (coins * 10).toFixed(0);
+function MarketValueCard({ formattedValue }: { formattedValue: string }) {
   return (
     <Card className="p-5 flex items-center gap-4">
       <div className="size-14 rounded-full bg-[#d7ffeb] flex items-center justify-center shrink-0">
@@ -266,7 +263,7 @@ function MarketValueCard({ coins }: { coins: number }) {
           Total Market Value
         </p>
         <p className="font-montserrat font-bold text-2xl text-[#0d0d0d] leading-tight">
-          ${dollarValue}
+          {formattedValue}
         </p>
         <p className="font-montserrat text-[11px] text-[#bbb] mt-0.5">
           Estimated skill market value
@@ -796,43 +793,23 @@ function AchievementsSkeleton() {
 /*  Main View                                                     */
 /* ────────────────────────────────────────────────────────────── */
 export default function AchievementsView() {
-  const { data: coursesData } = useStudentCourses(1);
+  useStudentCourses(1);
   const { data: badgesData, isLoading: badgesLoading } = useStudentBadges();
   const { data: batteryStats } = useBatteryStats();
   const { data: coinsTicketsData, isLoading: coinsHistoryLoading } = useCoinsTicketsHistory();
   const { data: starsHistoryData, isLoading: starsHistoryLoading } = useStarsHistory();
   const { data: pointsData, isLoading: pointsLoading } = useStudentPoints();
+  const { data: dollarValueData, isLoading: dollarValueLoading } = useStudentDollarValue();
   const { data: streakData, isLoading: streakLoading } = useStudentContentStreak();
   const { data: academicRecords, isLoading: academicLoading } = useAcademicRecords();
   const { data: profile, isLoading: profileLoading } = useStudentProfile();
   const convertMutation = useConvertCoinsToTickets();
 
-  const activeCourseId =
-    coursesData?.courses?.find((course) => !course.is_completed)?.id ??
-    coursesData?.courses?.[0]?.id ??
-    null;
-
-  const { data: starsFromCurrentTask } = useQuery({
-    queryKey: ["student", "dashboard", "stars", "current-task", activeCourseId],
-    enabled: Boolean(activeCourseId),
-    staleTime: 2 * 60 * 1000,
-    queryFn: async () => {
-      if (!activeCourseId) return null;
-
-      const details = await getCourseDetails(activeCourseId);
-      const currentTaskId = Number(details?.current_task?.id ?? 0);
-
-      if (!currentTaskId) return null;
-
-      const taskData = await getStudentTaskContent(String(activeCourseId), String(currentTaskId));
-      return Number(taskData?.student_stars ?? 0);
-    },
-  });
-
   if (
     badgesLoading ||
     profileLoading ||
     pointsLoading ||
+    dollarValueLoading ||
     streakLoading ||
     academicLoading ||
     coinsHistoryLoading ||
@@ -849,7 +826,10 @@ export default function AchievementsView() {
   const tickets = coinsTicketsData?.ticket_balance ?? 0;
   const conversionRate = coinsTicketsData?.conversion_rate ?? 3;
   const learningPoints = pointsData?.points ?? coinBalance;
-  const stars = starsFromCurrentTask ?? starsHistoryData?.total_stars ?? profile?.badges_count ?? 0;
+  const marketValueFormatted =
+    dollarValueData?.formatted ?? `${dollarValueData?.currency ?? "$"}${Math.round(learningPoints * 10)}`;
+  const stars =
+    starsHistoryData?.balance?.stars ?? starsHistoryData?.total_stars ?? profile?.badges_count ?? 0;
   const streakDays = streakData?.streak ?? 0;
   const streakGoal = 10;
   const starsTransactions =
@@ -871,7 +851,7 @@ export default function AchievementsView() {
       <div className="space-y-5 min-w-0">
         {/* Stat mini-cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <MarketValueCard coins={learningPoints} />
+          <MarketValueCard formattedValue={marketValueFormatted} />
           <CurrentStreakCard days={streakDays} />
         </div>
 

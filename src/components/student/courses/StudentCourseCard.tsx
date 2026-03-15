@@ -129,10 +129,11 @@ export default function StudentCourseCard({
         <div className="flex-grow-0 flex-shrink-0 w-8 h-8 relative">
           <div className="relative w-full h-full rounded-full overflow-hidden bg-gray-200">
             <Image
-              src={course.instructor?.avatar || "/images/icons/default-avatar.png"}
+              src={course.instructor?.avatar || "/images/icons/default-avatar.svg"}
               alt={course.instructor?.full_name || "Instructor"}
               fill
               className="object-cover"
+              onError={(e) => { (e.target as HTMLImageElement).src = "/images/icons/default-avatar.svg"; }}
             />
           </div>
         </div>

@@ -125,11 +125,12 @@ function AccountSettings({ profile }: { profile: StudentProfile | undefined }) {
               src={
                 previewAvatar ||
                 profile?.avatar ||
-                "/images/icons/default-avatar.png"
+                "/images/icons/default-avatar.svg"
               }
               alt="Profile"
               fill
               className="object-cover"
+              onError={(e) => { (e.target as HTMLImageElement).src = "/images/icons/default-avatar.svg"; }}
             />
             <button
               onClick={() => fileInputRef.current?.click()}

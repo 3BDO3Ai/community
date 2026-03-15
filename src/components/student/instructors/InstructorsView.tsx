@@ -14,7 +14,7 @@ export default function InstructorsView() {
     // Extract instructor info from the teacher object in the API response
     const teacher = course.teacher;
     const instructorName = teacher?.name || "Instructor";
-    const instructorAvatar = teacher?.image || "/images/icons/default-avatar.png";
+    const instructorAvatar = teacher?.image || "/images/icons/default-avatar.svg";
     
     if (instructorName && !instructorMap.has(instructorName)) {
       instructorMap.set(instructorName, {

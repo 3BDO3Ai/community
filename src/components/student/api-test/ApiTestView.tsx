@@ -139,6 +139,16 @@ const ENDPOINTS: EndpointConfig[] = [
     tab: CORE_TAB,
   },
   {
+    id: "leaderboard",
+    name: "8. Leaderboard",
+    method: "GET",
+    path: "/panel/dashboard/leaderboard",
+    bodyType: "none",
+    category: "Dashboard & Profile",
+    tab: CORE_TAB,
+    description: "Returns the student leaderboard with rankings, coins, badges, and completed courses.",
+  },
+  {
     id: "profile-get",
     name: "9. Get Profile",
     method: "GET",
@@ -478,6 +488,16 @@ const ENDPOINTS: EndpointConfig[] = [
     tab: GAMIFICATION_TAB,
     category: "Student Content Gamification",
     description: "Adds a star to the student's achievement record.",
+  },
+  {
+    id: "game-leaderboard",
+    name: "14. Leaderboard",
+    method: "GET",
+    path: "/panel/dashboard/leaderboard",
+    bodyType: "none",
+    tab: GAMIFICATION_TAB,
+    category: "Gamification",
+    description: "Returns the student leaderboard with rankings, coins, badges, and completed courses.",
   },
 ];
 

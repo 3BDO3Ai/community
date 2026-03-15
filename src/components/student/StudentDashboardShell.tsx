@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useParams, usePathname } from "next/navigation";
 import { useEffect } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import {
   STUDENT_QUERY_KEYS,
   useStudentProfile,
@@ -17,8 +17,6 @@ import {
   getStudentAnalytics,
   getStudentCourses,
 } from "@/services/student/dashboard.api";
-import { getCourseDetails } from "@/services/public/course.api";
-import { getStudentTaskContent } from "@/services/student/student-content.api";
 import { Skeleton } from "@/components/ui/skeleton";
 import StudentStatsDisplay from "@/components/student/StudentStatsDisplay";
 import BatteryIndicator from "@/components/shared/BatteryIndicator";
@@ -48,32 +46,13 @@ export default function StudentDashboardShell({
   const { data: starsHistory } = useStarsHistory();
   const { data: pointsState } = useStudentPoints();
   const { data: dollarValueState } = useStudentDollarValue();
-  const { data: coursesData } = useStudentCourses(1);
+  useStudentCourses(1);
 
-  const activeCourseId =
-    coursesData?.courses?.find((course) => !course.is_completed)?.id ??
-    coursesData?.courses?.[0]?.id ??
-    null;
-
-  const { data: starsFromCurrentTask } = useQuery({
-    queryKey: ["student", "dashboard", "top-stats", "stars", "current-task", activeCourseId],
-    enabled: Boolean(activeCourseId),
-    staleTime: 2 * 60 * 1000,
-    queryFn: async () => {
-      if (!activeCourseId) return null;
-
-      const details = await getCourseDetails(activeCourseId);
-      const currentTaskId = Number(details?.current_task?.id ?? 0);
-      if (!currentTaskId) return null;
-
-      const taskData = await getStudentTaskContent(String(activeCourseId), String(currentTaskId));
-      return Number(taskData?.student_stars ?? 0);
-    },
-  });
-
-  const stars = starsFromCurrentTask ?? starsHistory?.total_stars ?? profile?.badges_count ?? 0;
+  const stars = starsHistory?.balance?.stars ?? starsHistory?.total_stars ?? profile?.badges_count ?? 0;
   const points = pointsState?.points ?? profile?.coins ?? 0;
-  const dollarValue = Math.round(dollarValueState?.total_dollar_value ?? points * 10);
+  const fallbackDollarValue = Math.round(points * 10);
+  const dollarValue =
+    dollarValueState?.formatted ?? `${dollarValueState?.currency ?? "$"}${fallbackDollarValue}`;
 
 
   const activeTab = TABS.find((tab) => {
@@ -128,10 +107,11 @@ export default function StudentDashboardShell({
               ) : (
                 <div className="relative size-20 rounded-full overflow-hidden border-2 border-white shadow-md shrink-0">
                   <Image
-                    src={profile?.avatar || "/images/icons/default-avatar.png"}
+                    src={profile?.avatar || "/images/icons/default-avatar.svg"}
                     alt={profile?.full_name || "Student"}
                     fill
                     className="object-cover"
+                    onError={(e) => { (e.target as HTMLImageElement).src = "/images/icons/default-avatar.svg"; }}
                   />
                 </div>
               )}

@@ -40,6 +40,15 @@ import type {
 const BASE = "/panel/dashboard";
 const CONTENT_BASE = "/panel/student-content";
 
+/**
+ * The backend sometimes returns a `/getDefaultAvatar` URL that the Next.js
+ * image optimizer cannot process (500 upstream error). Strip these and let
+ * components use their local fallback image instead.
+ */
+function sanitizeAvatarUrl(url: string): string {
+  return url.includes("getDefaultAvatar") ? "" : url;
+}
+
 const CART_BASE = "/cart";
 
 type RawFinancialPurchase = {
@@ -294,7 +303,7 @@ const mapStudentCourse = (item: unknown, index: number): StudentCourse => {
     image: asString(row.image || row.course_image),
     teacher: {
       name: asString(teacher.name || teacher.full_name || teacher.title || "Instructor"),
-      image: asString(teacher.image || teacher.avatar || ""),
+      image: sanitizeAvatarUrl(asString(teacher.image || teacher.avatar || "")),
     },
     category: asString(row.category || row.course_category || "COURSE"),
     duration: row.duration === null || row.duration === undefined ? null : readNumber(row.duration),
@@ -317,7 +326,7 @@ const mapStudentCourse = (item: unknown, index: number): StudentCourse => {
     instructor: {
       id: readNumber(teacher.id),
       full_name: asString(teacher.full_name || teacher.name || "Instructor"),
-      avatar: asString(teacher.avatar || teacher.image || ""),
+      avatar: sanitizeAvatarUrl(asString(teacher.avatar || teacher.image || "")),
       title: asString(teacher.title) || null,
     },
     description: asString(row.description),
@@ -418,7 +427,9 @@ export const getAcademicRecords = async (): Promise<AcademicRecords> => {
 
 export const getStudentProfile = async (): Promise<StudentProfile> => {
   const res = await api.get(`${BASE}/profile`);
-  return res.data.data.profile || res.data.data;
+  const profile = res.data.data.profile || res.data.data;
+  if (profile?.avatar) profile.avatar = sanitizeAvatarUrl(profile.avatar);
+  return profile;
 };
 
 export const getStudentCheckout = async (
@@ -502,17 +513,48 @@ export const getLeaderboard = async (): Promise<LeaderboardResponse> => {
     const data = extractData<unknown>(res.data);
     const root = asRecord(data);
 
-    const rawEntries = Array.isArray(root.entries) ? root.entries : Array.isArray(data) ? data as unknown[] : [];
+    const rawEntries = Array.isArray(root.leaderboard)
+      ? root.leaderboard
+      : Array.isArray(root.entries)
+        ? root.entries
+        : Array.isArray(data)
+          ? (data as unknown[])
+          : [];
+
+    const currentWeek = asRecord(root.current_week);
+    const formatWeekDate = (value: unknown): string => {
+      const source = asString(value);
+      if (!source) return "";
+
+      const date = new Date(source);
+      if (Number.isNaN(date.getTime())) return source;
+
+      return date.toLocaleDateString("en-US", {
+        day: "numeric",
+        month: "short",
+      });
+    };
+
+    const weekStart = formatWeekDate(currentWeek.week_start);
+    const weekEnd = formatWeekDate(currentWeek.week_end);
+    const dateRange =
+      root.date_range && asString(root.date_range)
+        ? asString(root.date_range)
+        : weekStart && weekEnd
+          ? `${weekStart} - ${weekEnd}`
+          : null;
 
     const entries = rawEntries.map((item: unknown, idx: number) => {
       const r = asRecord(item);
       return {
         user_id: Number(r.user_id ?? r.id ?? idx),
         full_name: asString(r.full_name ?? r.name ?? "Student"),
-        avatar: asString(r.avatar ?? r.image ?? ""),
+        avatar: sanitizeAvatarUrl(asString(r.avatar ?? r.image ?? "")),
         rank: Number(r.rank ?? idx + 1),
-        coins: Number(r.coins ?? 0),
-        badges_count: Number(r.badges_count ?? 0),
+        coins: Number(r.coins ?? r.total_points ?? 0),
+        stars: Number(r.stars ?? r.total_stars ?? r.badges_count ?? 0),
+        hourly_rate: Number(r.hourly_rate ?? r.dollar_value ?? 0),
+        badges_count: Number(r.badges_count ?? r.total_stars ?? 0),
         completed_courses: Number(r.completed_courses ?? r.courses_count ?? 0),
         is_current_user: Boolean(r.is_current_user ?? false),
       };
@@ -520,10 +562,15 @@ export const getLeaderboard = async (): Promise<LeaderboardResponse> => {
 
     return {
       entries,
-      current_user_rank: root.current_user_rank ? Number(root.current_user_rank) : null,
-      total_students: Number(root.total_students ?? entries.length),
+      current_user_rank:
+        root.current_user_rank != null
+          ? Number(root.current_user_rank)
+          : root.user_rank != null
+            ? Number(root.user_rank)
+            : null,
+      total_students: Number(root.total_students ?? root.total_participants ?? entries.length),
       course_name: root.course_name ? asString(root.course_name) : null,
-      date_range: root.date_range ? asString(root.date_range) : null,
+      date_range: dateRange,
     };
   } catch {
     // Return empty leaderboard on error
@@ -916,6 +963,11 @@ export const getStarsHistory = async (): Promise<StarsHistory> => {
     const res = await api.get(`${BASE}/stars-history`);
     const data = extractData<unknown>(res.data);
     const root = asRecord(data);
+    const balance = asRecord(root.balance);
+
+    const totalStars = readNumber(
+      balance.stars ?? root.total_stars ?? root.student_stars ?? root.stars ?? 0
+    );
 
     const transactions = Array.isArray(root.transactions)
       ? root.transactions.map((item: unknown) => {
@@ -932,11 +984,17 @@ export const getStarsHistory = async (): Promise<StarsHistory> => {
       : [];
 
     return {
-      total_stars: readNumber(root.total_stars || root.student_stars || root.stars || 0),
+      balance: {
+        stars: totalStars,
+      },
+      total_stars: totalStars,
       transactions,
     };
   } catch {
     return {
+      balance: {
+        stars: 0,
+      },
       total_stars: 0,
       transactions: [],
     };
@@ -980,9 +1038,15 @@ export const convertCoinsToTickets = async (
 
 export const getStudentDollarValue = async (): Promise<StudentDollarValue> => {
   try {
-    const res = await api.get(`${BASE}/dollar-value`);
+    const res = await api.get(`${BASE}/hourly-rate`);
     const data = extractData<unknown>(res.data);
     const root = asRecord(data);
+
+    const hourlyRate = readNumber(
+      root.hourly_rate ?? root.total_dollar_value ?? root.total_value ?? 0
+    );
+    const currency = asString(root.currency || "$") || "$";
+    const formatted = asString(root.formatted || `${currency}${hourlyRate.toFixed(2)}`);
 
     const breakdown = Array.isArray(root.breakdown)
       ? root.breakdown.map((item: unknown) => {
@@ -996,8 +1060,10 @@ export const getStudentDollarValue = async (): Promise<StudentDollarValue> => {
       : [];
 
     return {
-      total_dollar_value: readNumber(root.total_dollar_value || root.total_value || 0),
-      currency: asString(root.currency || "USD") || "USD",
+      hourly_rate: hourlyRate,
+      formatted,
+      total_dollar_value: hourlyRate,
+      currency,
       badges_value: readNumber(root.badges_value || 0),
       certificates_value: readNumber(root.certificates_value || 0),
       courses_completed_value: readNumber(root.courses_completed_value || 0),
@@ -1010,8 +1076,10 @@ export const getStudentDollarValue = async (): Promise<StudentDollarValue> => {
     };
   } catch {
     return {
+      hourly_rate: 0,
+      formatted: "$0.00",
       total_dollar_value: 0,
-      currency: "USD",
+      currency: "$",
       badges_value: 0,
       certificates_value: 0,
       courses_completed_value: 0,
@@ -1087,7 +1155,7 @@ export const getAchievementsSummary = async (): Promise<AchievementsSummary> => 
         milestone_bonus_points: 30,
         recent_activity: [],
       },
-      stars: { total_stars: 0, transactions: [] },
+      stars: { balance: { stars: 0 }, total_stars: 0, transactions: [] },
       coins_tickets: {
         coin_balance: 0,
         ticket_balance: 0,

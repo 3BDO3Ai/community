@@ -157,7 +157,7 @@ export function PurchaseCourseModal({
                       hasDiscount ? 'text-primary' : 'text-slate-900'
                     )}
                   >
-                    {displayPrice !== undefined ? `$${displayPrice}` : ''}
+                    {displayPrice != null ? `$${displayPrice}` : ''}
                   </span>
                 </>
               )}

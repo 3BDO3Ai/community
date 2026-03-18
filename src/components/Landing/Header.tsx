@@ -17,6 +17,7 @@ import UserMenu from "@/components/shared/UserMenu"
 export const navItems = [
   { key: "home", to: "/" },
   { key: "courses", to: "/courses" },
+  { key: "community", to: "/community" },
   { key: "instructor", to: "/instructor" },
   { key: "about", to: "/about" },
   { key: "careers", to: "/careers" }

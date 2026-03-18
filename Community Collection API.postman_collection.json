@@ -1,0 +1,1234 @@
+{
+  "info": {
+    "_postman_id": "85d51a9d-4d0f-48c3-b40d-12d48235eb3e",
+    "name": "Community Collection API",
+    "description": "Complete Community Collection API endpoints for forum/channels feature with 35 endpoints",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "53190425",
+    "_collection_link": "https://go.postman.co/collection/38310709-85d51a9d-4d0f-48c3-b40d-12d48235eb3e?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "User Endpoints",
+      "item": [
+        {
+          "name": "Feed & Discovery",
+          "item": [
+            {
+              "name": "Get Community Feed",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/panel/community/feed?sort=recent&tags[]=HVAC&tags[]=BMS&post_type=question&page=1&per_page=15",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "panel",
+                    "community",
+                    "feed"
+                  ],
+                  "query": [
+                    {
+                      "key": "sort",
+                      "value": "recent",
+                      "description": "recent|popular|most_helpful|unanswered|answered"
+                    },
+                    {
+                      "key": "tags[]",
+                      "value": "HVAC"
+                    },
+                    {
+                      "key": "tags[]",
+                      "value": "BMS"
+                    },
+                    {
+                      "key": "post_type",
+                      "value": "question",
+                      "description": "question|discussion|showcase"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "per_page",
+                      "value": "15"
+                    }
+                  ]
+                },
+                "description": "Get community homepage feed with filtering options"
+              },
+              "response": []
+            },
+            {
+              "name": "Get Featured Channels",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/panel/community/featured-channels",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "panel",
+                    "community",
+                    "featured-channels"
+                  ]
+                },
+                "description": "Get featured channels for sidebar display"
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Channels",
+          "item": [
+            {
+              "name": "List All Channels",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/panel/community/channels?discipline=mechanical-engineering&search=HVAC&page=1&per_page=12",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "panel",
+                    "community",
+                    "channels"
+                  ],
+                  "query": [
+                    {
+                      "key": "discipline",
+                      "value": "mechanical-engineering"
+                    },
+                    {
+                      "key": "search",
+                      "value": "HVAC"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "per_page",
+                      "value": "12"
+                    }
+                  ]
+                },
+                "description": "List all available channels with discipline and search filtering"
+              },
+              "response": []
+            },
+            {
+              "name": "Get Channel Details",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/panel/community/channels/hvac-systems",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "panel",
+                    "community",
+                    "channels",
+                    "hvac-systems"
+                  ]
+                },
+                "description": "Get channel details including tracks, topics, and statistics"
+              },
+              "response": []
+            },
+            {
+              "name": "Get Channel Posts",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/panel/community/channels/hvac-systems/posts?topic=1&track=1&sort=recent&type=question&page=1&per_page=15",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "panel",
+                    "community",
+                    "channels",
+                    "hvac-systems",
+                    "posts"
+                  ],
+                  "query": [
+                    {
+                      "key": "topic",
+                      "value": "1"
+                    },
+                    {
+                      "key": "track",
+                      "value": "1"
+                    },
+                    {
+                      "key": "sort",
+                      "value": "recent"
+                    },
+                    {
+                      "key": "type",
+                      "value": "question"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "per_page",
+                      "value": "15"
+                    }
+                  ]
+                },
+                "description": "Get posts within a specific channel with filters"
+              },
+              "response": []
+            },
+            {
+              "name": "Join Channel",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/panel/community/channels/5/join",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "panel",
+                    "community",
+                    "channels",
+                    "5",
+                    "join"
+                  ]
+                },
+                "description": "Join a channel (explicit membership)"
+              },
+              "response": []
+            },
+            {
+              "name": "Leave Channel",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/panel/community/channels/5/leave",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "panel",
+                    "community",
+                    "channels",
+                    "5",
+                    "leave"
+                  ]
+                },
+                "description": "Leave a channel"
+              },
+              "response": []
+            },
+            {
+              "name": "Get Channel Members",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/panel/community/channels/hvac-systems/members?sort=recent_joins&page=1&per_page=20",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "panel",
+                    "community",
+                    "channels",
+                    "hvac-systems",
+                    "members"
+                  ],
+                  "query": [
+                    {
+                      "key": "sort",
+                      "value": "recent_joins"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "per_page",
+                      "value": "20"
+                    }
+                  ]
+                },
+                "description": "Get channel members list"
+              },
+              "response": []
+            },
+            {
+              "name": "Get Top Contributors",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/panel/community/channels/hvac-systems/top-contributors",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "panel",
+                    "community",
+                    "channels",
+                    "hvac-systems",
+                    "top-contributors"
+                  ]
+                },
+                "description": "Get top 5 contributors for a channel"
+              },
+              "response": []
+            },
+            {
+              "name": "Get Channel Activity",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/panel/community/channels/hvac-systems/activity",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "panel",
+                    "community",
+                    "channels",
+                    "hvac-systems",
+                    "activity"
+                  ]
+                },
+                "description": "Get channel activity statistics"
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Posts",
+          "item": [
+            {
+              "name": "Get Post Details",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/panel/community/posts/123",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "panel",
+                    "community",
+                    "posts",
+                    "123"
+                  ]
+                },
+                "description": "Get single post details with all comments"
+              },
+              "response": []
+            },
+            {
+              "name": "Create Post",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"Best practices for FEA mesh convergence\",\n  \"description\": \"I'm working on my final year project and need help with mesh convergence in ANSYS. What are the best practices to ensure accurate results?\",\n  \"channel_id\": 5,\n  \"type\": \"question\",\n  \"track_id\": 1,\n  \"topic_id\": 3,\n  \"tags\": [\"FEA\", \"ANSYS\", \"Mesh\"],\n  \"attachments\": []\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/panel/community/posts",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "panel",
+                    "community",
+                    "posts"
+                  ]
+                },
+                "description": "Create a new community post"
+              },
+              "response": []
+            },
+            {
+              "name": "Update Post",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"Updated: Best practices for FEA mesh convergence\",\n  \"description\": \"I'm working on my final year project and need help with mesh convergence in ANSYS. What are the best practices to ensure accurate results? I've tried several approaches but still getting inconsistent results.\",\n  \"tags\": [\"FEA\", \"ANSYS\", \"Mesh\", \"Convergence\"]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/panel/community/posts/123",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "panel",
+                    "community",
+                    "posts",
+                    "123"
+                  ]
+                },
+                "description": "Update own post"
+              },
+              "response": []
+            },
+            {
+              "name": "Delete Post",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/panel/community/posts/123",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "panel",
+                    "community",
+                    "posts",
+                    "123"
+                  ]
+                },
+                "description": "Delete own post (or admin can delete any)"
+              },
+              "response": []
+            },
+            {
+              "name": "Like Post",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/panel/community/posts/123/like",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "panel",
+                    "community",
+                    "posts",
+                    "123",
+                    "like"
+                  ]
+                },
+                "description": "Toggle like on a post"
+              },
+              "response": []
+            },
+            {
+              "name": "Bookmark Post",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/panel/community/posts/123/bookmark",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "panel",
+                    "community",
+                    "posts",
+                    "123",
+                    "bookmark"
+                  ]
+                },
+                "description": "Toggle bookmark on a post"
+              },
+              "response": []
+            },
+            {
+              "name": "Report Post",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"reason\": \"spam\",\n  \"description\": \"This post appears to be promotional spam content\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/panel/community/posts/123/report",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "panel",
+                    "community",
+                    "posts",
+                    "123",
+                    "report"
+                  ]
+                },
+                "description": "Report a post for moderation"
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Comments",
+          "item": [
+            {
+              "name": "Add Comment",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"description\": \"Have you tried using adaptive meshing? It can significantly improve convergence. Also, make sure to check the mesh quality metrics before running the analysis.\",\n  \"parent_id\": null,\n  \"attach\": null\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/panel/community/posts/123/comments",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "panel",
+                    "community",
+                    "posts",
+                    "123",
+                    "comments"
+                  ]
+                },
+                "description": "Add a comment/answer to a post"
+              },
+              "response": []
+            },
+            {
+              "name": "Update Comment",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"description\": \"Have you tried using adaptive meshing? It can significantly improve convergence. Also, make sure to check the mesh quality metrics before running the analysis. I recommend starting with a coarse mesh and gradually refining.\n\nAdditional tips:\n- Use hexahedral elements when possible\n- Check aspect ratios\n- Verify boundary conditions\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/panel/community/comments/456",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "panel",
+                    "community",
+                    "comments",
+                    "456"
+                  ]
+                },
+                "description": "Update own comment"
+              },
+              "response": []
+            },
+            {
+              "name": "Delete Comment",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/panel/community/comments/456",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "panel",
+                    "community",
+                    "comments",
+                    "456"
+                  ]
+                },
+                "description": "Delete own comment"
+              },
+              "response": []
+            },
+            {
+              "name": "Like Comment",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/panel/community/comments/456/like",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "panel",
+                    "community",
+                    "comments",
+                    "456",
+                    "like"
+                  ]
+                },
+                "description": "Toggle like on a comment"
+              },
+              "response": []
+            },
+            {
+              "name": "Mark as Solution",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/panel/community/comments/456/mark-solution",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "panel",
+                    "community",
+                    "comments",
+                    "456",
+                    "mark-solution"
+                  ]
+                },
+                "description": "Mark comment as solution (post author only, questions only)"
+              },
+              "response": []
+            },
+            {
+              "name": "Pin Comment",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/panel/community/comments/456/pin",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "panel",
+                    "community",
+                    "comments",
+                    "456",
+                    "pin"
+                  ]
+                },
+                "description": "Pin/unpin a comment (post author or admin)"
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Search & Discovery",
+          "item": [
+            {
+              "name": "Global Search",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/panel/community/search?query=FEA&type=all&page=1&per_page=15",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "panel",
+                    "community",
+                    "search"
+                  ],
+                  "query": [
+                    {
+                      "key": "query",
+                      "value": "FEA"
+                    },
+                    {
+                      "key": "type",
+                      "value": "all"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "per_page",
+                      "value": "15"
+                    }
+                  ]
+                },
+                "description": "Global search across posts and channels"
+              },
+              "response": []
+            },
+            {
+              "name": "Get Tags",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/panel/community/tags?search=HVAC",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "panel",
+                    "community",
+                    "tags"
+                  ],
+                  "query": [
+                    {
+                      "key": "search",
+                      "value": "HVAC"
+                    }
+                  ]
+                },
+                "description": "Get available tags with post counts"
+              },
+              "response": []
+            },
+            {
+              "name": "Get My Posts",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/panel/community/my-posts?status=all&page=1&per_page=15",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "panel",
+                    "community",
+                    "my-posts"
+                  ],
+                  "query": [
+                    {
+                      "key": "status",
+                      "value": "all"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "per_page",
+                      "value": "15"
+                    }
+                  ]
+                },
+                "description": "Get logged-in panel's posts"
+              },
+              "response": []
+            },
+            {
+              "name": "Get My Bookmarks",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/panel/community/my-bookmarks?page=1&per_page=15",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "panel",
+                    "community",
+                    "my-bookmarks"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "per_page",
+                      "value": "15"
+                    }
+                  ]
+                },
+                "description": "Get panel's bookmarked posts"
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Notifications",
+          "item": [
+            {
+              "name": "Get Notifications",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/panel/community/notifications?type=all&unread=false&page=1&per_page=20",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "panel",
+                    "community",
+                    "notifications"
+                  ],
+                  "query": [
+                    {
+                      "key": "type",
+                      "value": "all"
+                    },
+                    {
+                      "key": "unread",
+                      "value": "false"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "per_page",
+                      "value": "20"
+                    }
+                  ]
+                },
+                "description": "Get community notifications"
+              },
+              "response": []
+            },
+            {
+              "name": "Mark Notification Read",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/panel/community/notifications/789/mark-read",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "panel",
+                    "community",
+                    "notifications",
+                    "789",
+                    "mark-read"
+                  ]
+                },
+                "description": "Mark a notification as read"
+              },
+              "response": []
+            },
+            {
+              "name": "Mark All Read",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/panel/community/notifications/mark-all-read",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "panel",
+                    "community",
+                    "notifications",
+                    "mark-all-read"
+                  ]
+                },
+                "description": "Mark all notifications as read"
+              },
+              "response": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Admin Endpoints",
+      "item": [
+        {
+          "name": "Post Moderation",
+          "item": [
+            {
+              "name": "Get All Posts (Moderation)",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/admin/community/posts?status=flagged&channel_id=5&reported_only=true&page=1&per_page=20",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "community",
+                    "posts"
+                  ],
+                  "query": [
+                    {
+                      "key": "status",
+                      "value": "flagged"
+                    },
+                    {
+                      "key": "channel_id",
+                      "value": "5"
+                    },
+                    {
+                      "key": "reported_only",
+                      "value": "true"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "per_page",
+                      "value": "20"
+                    }
+                  ]
+                },
+                "description": "Get all posts with moderation filters"
+              },
+              "response": []
+            },
+            {
+              "name": "Delete Post (Admin)",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"reason\": \"spam\",\n  \"notify_panel\": true,\n  \"message\": \"Your post was removed because it violates community guidelines. Please refrain from posting promotional content.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/admin/community/posts/123",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "community",
+                    "posts",
+                    "123"
+                  ]
+                },
+                "description": "Remove a post (admin only)"
+              },
+              "response": []
+            },
+            {
+              "name": "Delete Comment (Admin)",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"reason\": \"inappropriate_content\",\n  \"notify_panel\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/admin/community/comments/456",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "community",
+                    "comments",
+                    "456"
+                  ]
+                },
+                "description": "Remove a comment (admin only)"
+              },
+              "response": []
+            },
+            {
+              "name": "Flag Post",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"reason\": \"needs_review\",\n  \"notes\": \"Multiple panel reports received for this post\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/admin/community/posts/123/flag",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "community",
+                    "posts",
+                    "123",
+                    "flag"
+                  ]
+                },
+                "description": "Flag a post for review (admin only)"
+              },
+              "response": []
+            },
+            {
+              "name": "Unflag Post",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"notes\": \"Reviewed and approved - no violations found\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/admin/community/posts/123/unflag",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "community",
+                    "posts",
+                    "123",
+                    "unflag"
+                  ]
+                },
+                "description": "Remove flag from a post (admin only)"
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Report Management",
+          "item": [
+            {
+              "name": "Get Reports",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/admin/community/reports?status=pending&type=post&page=1&per_page=20",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "community",
+                    "reports"
+                  ],
+                  "query": [
+                    {
+                      "key": "status",
+                      "value": "pending"
+                    },
+                    {
+                      "key": "type",
+                      "value": "post"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "per_page",
+                      "value": "20"
+                    }
+                  ]
+                },
+                "description": "Get all panel-submitted reports"
+              },
+              "response": []
+            },
+            {
+              "name": "Resolve Report",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"action\": \"removed\",\n  \"notes\": \"Post removed for violating spam policy\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/admin/community/reports/999/resolve",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "community",
+                    "reports",
+                    "999",
+                    "resolve"
+                  ]
+                },
+                "description": "Resolve a report (admin only)"
+              },
+              "response": []
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "auth": {
+    "type": "apikey",
+    "apikey": [
+      {
+        "key": "value",
+        "value": "{{apiKey}}",
+        "type": "string"
+      },
+      {
+        "key": "key",
+        "value": "x-api-key",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://admin.delveng.com",
+      "type": "string"
+    },
+    {
+      "key": "apiKey",
+      "value": "28256581897442759569065762791816",
+      "type": "string"
+    }
+  ]
+}

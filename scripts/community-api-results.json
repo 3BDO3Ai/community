@@ -1,0 +1,3251 @@
+[
+  {
+    "name": "Get Community Feed",
+    "method": "GET",
+    "url": "https://admin.delveng.com/api/development/panel/community/feed?sort=recent&per_page=15&page=1",
+    "status": 500,
+    "ok": false,
+    "duration": 1051,
+    "body": {
+      "message": "Call to undefined function App\\Http\\Controllers\\Api\\Panel\\timeDifference()",
+      "exception": "Error",
+      "file": "/www/wwwroot/admin.delveng.com/app/Http/Controllers/Api/Panel/CommunityController.php",
+      "line": 134,
+      "trace": [
+        {
+          "file": "/www/wwwroot/admin.delveng.com/app/Http/Controllers/Api/Panel/CommunityController.php",
+          "line": 62,
+          "function": "formatTopicForList",
+          "class": "App\\Http\\Controllers\\Api\\Panel\\CommunityController",
+          "type": "->"
+        },
+        {
+          "function": "App\\Http\\Controllers\\Api\\Panel\\{closure}",
+          "class": "App\\Http\\Controllers\\Api\\Panel\\CommunityController",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Collections/Arr.php",
+          "line": 560,
+          "function": "array_map"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Collections/Collection.php",
+          "line": 768,
+          "function": "map",
+          "class": "Illuminate\\Support\\Arr",
+          "type": "::"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Database/Eloquent/Collection.php",
+          "line": 341,
+          "function": "map",
+          "class": "Illuminate\\Support\\Collection",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Support/Traits/ForwardsCalls.php",
+          "line": 23,
+          "function": "map",
+          "class": "Illuminate\\Database\\Eloquent\\Collection",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pagination/AbstractPaginator.php",
+          "line": 785,
+          "function": "forwardCallTo",
+          "class": "Illuminate\\Pagination\\AbstractPaginator",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/app/Http/Controllers/Api/Panel/CommunityController.php",
+          "line": 61,
+          "function": "__call",
+          "class": "Illuminate\\Pagination\\AbstractPaginator",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Controller.php",
+          "line": 54,
+          "function": "feed",
+          "class": "App\\Http\\Controllers\\Api\\Panel\\CommunityController",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/ControllerDispatcher.php",
+          "line": 43,
+          "function": "callAction",
+          "class": "Illuminate\\Routing\\Controller",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Route.php",
+          "line": 259,
+          "function": "dispatch",
+          "class": "Illuminate\\Routing\\ControllerDispatcher",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Route.php",
+          "line": 205,
+          "function": "runController",
+          "class": "Illuminate\\Routing\\Route",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Router.php",
+          "line": 798,
+          "function": "run",
+          "class": "Illuminate\\Routing\\Route",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 141,
+          "function": "Illuminate\\Routing\\{closure}",
+          "class": "Illuminate\\Routing\\Router",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/app/Http/Middleware/Api/Authenticate.php",
+          "line": 46,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "App\\Http\\Middleware\\Api\\Authenticate",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/app/Http/Middleware/Api/CheckRestrictionAPI.php",
+          "line": 39,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "App\\Http\\Middleware\\Api\\CheckRestrictionAPI",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/app/Http/Middleware/Api/CheckMaintenance.php",
+          "line": 27,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "App\\Http\\Middleware\\Api\\CheckMaintenance",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/app/Http/Middleware/Api/SetLocale.php",
+          "line": 74,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "App\\Http\\Middleware\\Api\\SetLocale",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/app/Http/Middleware/Api/CheckApiKey.php",
+          "line": 23,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "App\\Http\\Middleware\\Api\\CheckApiKey",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Middleware/SubstituteBindings.php",
+          "line": 50,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "Illuminate\\Routing\\Middleware\\SubstituteBindings",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Middleware/ThrottleRequests.php",
+          "line": 126,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Middleware/ThrottleRequests.php",
+          "line": 57,
+          "function": "handleRequest",
+          "class": "Illuminate\\Routing\\Middleware\\ThrottleRequests",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "Illuminate\\Routing\\Middleware\\ThrottleRequests",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 116,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Router.php",
+          "line": 797,
+          "function": "then",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Router.php",
+          "line": 776,
+          "function": "runRouteWithinStack",
+          "class": "Illuminate\\Routing\\Router",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Router.php",
+          "line": 740,
+          "function": "runRoute",
+          "class": "Illuminate\\Routing\\Router",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Router.php",
+          "line": 729,
+          "function": "dispatchToRoute",
+          "class": "Illuminate\\Routing\\Router",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php",
+          "line": 190,
+          "function": "dispatch",
+          "class": "Illuminate\\Routing\\Router",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 141,
+          "function": "Illuminate\\Foundation\\Http\\{closure}",
+          "class": "Illuminate\\Foundation\\Http\\Kernel",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/barryvdh/laravel-debugbar/src/Middleware/InjectDebugbar.php",
+          "line": 66,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "Barryvdh\\Debugbar\\Middleware\\InjectDebugbar",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TransformsRequest.php",
+          "line": 21,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/ConvertEmptyStringsToNull.php",
+          "line": 31,
+          "function": "handle",
+          "class": "Illuminate\\Foundation\\Http\\Middleware\\TransformsRequest",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "Illuminate\\Foundation\\Http\\Middleware\\ConvertEmptyStringsToNull",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TransformsRequest.php",
+          "line": 21,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TrimStrings.php",
+          "line": 40,
+          "function": "handle",
+          "class": "Illuminate\\Foundation\\Http\\Middleware\\TransformsRequest",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "Illuminate\\Foundation\\Http\\Middleware\\TrimStrings",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/ValidatePostSize.php",
+          "line": 27,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "Illuminate\\Foundation\\Http\\Middleware\\ValidatePostSize",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/PreventRequestsDuringMaintenance.php",
+          "line": 86,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "Illuminate\\Foundation\\Http\\Middleware\\PreventRequestsDuringMaintenance",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/fruitcake/laravel-cors/src/HandleCors.php",
+          "line": 52,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "Fruitcake\\Cors\\HandleCors",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Http/Middleware/TrustProxies.php",
+          "line": 39,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "Illuminate\\Http\\Middleware\\TrustProxies",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 116,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php",
+          "line": 165,
+          "function": "then",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php",
+          "line": 134,
+          "function": "sendRequestThroughRouter",
+          "class": "Illuminate\\Foundation\\Http\\Kernel",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/public/index.php",
+          "line": 51,
+          "function": "handle",
+          "class": "Illuminate\\Foundation\\Http\\Kernel",
+          "type": "->"
+        }
+      ]
+    },
+    "summary": "Call to undefined function App\\Http\\Controllers\\Api\\Panel\\timeDifference()"
+  },
+  {
+    "name": "Get Featured Channels",
+    "method": "GET",
+    "url": "https://admin.delveng.com/api/development/panel/community/featured-channels",
+    "status": 200,
+    "ok": true,
+    "duration": 628,
+    "body": {
+      "data": [
+        {
+          "id": 1,
+          "name": "Lifestyle",
+          "slug": "Lifestyle",
+          "icon": "/store/1/default_images/forums/icons/makeup.png",
+          "description": "Lifestyle is the interests, opinions, behaviours, and behavioural orientations of an individual, group, or culture. The term was introduced by Austrian psychologist Alfred Adler in his 1929 book, The Case of Miss R., with the meaning of \"a person's basic character as established early in childhood\".",
+          "members_count": 0,
+          "is_joined": false
+        },
+        {
+          "id": 5,
+          "name": "Music",
+          "slug": "Music",
+          "icon": "/store/1/default_images/forums/icons/love-song.png",
+          "description": "Discuss music with The World's Top instructors",
+          "members_count": 0,
+          "is_joined": false
+        },
+        {
+          "id": 6,
+          "name": "Marketing",
+          "slug": "Marketing",
+          "icon": "/store/1/default_images/forums/icons/advertising.png",
+          "description": "Marketing is the process of exploring.",
+          "members_count": 0,
+          "is_joined": false
+        }
+      ]
+    },
+    "summary": ""
+  },
+  {
+    "name": "List All Channels",
+    "method": "GET",
+    "url": "https://admin.delveng.com/api/development/panel/community/channels?per_page=12&page=1",
+    "status": 200,
+    "ok": true,
+    "duration": 538,
+    "body": {
+      "data": [
+        {
+          "id": 1,
+          "name": "Lifestyle",
+          "slug": "Lifestyle",
+          "icon": "/store/1/default_images/forums/icons/makeup.png",
+          "description": "Lifestyle is the interests, opinions, behaviours, and behavioural orientations of an individual, group, or culture. The term was introduced by Austrian psychologist Alfred Adler in his 1929 book, The Case of Miss R., with the meaning of \"a person's basic character as established early in childhood\".",
+          "discipline": null,
+          "members_count": 0,
+          "posts_count": 0,
+          "is_joined": false
+        },
+        {
+          "id": 5,
+          "name": "Music",
+          "slug": "Music",
+          "icon": "/store/1/default_images/forums/icons/love-song.png",
+          "description": "Discuss music with The World's Top instructors",
+          "discipline": null,
+          "members_count": 0,
+          "posts_count": 0,
+          "is_joined": false
+        },
+        {
+          "id": 6,
+          "name": "Marketing",
+          "slug": "Marketing",
+          "icon": "/store/1/default_images/forums/icons/advertising.png",
+          "description": "Marketing is the process of exploring.",
+          "discipline": null,
+          "members_count": 0,
+          "posts_count": 0,
+          "is_joined": false
+        }
+      ],
+      "disciplines": [
+        {
+          "id": 0,
+          "name": "All Channels",
+          "slug": "all-channels",
+          "channels_count": 3
+        },
+        {
+          "id": 1,
+          "name": "General Channels",
+          "slug": "general-channels",
+          "channels_count": 0
+        },
+        {
+          "id": 2,
+          "name": "Mechanical Engineering",
+          "slug": "mechanical-engineering",
+          "channels_count": 0
+        },
+        {
+          "id": 3,
+          "name": "Electrical Engineering",
+          "slug": "electrical-engineering",
+          "channels_count": 0
+        },
+        {
+          "id": 4,
+          "name": "Structural Engineering",
+          "slug": "structural-engineering",
+          "channels_count": 0
+        },
+        {
+          "id": 5,
+          "name": "Architecture",
+          "slug": "architecture",
+          "channels_count": 0
+        }
+      ],
+      "meta": {
+        "current_page": 1,
+        "last_page": 1,
+        "per_page": 12,
+        "total": 3
+      }
+    },
+    "summary": ""
+  },
+  {
+    "name": "Get Channel Details",
+    "method": "GET",
+    "url": "https://admin.delveng.com/api/development/panel/community/channels/Lifestyle",
+    "status": 200,
+    "ok": true,
+    "duration": 314,
+    "body": {
+      "data": {
+        "id": 1,
+        "name": "Lifestyle",
+        "slug": "Lifestyle",
+        "icon": "/store/1/default_images/forums/icons/makeup.png",
+        "description": "Lifestyle is the interests, opinions, behaviours, and behavioural orientations of an individual, group, or culture. The term was introduced by Austrian psychologist Alfred Adler in his 1929 book, The Case of Miss R., with the meaning of \"a person's basic character as established early in childhood\".",
+        "discipline": null,
+        "members_count": 0,
+        "posts_count": 0,
+        "questions_count": 0,
+        "discussions_count": 0,
+        "showcases_count": 0,
+        "is_joined": false,
+        "topics": [],
+        "tracks": []
+      }
+    },
+    "summary": ""
+  },
+  {
+    "name": "Get Channel Posts",
+    "method": "GET",
+    "url": "https://admin.delveng.com/api/development/panel/community/channels/Lifestyle/posts?sort=recent&per_page=15&page=1",
+    "status": 200,
+    "ok": true,
+    "duration": 295,
+    "body": {
+      "data": [],
+      "meta": {
+        "current_page": 1,
+        "last_page": 1,
+        "total": 0
+      }
+    },
+    "summary": ""
+  },
+  {
+    "name": "Get Channel Members",
+    "method": "GET",
+    "url": "https://admin.delveng.com/api/development/panel/community/channels/Lifestyle/members?sort=recent_joins&per_page=20&page=1",
+    "status": 200,
+    "ok": true,
+    "duration": 448,
+    "body": {
+      "data": [],
+      "meta": {
+        "current_page": 1,
+        "total": 0
+      }
+    },
+    "summary": ""
+  },
+  {
+    "name": "Get Top Contributors",
+    "method": "GET",
+    "url": "https://admin.delveng.com/api/development/panel/community/channels/Lifestyle/top-contributors",
+    "status": 200,
+    "ok": true,
+    "duration": 479,
+    "body": {
+      "data": []
+    },
+    "summary": ""
+  },
+  {
+    "name": "Get Channel Activity",
+    "method": "GET",
+    "url": "https://admin.delveng.com/api/development/panel/community/channels/Lifestyle/activity",
+    "status": 200,
+    "ok": true,
+    "duration": 524,
+    "body": {
+      "total_posts": 0,
+      "questions": 0,
+      "discussions": 0,
+      "showcases": 0,
+      "total_members": 0
+    },
+    "summary": ""
+  },
+  {
+    "name": "Join Channel",
+    "method": "POST",
+    "url": "https://admin.delveng.com/api/development/panel/community/channels/1/join",
+    "status": 500,
+    "ok": false,
+    "duration": 480,
+    "body": {
+      "message": "Attempt to read property \"id\" on null",
+      "exception": "ErrorException",
+      "file": "/www/wwwroot/admin.delveng.com/app/Http/Controllers/Api/Panel/CommunityChannelController.php",
+      "line": 178,
+      "trace": [
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Foundation/Bootstrap/HandleExceptions.php",
+          "line": 270,
+          "function": "handleError",
+          "class": "Illuminate\\Foundation\\Bootstrap\\HandleExceptions",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/app/Http/Controllers/Api/Panel/CommunityChannelController.php",
+          "line": 178,
+          "function": "Illuminate\\Foundation\\Bootstrap\\{closure}",
+          "class": "Illuminate\\Foundation\\Bootstrap\\HandleExceptions",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Controller.php",
+          "line": 54,
+          "function": "join",
+          "class": "App\\Http\\Controllers\\Api\\Panel\\CommunityChannelController",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/ControllerDispatcher.php",
+          "line": 43,
+          "function": "callAction",
+          "class": "Illuminate\\Routing\\Controller",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Route.php",
+          "line": 259,
+          "function": "dispatch",
+          "class": "Illuminate\\Routing\\ControllerDispatcher",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Route.php",
+          "line": 205,
+          "function": "runController",
+          "class": "Illuminate\\Routing\\Route",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Router.php",
+          "line": 798,
+          "function": "run",
+          "class": "Illuminate\\Routing\\Route",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 141,
+          "function": "Illuminate\\Routing\\{closure}",
+          "class": "Illuminate\\Routing\\Router",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/app/Http/Middleware/Api/Authenticate.php",
+          "line": 46,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "App\\Http\\Middleware\\Api\\Authenticate",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/app/Http/Middleware/Api/CheckRestrictionAPI.php",
+          "line": 39,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "App\\Http\\Middleware\\Api\\CheckRestrictionAPI",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/app/Http/Middleware/Api/CheckMaintenance.php",
+          "line": 27,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "App\\Http\\Middleware\\Api\\CheckMaintenance",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/app/Http/Middleware/Api/SetLocale.php",
+          "line": 74,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "App\\Http\\Middleware\\Api\\SetLocale",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/app/Http/Middleware/Api/CheckApiKey.php",
+          "line": 23,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "App\\Http\\Middleware\\Api\\CheckApiKey",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Middleware/SubstituteBindings.php",
+          "line": 50,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "Illuminate\\Routing\\Middleware\\SubstituteBindings",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Middleware/ThrottleRequests.php",
+          "line": 126,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Middleware/ThrottleRequests.php",
+          "line": 57,
+          "function": "handleRequest",
+          "class": "Illuminate\\Routing\\Middleware\\ThrottleRequests",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "Illuminate\\Routing\\Middleware\\ThrottleRequests",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 116,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Router.php",
+          "line": 797,
+          "function": "then",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Router.php",
+          "line": 776,
+          "function": "runRouteWithinStack",
+          "class": "Illuminate\\Routing\\Router",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Router.php",
+          "line": 740,
+          "function": "runRoute",
+          "class": "Illuminate\\Routing\\Router",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Router.php",
+          "line": 729,
+          "function": "dispatchToRoute",
+          "class": "Illuminate\\Routing\\Router",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php",
+          "line": 190,
+          "function": "dispatch",
+          "class": "Illuminate\\Routing\\Router",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 141,
+          "function": "Illuminate\\Foundation\\Http\\{closure}",
+          "class": "Illuminate\\Foundation\\Http\\Kernel",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/barryvdh/laravel-debugbar/src/Middleware/InjectDebugbar.php",
+          "line": 66,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "Barryvdh\\Debugbar\\Middleware\\InjectDebugbar",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TransformsRequest.php",
+          "line": 21,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/ConvertEmptyStringsToNull.php",
+          "line": 31,
+          "function": "handle",
+          "class": "Illuminate\\Foundation\\Http\\Middleware\\TransformsRequest",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "Illuminate\\Foundation\\Http\\Middleware\\ConvertEmptyStringsToNull",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TransformsRequest.php",
+          "line": 21,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TrimStrings.php",
+          "line": 40,
+          "function": "handle",
+          "class": "Illuminate\\Foundation\\Http\\Middleware\\TransformsRequest",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "Illuminate\\Foundation\\Http\\Middleware\\TrimStrings",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/ValidatePostSize.php",
+          "line": 27,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "Illuminate\\Foundation\\Http\\Middleware\\ValidatePostSize",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/PreventRequestsDuringMaintenance.php",
+          "line": 86,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "Illuminate\\Foundation\\Http\\Middleware\\PreventRequestsDuringMaintenance",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/fruitcake/laravel-cors/src/HandleCors.php",
+          "line": 52,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "Fruitcake\\Cors\\HandleCors",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Http/Middleware/TrustProxies.php",
+          "line": 39,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "Illuminate\\Http\\Middleware\\TrustProxies",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 116,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php",
+          "line": 165,
+          "function": "then",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php",
+          "line": 134,
+          "function": "sendRequestThroughRouter",
+          "class": "Illuminate\\Foundation\\Http\\Kernel",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/public/index.php",
+          "line": 51,
+          "function": "handle",
+          "class": "Illuminate\\Foundation\\Http\\Kernel",
+          "type": "->"
+        }
+      ]
+    },
+    "summary": "Attempt to read property \"id\" on null"
+  },
+  {
+    "name": "Leave Channel",
+    "method": "POST",
+    "url": "https://admin.delveng.com/api/development/panel/community/channels/1/leave",
+    "status": 500,
+    "ok": false,
+    "duration": 563,
+    "body": {
+      "message": "Attempt to read property \"id\" on null",
+      "exception": "ErrorException",
+      "file": "/www/wwwroot/admin.delveng.com/app/Http/Controllers/Api/Panel/CommunityChannelController.php",
+      "line": 209,
+      "trace": [
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Foundation/Bootstrap/HandleExceptions.php",
+          "line": 270,
+          "function": "handleError",
+          "class": "Illuminate\\Foundation\\Bootstrap\\HandleExceptions",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/app/Http/Controllers/Api/Panel/CommunityChannelController.php",
+          "line": 209,
+          "function": "Illuminate\\Foundation\\Bootstrap\\{closure}",
+          "class": "Illuminate\\Foundation\\Bootstrap\\HandleExceptions",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Controller.php",
+          "line": 54,
+          "function": "leave",
+          "class": "App\\Http\\Controllers\\Api\\Panel\\CommunityChannelController",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/ControllerDispatcher.php",
+          "line": 43,
+          "function": "callAction",
+          "class": "Illuminate\\Routing\\Controller",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Route.php",
+          "line": 259,
+          "function": "dispatch",
+          "class": "Illuminate\\Routing\\ControllerDispatcher",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Route.php",
+          "line": 205,
+          "function": "runController",
+          "class": "Illuminate\\Routing\\Route",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Router.php",
+          "line": 798,
+          "function": "run",
+          "class": "Illuminate\\Routing\\Route",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 141,
+          "function": "Illuminate\\Routing\\{closure}",
+          "class": "Illuminate\\Routing\\Router",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/app/Http/Middleware/Api/Authenticate.php",
+          "line": 46,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "App\\Http\\Middleware\\Api\\Authenticate",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/app/Http/Middleware/Api/CheckRestrictionAPI.php",
+          "line": 39,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "App\\Http\\Middleware\\Api\\CheckRestrictionAPI",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/app/Http/Middleware/Api/CheckMaintenance.php",
+          "line": 27,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "App\\Http\\Middleware\\Api\\CheckMaintenance",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/app/Http/Middleware/Api/SetLocale.php",
+          "line": 74,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "App\\Http\\Middleware\\Api\\SetLocale",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/app/Http/Middleware/Api/CheckApiKey.php",
+          "line": 23,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "App\\Http\\Middleware\\Api\\CheckApiKey",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Middleware/SubstituteBindings.php",
+          "line": 50,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "Illuminate\\Routing\\Middleware\\SubstituteBindings",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Middleware/ThrottleRequests.php",
+          "line": 126,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Middleware/ThrottleRequests.php",
+          "line": 57,
+          "function": "handleRequest",
+          "class": "Illuminate\\Routing\\Middleware\\ThrottleRequests",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "Illuminate\\Routing\\Middleware\\ThrottleRequests",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 116,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Router.php",
+          "line": 797,
+          "function": "then",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Router.php",
+          "line": 776,
+          "function": "runRouteWithinStack",
+          "class": "Illuminate\\Routing\\Router",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Router.php",
+          "line": 740,
+          "function": "runRoute",
+          "class": "Illuminate\\Routing\\Router",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Router.php",
+          "line": 729,
+          "function": "dispatchToRoute",
+          "class": "Illuminate\\Routing\\Router",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php",
+          "line": 190,
+          "function": "dispatch",
+          "class": "Illuminate\\Routing\\Router",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 141,
+          "function": "Illuminate\\Foundation\\Http\\{closure}",
+          "class": "Illuminate\\Foundation\\Http\\Kernel",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/barryvdh/laravel-debugbar/src/Middleware/InjectDebugbar.php",
+          "line": 66,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "Barryvdh\\Debugbar\\Middleware\\InjectDebugbar",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TransformsRequest.php",
+          "line": 21,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/ConvertEmptyStringsToNull.php",
+          "line": 31,
+          "function": "handle",
+          "class": "Illuminate\\Foundation\\Http\\Middleware\\TransformsRequest",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "Illuminate\\Foundation\\Http\\Middleware\\ConvertEmptyStringsToNull",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TransformsRequest.php",
+          "line": 21,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TrimStrings.php",
+          "line": 40,
+          "function": "handle",
+          "class": "Illuminate\\Foundation\\Http\\Middleware\\TransformsRequest",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "Illuminate\\Foundation\\Http\\Middleware\\TrimStrings",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/ValidatePostSize.php",
+          "line": 27,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "Illuminate\\Foundation\\Http\\Middleware\\ValidatePostSize",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/PreventRequestsDuringMaintenance.php",
+          "line": 86,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "Illuminate\\Foundation\\Http\\Middleware\\PreventRequestsDuringMaintenance",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/fruitcake/laravel-cors/src/HandleCors.php",
+          "line": 52,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "Fruitcake\\Cors\\HandleCors",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Http/Middleware/TrustProxies.php",
+          "line": 39,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "Illuminate\\Http\\Middleware\\TrustProxies",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 116,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php",
+          "line": 165,
+          "function": "then",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php",
+          "line": 134,
+          "function": "sendRequestThroughRouter",
+          "class": "Illuminate\\Foundation\\Http\\Kernel",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/public/index.php",
+          "line": 51,
+          "function": "handle",
+          "class": "Illuminate\\Foundation\\Http\\Kernel",
+          "type": "->"
+        }
+      ]
+    },
+    "summary": "Attempt to read property \"id\" on null"
+  },
+  {
+    "name": "Create Post",
+    "method": "POST",
+    "url": "https://admin.delveng.com/api/development/panel/community/posts",
+    "status": 500,
+    "ok": false,
+    "duration": 359,
+    "body": {
+      "message": "Attempt to read property \"id\" on null",
+      "exception": "ErrorException",
+      "file": "/www/wwwroot/admin.delveng.com/app/Http/Controllers/Api/Panel/CommunityPostController.php",
+      "line": 150,
+      "trace": [
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Foundation/Bootstrap/HandleExceptions.php",
+          "line": 270,
+          "function": "handleError",
+          "class": "Illuminate\\Foundation\\Bootstrap\\HandleExceptions",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/app/Http/Controllers/Api/Panel/CommunityPostController.php",
+          "line": 150,
+          "function": "Illuminate\\Foundation\\Bootstrap\\{closure}",
+          "class": "Illuminate\\Foundation\\Bootstrap\\HandleExceptions",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Controller.php",
+          "line": 54,
+          "function": "store",
+          "class": "App\\Http\\Controllers\\Api\\Panel\\CommunityPostController",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/ControllerDispatcher.php",
+          "line": 43,
+          "function": "callAction",
+          "class": "Illuminate\\Routing\\Controller",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Route.php",
+          "line": 259,
+          "function": "dispatch",
+          "class": "Illuminate\\Routing\\ControllerDispatcher",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Route.php",
+          "line": 205,
+          "function": "runController",
+          "class": "Illuminate\\Routing\\Route",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Router.php",
+          "line": 798,
+          "function": "run",
+          "class": "Illuminate\\Routing\\Route",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 141,
+          "function": "Illuminate\\Routing\\{closure}",
+          "class": "Illuminate\\Routing\\Router",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/app/Http/Middleware/Api/Authenticate.php",
+          "line": 46,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "App\\Http\\Middleware\\Api\\Authenticate",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/app/Http/Middleware/Api/CheckRestrictionAPI.php",
+          "line": 39,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "App\\Http\\Middleware\\Api\\CheckRestrictionAPI",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/app/Http/Middleware/Api/CheckMaintenance.php",
+          "line": 27,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "App\\Http\\Middleware\\Api\\CheckMaintenance",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/app/Http/Middleware/Api/SetLocale.php",
+          "line": 74,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "App\\Http\\Middleware\\Api\\SetLocale",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/app/Http/Middleware/Api/CheckApiKey.php",
+          "line": 23,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "App\\Http\\Middleware\\Api\\CheckApiKey",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Middleware/SubstituteBindings.php",
+          "line": 50,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "Illuminate\\Routing\\Middleware\\SubstituteBindings",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Middleware/ThrottleRequests.php",
+          "line": 126,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Middleware/ThrottleRequests.php",
+          "line": 57,
+          "function": "handleRequest",
+          "class": "Illuminate\\Routing\\Middleware\\ThrottleRequests",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "Illuminate\\Routing\\Middleware\\ThrottleRequests",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 116,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Router.php",
+          "line": 797,
+          "function": "then",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Router.php",
+          "line": 776,
+          "function": "runRouteWithinStack",
+          "class": "Illuminate\\Routing\\Router",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Router.php",
+          "line": 740,
+          "function": "runRoute",
+          "class": "Illuminate\\Routing\\Router",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Router.php",
+          "line": 729,
+          "function": "dispatchToRoute",
+          "class": "Illuminate\\Routing\\Router",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php",
+          "line": 190,
+          "function": "dispatch",
+          "class": "Illuminate\\Routing\\Router",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 141,
+          "function": "Illuminate\\Foundation\\Http\\{closure}",
+          "class": "Illuminate\\Foundation\\Http\\Kernel",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/barryvdh/laravel-debugbar/src/Middleware/InjectDebugbar.php",
+          "line": 66,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "Barryvdh\\Debugbar\\Middleware\\InjectDebugbar",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TransformsRequest.php",
+          "line": 21,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/ConvertEmptyStringsToNull.php",
+          "line": 31,
+          "function": "handle",
+          "class": "Illuminate\\Foundation\\Http\\Middleware\\TransformsRequest",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "Illuminate\\Foundation\\Http\\Middleware\\ConvertEmptyStringsToNull",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TransformsRequest.php",
+          "line": 21,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TrimStrings.php",
+          "line": 40,
+          "function": "handle",
+          "class": "Illuminate\\Foundation\\Http\\Middleware\\TransformsRequest",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "Illuminate\\Foundation\\Http\\Middleware\\TrimStrings",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/ValidatePostSize.php",
+          "line": 27,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "Illuminate\\Foundation\\Http\\Middleware\\ValidatePostSize",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/PreventRequestsDuringMaintenance.php",
+          "line": 86,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "Illuminate\\Foundation\\Http\\Middleware\\PreventRequestsDuringMaintenance",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/fruitcake/laravel-cors/src/HandleCors.php",
+          "line": 52,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "Fruitcake\\Cors\\HandleCors",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Http/Middleware/TrustProxies.php",
+          "line": 39,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "Illuminate\\Http\\Middleware\\TrustProxies",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 116,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php",
+          "line": 165,
+          "function": "then",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php",
+          "line": 134,
+          "function": "sendRequestThroughRouter",
+          "class": "Illuminate\\Foundation\\Http\\Kernel",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/public/index.php",
+          "line": 51,
+          "function": "handle",
+          "class": "Illuminate\\Foundation\\Http\\Kernel",
+          "type": "->"
+        }
+      ]
+    },
+    "summary": "Attempt to read property \"id\" on null"
+  },
+  {
+    "name": "Get My Posts",
+    "method": "GET",
+    "url": "https://admin.delveng.com/api/development/panel/community/my-posts?status=all&per_page=15&page=1",
+    "status": 500,
+    "ok": false,
+    "duration": 367,
+    "body": {
+      "message": "Attempt to read property \"id\" on null",
+      "exception": "ErrorException",
+      "file": "/www/wwwroot/admin.delveng.com/app/Http/Controllers/Api/Panel/CommunityPostController.php",
+      "line": 25,
+      "trace": [
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Foundation/Bootstrap/HandleExceptions.php",
+          "line": 270,
+          "function": "handleError",
+          "class": "Illuminate\\Foundation\\Bootstrap\\HandleExceptions",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/app/Http/Controllers/Api/Panel/CommunityPostController.php",
+          "line": 25,
+          "function": "Illuminate\\Foundation\\Bootstrap\\{closure}",
+          "class": "Illuminate\\Foundation\\Bootstrap\\HandleExceptions",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Controller.php",
+          "line": 54,
+          "function": "index",
+          "class": "App\\Http\\Controllers\\Api\\Panel\\CommunityPostController",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/ControllerDispatcher.php",
+          "line": 43,
+          "function": "callAction",
+          "class": "Illuminate\\Routing\\Controller",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Route.php",
+          "line": 259,
+          "function": "dispatch",
+          "class": "Illuminate\\Routing\\ControllerDispatcher",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Route.php",
+          "line": 205,
+          "function": "runController",
+          "class": "Illuminate\\Routing\\Route",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Router.php",
+          "line": 798,
+          "function": "run",
+          "class": "Illuminate\\Routing\\Route",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 141,
+          "function": "Illuminate\\Routing\\{closure}",
+          "class": "Illuminate\\Routing\\Router",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/app/Http/Middleware/Api/Authenticate.php",
+          "line": 46,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "App\\Http\\Middleware\\Api\\Authenticate",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/app/Http/Middleware/Api/CheckRestrictionAPI.php",
+          "line": 39,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "App\\Http\\Middleware\\Api\\CheckRestrictionAPI",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/app/Http/Middleware/Api/CheckMaintenance.php",
+          "line": 27,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "App\\Http\\Middleware\\Api\\CheckMaintenance",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/app/Http/Middleware/Api/SetLocale.php",
+          "line": 74,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "App\\Http\\Middleware\\Api\\SetLocale",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/app/Http/Middleware/Api/CheckApiKey.php",
+          "line": 23,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "App\\Http\\Middleware\\Api\\CheckApiKey",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Middleware/SubstituteBindings.php",
+          "line": 50,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "Illuminate\\Routing\\Middleware\\SubstituteBindings",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Middleware/ThrottleRequests.php",
+          "line": 126,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Middleware/ThrottleRequests.php",
+          "line": 57,
+          "function": "handleRequest",
+          "class": "Illuminate\\Routing\\Middleware\\ThrottleRequests",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "Illuminate\\Routing\\Middleware\\ThrottleRequests",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 116,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Router.php",
+          "line": 797,
+          "function": "then",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Router.php",
+          "line": 776,
+          "function": "runRouteWithinStack",
+          "class": "Illuminate\\Routing\\Router",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Router.php",
+          "line": 740,
+          "function": "runRoute",
+          "class": "Illuminate\\Routing\\Router",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Router.php",
+          "line": 729,
+          "function": "dispatchToRoute",
+          "class": "Illuminate\\Routing\\Router",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php",
+          "line": 190,
+          "function": "dispatch",
+          "class": "Illuminate\\Routing\\Router",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 141,
+          "function": "Illuminate\\Foundation\\Http\\{closure}",
+          "class": "Illuminate\\Foundation\\Http\\Kernel",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/barryvdh/laravel-debugbar/src/Middleware/InjectDebugbar.php",
+          "line": 66,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "Barryvdh\\Debugbar\\Middleware\\InjectDebugbar",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TransformsRequest.php",
+          "line": 21,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/ConvertEmptyStringsToNull.php",
+          "line": 31,
+          "function": "handle",
+          "class": "Illuminate\\Foundation\\Http\\Middleware\\TransformsRequest",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "Illuminate\\Foundation\\Http\\Middleware\\ConvertEmptyStringsToNull",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TransformsRequest.php",
+          "line": 21,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TrimStrings.php",
+          "line": 40,
+          "function": "handle",
+          "class": "Illuminate\\Foundation\\Http\\Middleware\\TransformsRequest",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "Illuminate\\Foundation\\Http\\Middleware\\TrimStrings",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/ValidatePostSize.php",
+          "line": 27,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "Illuminate\\Foundation\\Http\\Middleware\\ValidatePostSize",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/PreventRequestsDuringMaintenance.php",
+          "line": 86,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "Illuminate\\Foundation\\Http\\Middleware\\PreventRequestsDuringMaintenance",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/fruitcake/laravel-cors/src/HandleCors.php",
+          "line": 52,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "Fruitcake\\Cors\\HandleCors",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Http/Middleware/TrustProxies.php",
+          "line": 39,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "Illuminate\\Http\\Middleware\\TrustProxies",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 116,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php",
+          "line": 165,
+          "function": "then",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php",
+          "line": 134,
+          "function": "sendRequestThroughRouter",
+          "class": "Illuminate\\Foundation\\Http\\Kernel",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/public/index.php",
+          "line": 51,
+          "function": "handle",
+          "class": "Illuminate\\Foundation\\Http\\Kernel",
+          "type": "->"
+        }
+      ]
+    },
+    "summary": "Attempt to read property \"id\" on null"
+  },
+  {
+    "name": "Global Search",
+    "method": "GET",
+    "url": "https://admin.delveng.com/api/development/panel/community/search?query=api-test&type=all&per_page=15&page=1",
+    "status": 200,
+    "ok": true,
+    "duration": 295,
+    "body": {
+      "posts": {
+        "data": [],
+        "meta": {
+          "current_page": 1,
+          "total": 0
+        }
+      },
+      "channels": {
+        "data": [],
+        "meta": {
+          "current_page": 1,
+          "total": 0
+        }
+      }
+    },
+    "summary": ""
+  },
+  {
+    "name": "Get Tags",
+    "method": "GET",
+    "url": "https://admin.delveng.com/api/development/panel/community/tags",
+    "status": 200,
+    "ok": true,
+    "duration": 458,
+    "body": {
+      "data": []
+    },
+    "summary": ""
+  },
+  {
+    "name": "Get My Bookmarks",
+    "method": "GET",
+    "url": "https://admin.delveng.com/api/development/panel/community/my-bookmarks?per_page=15&page=1",
+    "status": 500,
+    "ok": false,
+    "duration": 479,
+    "body": {
+      "message": "Attempt to read property \"id\" on null",
+      "exception": "ErrorException",
+      "file": "/www/wwwroot/admin.delveng.com/app/Http/Controllers/Api/Panel/CommunityPostController.php",
+      "line": 346,
+      "trace": [
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Foundation/Bootstrap/HandleExceptions.php",
+          "line": 270,
+          "function": "handleError",
+          "class": "Illuminate\\Foundation\\Bootstrap\\HandleExceptions",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/app/Http/Controllers/Api/Panel/CommunityPostController.php",
+          "line": 346,
+          "function": "Illuminate\\Foundation\\Bootstrap\\{closure}",
+          "class": "Illuminate\\Foundation\\Bootstrap\\HandleExceptions",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Controller.php",
+          "line": 54,
+          "function": "bookmarks",
+          "class": "App\\Http\\Controllers\\Api\\Panel\\CommunityPostController",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/ControllerDispatcher.php",
+          "line": 43,
+          "function": "callAction",
+          "class": "Illuminate\\Routing\\Controller",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Route.php",
+          "line": 259,
+          "function": "dispatch",
+          "class": "Illuminate\\Routing\\ControllerDispatcher",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Route.php",
+          "line": 205,
+          "function": "runController",
+          "class": "Illuminate\\Routing\\Route",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Router.php",
+          "line": 798,
+          "function": "run",
+          "class": "Illuminate\\Routing\\Route",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 141,
+          "function": "Illuminate\\Routing\\{closure}",
+          "class": "Illuminate\\Routing\\Router",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/app/Http/Middleware/Api/Authenticate.php",
+          "line": 46,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "App\\Http\\Middleware\\Api\\Authenticate",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/app/Http/Middleware/Api/CheckRestrictionAPI.php",
+          "line": 39,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "App\\Http\\Middleware\\Api\\CheckRestrictionAPI",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/app/Http/Middleware/Api/CheckMaintenance.php",
+          "line": 27,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "App\\Http\\Middleware\\Api\\CheckMaintenance",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/app/Http/Middleware/Api/SetLocale.php",
+          "line": 74,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "App\\Http\\Middleware\\Api\\SetLocale",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/app/Http/Middleware/Api/CheckApiKey.php",
+          "line": 23,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "App\\Http\\Middleware\\Api\\CheckApiKey",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Middleware/SubstituteBindings.php",
+          "line": 50,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "Illuminate\\Routing\\Middleware\\SubstituteBindings",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Middleware/ThrottleRequests.php",
+          "line": 126,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Middleware/ThrottleRequests.php",
+          "line": 57,
+          "function": "handleRequest",
+          "class": "Illuminate\\Routing\\Middleware\\ThrottleRequests",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "Illuminate\\Routing\\Middleware\\ThrottleRequests",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 116,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Router.php",
+          "line": 797,
+          "function": "then",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Router.php",
+          "line": 776,
+          "function": "runRouteWithinStack",
+          "class": "Illuminate\\Routing\\Router",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Router.php",
+          "line": 740,
+          "function": "runRoute",
+          "class": "Illuminate\\Routing\\Router",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Router.php",
+          "line": 729,
+          "function": "dispatchToRoute",
+          "class": "Illuminate\\Routing\\Router",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php",
+          "line": 190,
+          "function": "dispatch",
+          "class": "Illuminate\\Routing\\Router",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 141,
+          "function": "Illuminate\\Foundation\\Http\\{closure}",
+          "class": "Illuminate\\Foundation\\Http\\Kernel",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/barryvdh/laravel-debugbar/src/Middleware/InjectDebugbar.php",
+          "line": 66,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "Barryvdh\\Debugbar\\Middleware\\InjectDebugbar",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TransformsRequest.php",
+          "line": 21,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/ConvertEmptyStringsToNull.php",
+          "line": 31,
+          "function": "handle",
+          "class": "Illuminate\\Foundation\\Http\\Middleware\\TransformsRequest",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "Illuminate\\Foundation\\Http\\Middleware\\ConvertEmptyStringsToNull",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TransformsRequest.php",
+          "line": 21,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TrimStrings.php",
+          "line": 40,
+          "function": "handle",
+          "class": "Illuminate\\Foundation\\Http\\Middleware\\TransformsRequest",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "Illuminate\\Foundation\\Http\\Middleware\\TrimStrings",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/ValidatePostSize.php",
+          "line": 27,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "Illuminate\\Foundation\\Http\\Middleware\\ValidatePostSize",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/PreventRequestsDuringMaintenance.php",
+          "line": 86,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "Illuminate\\Foundation\\Http\\Middleware\\PreventRequestsDuringMaintenance",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/fruitcake/laravel-cors/src/HandleCors.php",
+          "line": 52,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "Fruitcake\\Cors\\HandleCors",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Http/Middleware/TrustProxies.php",
+          "line": 39,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "Illuminate\\Http\\Middleware\\TrustProxies",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 116,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php",
+          "line": 165,
+          "function": "then",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php",
+          "line": 134,
+          "function": "sendRequestThroughRouter",
+          "class": "Illuminate\\Foundation\\Http\\Kernel",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/public/index.php",
+          "line": 51,
+          "function": "handle",
+          "class": "Illuminate\\Foundation\\Http\\Kernel",
+          "type": "->"
+        }
+      ]
+    },
+    "summary": "Attempt to read property \"id\" on null"
+  },
+  {
+    "name": "Get Notifications",
+    "method": "GET",
+    "url": "https://admin.delveng.com/api/development/panel/community/notifications?type=all&unread=false&per_page=20&page=1",
+    "status": 500,
+    "ok": false,
+    "duration": 512,
+    "body": {
+      "message": "Attempt to read property \"id\" on null",
+      "exception": "ErrorException",
+      "file": "/www/wwwroot/admin.delveng.com/app/Http/Controllers/Api/Panel/CommunityNotificationController.php",
+      "line": 18,
+      "trace": [
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Foundation/Bootstrap/HandleExceptions.php",
+          "line": 270,
+          "function": "handleError",
+          "class": "Illuminate\\Foundation\\Bootstrap\\HandleExceptions",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/app/Http/Controllers/Api/Panel/CommunityNotificationController.php",
+          "line": 18,
+          "function": "Illuminate\\Foundation\\Bootstrap\\{closure}",
+          "class": "Illuminate\\Foundation\\Bootstrap\\HandleExceptions",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Controller.php",
+          "line": 54,
+          "function": "index",
+          "class": "App\\Http\\Controllers\\Api\\Panel\\CommunityNotificationController",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/ControllerDispatcher.php",
+          "line": 43,
+          "function": "callAction",
+          "class": "Illuminate\\Routing\\Controller",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Route.php",
+          "line": 259,
+          "function": "dispatch",
+          "class": "Illuminate\\Routing\\ControllerDispatcher",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Route.php",
+          "line": 205,
+          "function": "runController",
+          "class": "Illuminate\\Routing\\Route",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Router.php",
+          "line": 798,
+          "function": "run",
+          "class": "Illuminate\\Routing\\Route",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 141,
+          "function": "Illuminate\\Routing\\{closure}",
+          "class": "Illuminate\\Routing\\Router",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/app/Http/Middleware/Api/Authenticate.php",
+          "line": 46,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "App\\Http\\Middleware\\Api\\Authenticate",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/app/Http/Middleware/Api/CheckRestrictionAPI.php",
+          "line": 39,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "App\\Http\\Middleware\\Api\\CheckRestrictionAPI",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/app/Http/Middleware/Api/CheckMaintenance.php",
+          "line": 27,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "App\\Http\\Middleware\\Api\\CheckMaintenance",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/app/Http/Middleware/Api/SetLocale.php",
+          "line": 74,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "App\\Http\\Middleware\\Api\\SetLocale",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/app/Http/Middleware/Api/CheckApiKey.php",
+          "line": 23,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "App\\Http\\Middleware\\Api\\CheckApiKey",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Middleware/SubstituteBindings.php",
+          "line": 50,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "Illuminate\\Routing\\Middleware\\SubstituteBindings",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Middleware/ThrottleRequests.php",
+          "line": 126,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Middleware/ThrottleRequests.php",
+          "line": 57,
+          "function": "handleRequest",
+          "class": "Illuminate\\Routing\\Middleware\\ThrottleRequests",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "Illuminate\\Routing\\Middleware\\ThrottleRequests",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 116,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Router.php",
+          "line": 797,
+          "function": "then",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Router.php",
+          "line": 776,
+          "function": "runRouteWithinStack",
+          "class": "Illuminate\\Routing\\Router",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Router.php",
+          "line": 740,
+          "function": "runRoute",
+          "class": "Illuminate\\Routing\\Router",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Router.php",
+          "line": 729,
+          "function": "dispatchToRoute",
+          "class": "Illuminate\\Routing\\Router",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php",
+          "line": 190,
+          "function": "dispatch",
+          "class": "Illuminate\\Routing\\Router",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 141,
+          "function": "Illuminate\\Foundation\\Http\\{closure}",
+          "class": "Illuminate\\Foundation\\Http\\Kernel",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/barryvdh/laravel-debugbar/src/Middleware/InjectDebugbar.php",
+          "line": 66,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "Barryvdh\\Debugbar\\Middleware\\InjectDebugbar",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TransformsRequest.php",
+          "line": 21,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/ConvertEmptyStringsToNull.php",
+          "line": 31,
+          "function": "handle",
+          "class": "Illuminate\\Foundation\\Http\\Middleware\\TransformsRequest",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "Illuminate\\Foundation\\Http\\Middleware\\ConvertEmptyStringsToNull",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TransformsRequest.php",
+          "line": 21,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TrimStrings.php",
+          "line": 40,
+          "function": "handle",
+          "class": "Illuminate\\Foundation\\Http\\Middleware\\TransformsRequest",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "Illuminate\\Foundation\\Http\\Middleware\\TrimStrings",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/ValidatePostSize.php",
+          "line": 27,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "Illuminate\\Foundation\\Http\\Middleware\\ValidatePostSize",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/PreventRequestsDuringMaintenance.php",
+          "line": 86,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "Illuminate\\Foundation\\Http\\Middleware\\PreventRequestsDuringMaintenance",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/fruitcake/laravel-cors/src/HandleCors.php",
+          "line": 52,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "Fruitcake\\Cors\\HandleCors",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Http/Middleware/TrustProxies.php",
+          "line": 39,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "Illuminate\\Http\\Middleware\\TrustProxies",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 116,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php",
+          "line": 165,
+          "function": "then",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php",
+          "line": 134,
+          "function": "sendRequestThroughRouter",
+          "class": "Illuminate\\Foundation\\Http\\Kernel",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/public/index.php",
+          "line": 51,
+          "function": "handle",
+          "class": "Illuminate\\Foundation\\Http\\Kernel",
+          "type": "->"
+        }
+      ]
+    },
+    "summary": "Attempt to read property \"id\" on null"
+  },
+  {
+    "name": "Mark All Read",
+    "method": "POST",
+    "url": "https://admin.delveng.com/api/development/panel/community/notifications/mark-all-read",
+    "status": 500,
+    "ok": false,
+    "duration": 456,
+    "body": {
+      "message": "Attempt to read property \"id\" on null",
+      "exception": "ErrorException",
+      "file": "/www/wwwroot/admin.delveng.com/app/Http/Controllers/Api/Panel/CommunityNotificationController.php",
+      "line": 77,
+      "trace": [
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Foundation/Bootstrap/HandleExceptions.php",
+          "line": 270,
+          "function": "handleError",
+          "class": "Illuminate\\Foundation\\Bootstrap\\HandleExceptions",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/app/Http/Controllers/Api/Panel/CommunityNotificationController.php",
+          "line": 77,
+          "function": "Illuminate\\Foundation\\Bootstrap\\{closure}",
+          "class": "Illuminate\\Foundation\\Bootstrap\\HandleExceptions",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Controller.php",
+          "line": 54,
+          "function": "markAllRead",
+          "class": "App\\Http\\Controllers\\Api\\Panel\\CommunityNotificationController",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/ControllerDispatcher.php",
+          "line": 43,
+          "function": "callAction",
+          "class": "Illuminate\\Routing\\Controller",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Route.php",
+          "line": 259,
+          "function": "dispatch",
+          "class": "Illuminate\\Routing\\ControllerDispatcher",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Route.php",
+          "line": 205,
+          "function": "runController",
+          "class": "Illuminate\\Routing\\Route",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Router.php",
+          "line": 798,
+          "function": "run",
+          "class": "Illuminate\\Routing\\Route",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 141,
+          "function": "Illuminate\\Routing\\{closure}",
+          "class": "Illuminate\\Routing\\Router",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/app/Http/Middleware/Api/Authenticate.php",
+          "line": 46,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "App\\Http\\Middleware\\Api\\Authenticate",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/app/Http/Middleware/Api/CheckRestrictionAPI.php",
+          "line": 39,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "App\\Http\\Middleware\\Api\\CheckRestrictionAPI",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/app/Http/Middleware/Api/CheckMaintenance.php",
+          "line": 27,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "App\\Http\\Middleware\\Api\\CheckMaintenance",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/app/Http/Middleware/Api/SetLocale.php",
+          "line": 74,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "App\\Http\\Middleware\\Api\\SetLocale",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/app/Http/Middleware/Api/CheckApiKey.php",
+          "line": 23,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "App\\Http\\Middleware\\Api\\CheckApiKey",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Middleware/SubstituteBindings.php",
+          "line": 50,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "Illuminate\\Routing\\Middleware\\SubstituteBindings",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Middleware/ThrottleRequests.php",
+          "line": 126,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Middleware/ThrottleRequests.php",
+          "line": 57,
+          "function": "handleRequest",
+          "class": "Illuminate\\Routing\\Middleware\\ThrottleRequests",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "Illuminate\\Routing\\Middleware\\ThrottleRequests",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 116,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Router.php",
+          "line": 797,
+          "function": "then",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Router.php",
+          "line": 776,
+          "function": "runRouteWithinStack",
+          "class": "Illuminate\\Routing\\Router",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Router.php",
+          "line": 740,
+          "function": "runRoute",
+          "class": "Illuminate\\Routing\\Router",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Routing/Router.php",
+          "line": 729,
+          "function": "dispatchToRoute",
+          "class": "Illuminate\\Routing\\Router",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php",
+          "line": 190,
+          "function": "dispatch",
+          "class": "Illuminate\\Routing\\Router",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 141,
+          "function": "Illuminate\\Foundation\\Http\\{closure}",
+          "class": "Illuminate\\Foundation\\Http\\Kernel",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/barryvdh/laravel-debugbar/src/Middleware/InjectDebugbar.php",
+          "line": 66,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "Barryvdh\\Debugbar\\Middleware\\InjectDebugbar",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TransformsRequest.php",
+          "line": 21,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/ConvertEmptyStringsToNull.php",
+          "line": 31,
+          "function": "handle",
+          "class": "Illuminate\\Foundation\\Http\\Middleware\\TransformsRequest",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "Illuminate\\Foundation\\Http\\Middleware\\ConvertEmptyStringsToNull",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TransformsRequest.php",
+          "line": 21,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TrimStrings.php",
+          "line": 40,
+          "function": "handle",
+          "class": "Illuminate\\Foundation\\Http\\Middleware\\TransformsRequest",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "Illuminate\\Foundation\\Http\\Middleware\\TrimStrings",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/ValidatePostSize.php",
+          "line": 27,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "Illuminate\\Foundation\\Http\\Middleware\\ValidatePostSize",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/PreventRequestsDuringMaintenance.php",
+          "line": 86,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "Illuminate\\Foundation\\Http\\Middleware\\PreventRequestsDuringMaintenance",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/fruitcake/laravel-cors/src/HandleCors.php",
+          "line": 52,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "Fruitcake\\Cors\\HandleCors",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Http/Middleware/TrustProxies.php",
+          "line": 39,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 180,
+          "function": "handle",
+          "class": "Illuminate\\Http\\Middleware\\TrustProxies",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php",
+          "line": 116,
+          "function": "Illuminate\\Pipeline\\{closure}",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php",
+          "line": 165,
+          "function": "then",
+          "class": "Illuminate\\Pipeline\\Pipeline",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php",
+          "line": 134,
+          "function": "sendRequestThroughRouter",
+          "class": "Illuminate\\Foundation\\Http\\Kernel",
+          "type": "->"
+        },
+        {
+          "file": "/www/wwwroot/admin.delveng.com/public/index.php",
+          "line": 51,
+          "function": "handle",
+          "class": "Illuminate\\Foundation\\Http\\Kernel",
+          "type": "->"
+        }
+      ]
+    },
+    "summary": "Attempt to read property \"id\" on null"
+  },
+  {
+    "name": "Admin Get All Posts (Moderation)",
+    "method": "GET",
+    "url": "https://admin.delveng.com/admin/community/posts?status=flagged&per_page=20&page=1",
+    "status": 200,
+    "ok": true,
+    "duration": 603,
+    "body": "<!DOCTYPE html>\n<html lang=\"en\">\n\n<head>\n    <meta charset=\"UTF-8\">\n    <meta content=\"width=device-width, initial-scale=1, maximum-scale=1, shrink-to-fit=no\" name=\"viewport\">\n    <title>Login</title>\n    <meta name=\"csrf-token\" content=\"zpBj453jUKNt6S0iCyKr3PDU10OHFWtIeNXYHoW9\">\n    <!-- General CSS File -->\n    <link rel=\"stylesheet\" href=\"/assets/admin/vendor/bootstrap/bootstrap.min.css\"/>\n    <link rel=\"stylesheet\" href=\"/assets/vendors/fontawesome/css/all.min.css\"/>\n    <link rel=\"stylesheet\" href=\"/assets/admin/vendor/daterangepicker/daterangepicker.min.css\">\n    <link rel=\"stylesheet\" href=\"/assets/admin/css/style.css\">\n    <link rel=\"stylesheet\" href=\"/assets/admin/css/components.css\">\n        <link rel=\"stylesheet\" href=\"/assets/default/vendors/toast/jquery.toast.min.css\">\n    <link rel=\"stylesheet\" href=\"/assets/admin/css/custom.css\">\n</head>\n<body class=\"\">\n\n<div id=\"app\">\n    \n    <section class=\"section\">\n        <div class=\"d-flex flex-wrap align-items-stretch\">\n            <div class=\"col-lg-4 col-md-6 col-12 order-lg-1 min-vh-100 order-2 bg-white\">\n\n                    \n    <div class=\"p-4 m-3\">\n        <img src=\"/store/1/Logo (3).png\" alt=\"logo\" width=\"40%\" class=\"mb-5 mt-2\">\n\n        <h4 class=\"text-dark font-weight-normal\">Welcome <span class=\"font-weight-bold\">Delveng</span></h4>\n\n        <p class=\"text-muted\">Please login to control and manage everything!</p>\n\n        <form method=\"POST\" action=\"/admin/login\" class=\"needs-validation\" novalidate=\"\">\n            <input type=\"hidden\" name=\"_token\" value=\"zpBj453jUKNt6S0iCyKr3PDU10OHFWtIeNXYHoW9\">\n            <div class=\"form-group\">\n                <label for=\"email\">Email</label>\n                <input id=\"email\" type=\"email\" value=\"\" class=\"form-control  \"\n                       name=\"email\" tabindex=\"1\"\n                       required autofocus>\n                            </div>\n\n            <div class=\"form-group\">\n                <div class=\"d-block\">\n                    <label for=\"password\" class=\"control-label\">Password</label>\n                </div>\n                <input id=\"password\" type=\"password\" class=\"form-control  \"\n                       name=\"password\" tabindex=\"2\" required>\n                            </div>\n\n            \n            <div class=\"form-group\">\n                <div class=\"custom-control custom-checkbox\">\n                    <input type=\"checkbox\" name=\"remember\" class=\"custom-control-input\" tabindex=\"3\"\n                           id=\"remember-me\">\n                    <label class=\"custom-control-label\"\n                           for=\"remember-me\">Remember me</label>\n                </div>\n            </div>\n\n            <div class=\"form-group\">\n                <button type=\"submit\" class=\"btn btn-primary btn-lg btn-block\" tabindex=\"4\">\n                    Login\n                </button>\n            </div>\n        </form>\n\n        <a href=\"/admin/forget-password\" class=\"\">Forgot your password?</a>\n    </div>\n\n            </div>\n\n            <div class=\"col-lg-8 col-12 order-lg-2 order-1 min-vh-100 background-walk-y position-relative overlay-gradient-bottom\" data-background=\"/store/1/Logo (3).png\">\n            <div class=\"absolute-bottom-left index-2\">\n            <div class=\"text-light p-5 pb-2\">\n              <div class=\"mb-2 pb-3\">\n                <h1 class=\"mb-2 display-4 font-weight-bold\">Delveng LMS</h1>\n                <h5 class=\"font-weight-normal text-muted-transparent\">fully-featured educational platform</h5>\n          </div>\n            </div>\n            \n        </div>\n    </section>\n</div>\n<!-- General JS Scripts -->\n<script src=\"/assets/admin/vendor/jquery/jquery-3.3.1.min.js\" type=\"a6e3b03f7a167b865c2ad22c-text/javascript\"></script>\n<script src=\"/assets/admin/vendor/poper/popper.min.js\" type=\"a6e3b03f7a167b865c2ad22c-text/javascript\"></script>\n<script src=\"/assets/admin/vendor/bootstrap/bootstrap.min.js\" type=\"a6e3b03f7a167b865c2ad22c-text/javascript\"></script>\n<script src=\"/assets/admin/vendor/nicescroll/jquery.nicescroll.min.js\" type=\"a6e3b03f7a167b865c2ad22c-text/javascript\"></script>\n<script src=\"/assets/admin/vendor/moment/moment.min.js\" type=\"a6e3b03f7a167b865c2ad22c-text/javascript\"></script>\n<script src=\"/assets/admin/js/stisla.js\" type=\"a6e3b03f7a167b865c2ad22c-text/javascript\"></script>\n<script src=\"/assets/admin/vendor/daterangepicker/daterangepicker.min.js\" type=\"a6e3b03f7a167b865c2ad22c-text/javascript\"></script>\n<script src=\"/assets/default/vendors/toast/jquery.toast.min.js\" type=\"a6e3b03f7a167b865c2ad22c-text/javascript\"></script>\n\n<script type=\"a6e3b03f7a167b865c2ad22c-text/javascript\">\n    (function () {\n        \"use strict\";\n\n        window.csrfToken = $('meta[name=\"csrf-token\"]');\n        $.ajaxSetup({\n            headers: {\n                'X-CSRF-TOKEN': $('meta[name=\"csrf-token\"]').attr('content')\n            }\n        });\n\n        window.adminPanelPrefix = '/admin';\n\n            })(jQuery);\n</script>\n\n<!-- Template JS File -->\n<script src=\"/assets/admin/js/scripts.js\" type=\"a6e3b03f7a167b865c2ad22c-text/javascript\"></script>\n<script src=\"/assets/admin/js/custom.js\" type=\"a6e3b03f7a167b865c2ad22c-text/javascript\"></script>\n\n<script src=\"/cdn-cgi/scripts/7d0fa10a/cloudflare-static/rocket-loader.min.js\" data-cf-settings=\"a6e3b03f7a167b865c2ad22c-|49\" defer></script></body>\n</html>\n",
+    "summary": ""
+  },
+  {
+    "name": "Admin Get Reports",
+    "method": "GET",
+    "url": "https://admin.delveng.com/admin/community/reports?status=pending&type=post&per_page=20&page=1",
+    "status": 200,
+    "ok": true,
+    "duration": 593,
+    "body": "<!DOCTYPE html>\n<html lang=\"en\">\n\n<head>\n    <meta charset=\"UTF-8\">\n    <meta content=\"width=device-width, initial-scale=1, maximum-scale=1, shrink-to-fit=no\" name=\"viewport\">\n    <title>Login</title>\n    <meta name=\"csrf-token\" content=\"0iAKt9IHgAeCknuXFEnmBerfhWMZvQuFTxSJSuWe\">\n    <!-- General CSS File -->\n    <link rel=\"stylesheet\" href=\"/assets/admin/vendor/bootstrap/bootstrap.min.css\"/>\n    <link rel=\"stylesheet\" href=\"/assets/vendors/fontawesome/css/all.min.css\"/>\n    <link rel=\"stylesheet\" href=\"/assets/admin/vendor/daterangepicker/daterangepicker.min.css\">\n    <link rel=\"stylesheet\" href=\"/assets/admin/css/style.css\">\n    <link rel=\"stylesheet\" href=\"/assets/admin/css/components.css\">\n        <link rel=\"stylesheet\" href=\"/assets/default/vendors/toast/jquery.toast.min.css\">\n    <link rel=\"stylesheet\" href=\"/assets/admin/css/custom.css\">\n</head>\n<body class=\"\">\n\n<div id=\"app\">\n    \n    <section class=\"section\">\n        <div class=\"d-flex flex-wrap align-items-stretch\">\n            <div class=\"col-lg-4 col-md-6 col-12 order-lg-1 min-vh-100 order-2 bg-white\">\n\n                    \n    <div class=\"p-4 m-3\">\n        <img src=\"/store/1/Logo (3).png\" alt=\"logo\" width=\"40%\" class=\"mb-5 mt-2\">\n\n        <h4 class=\"text-dark font-weight-normal\">Welcome <span class=\"font-weight-bold\">Delveng</span></h4>\n\n        <p class=\"text-muted\">Please login to control and manage everything!</p>\n\n        <form method=\"POST\" action=\"/admin/login\" class=\"needs-validation\" novalidate=\"\">\n            <input type=\"hidden\" name=\"_token\" value=\"0iAKt9IHgAeCknuXFEnmBerfhWMZvQuFTxSJSuWe\">\n            <div class=\"form-group\">\n                <label for=\"email\">Email</label>\n                <input id=\"email\" type=\"email\" value=\"\" class=\"form-control  \"\n                       name=\"email\" tabindex=\"1\"\n                       required autofocus>\n                            </div>\n\n            <div class=\"form-group\">\n                <div class=\"d-block\">\n                    <label for=\"password\" class=\"control-label\">Password</label>\n                </div>\n                <input id=\"password\" type=\"password\" class=\"form-control  \"\n                       name=\"password\" tabindex=\"2\" required>\n                            </div>\n\n            \n            <div class=\"form-group\">\n                <div class=\"custom-control custom-checkbox\">\n                    <input type=\"checkbox\" name=\"remember\" class=\"custom-control-input\" tabindex=\"3\"\n                           id=\"remember-me\">\n                    <label class=\"custom-control-label\"\n                           for=\"remember-me\">Remember me</label>\n                </div>\n            </div>\n\n            <div class=\"form-group\">\n                <button type=\"submit\" class=\"btn btn-primary btn-lg btn-block\" tabindex=\"4\">\n                    Login\n                </button>\n            </div>\n        </form>\n\n        <a href=\"/admin/forget-password\" class=\"\">Forgot your password?</a>\n    </div>\n\n            </div>\n\n            <div class=\"col-lg-8 col-12 order-lg-2 order-1 min-vh-100 background-walk-y position-relative overlay-gradient-bottom\" data-background=\"/store/1/Logo (3).png\">\n            <div class=\"absolute-bottom-left index-2\">\n            <div class=\"text-light p-5 pb-2\">\n              <div class=\"mb-2 pb-3\">\n                <h1 class=\"mb-2 display-4 font-weight-bold\">Delveng LMS</h1>\n                <h5 class=\"font-weight-normal text-muted-transparent\">fully-featured educational platform</h5>\n          </div>\n            </div>\n            \n        </div>\n    </section>\n</div>\n<!-- General JS Scripts -->\n<script src=\"/assets/admin/vendor/jquery/jquery-3.3.1.min.js\" type=\"100d27795025c51201ac4315-text/javascript\"></script>\n<script src=\"/assets/admin/vendor/poper/popper.min.js\" type=\"100d27795025c51201ac4315-text/javascript\"></script>\n<script src=\"/assets/admin/vendor/bootstrap/bootstrap.min.js\" type=\"100d27795025c51201ac4315-text/javascript\"></script>\n<script src=\"/assets/admin/vendor/nicescroll/jquery.nicescroll.min.js\" type=\"100d27795025c51201ac4315-text/javascript\"></script>\n<script src=\"/assets/admin/vendor/moment/moment.min.js\" type=\"100d27795025c51201ac4315-text/javascript\"></script>\n<script src=\"/assets/admin/js/stisla.js\" type=\"100d27795025c51201ac4315-text/javascript\"></script>\n<script src=\"/assets/admin/vendor/daterangepicker/daterangepicker.min.js\" type=\"100d27795025c51201ac4315-text/javascript\"></script>\n<script src=\"/assets/default/vendors/toast/jquery.toast.min.js\" type=\"100d27795025c51201ac4315-text/javascript\"></script>\n\n<script type=\"100d27795025c51201ac4315-text/javascript\">\n    (function () {\n        \"use strict\";\n\n        window.csrfToken = $('meta[name=\"csrf-token\"]');\n        $.ajaxSetup({\n            headers: {\n                'X-CSRF-TOKEN': $('meta[name=\"csrf-token\"]').attr('content')\n            }\n        });\n\n        window.adminPanelPrefix = '/admin';\n\n            })(jQuery);\n</script>\n\n<!-- Template JS File -->\n<script src=\"/assets/admin/js/scripts.js\" type=\"100d27795025c51201ac4315-text/javascript\"></script>\n<script src=\"/assets/admin/js/custom.js\" type=\"100d27795025c51201ac4315-text/javascript\"></script>\n\n<script src=\"/cdn-cgi/scripts/7d0fa10a/cloudflare-static/rocket-loader.min.js\" data-cf-settings=\"100d27795025c51201ac4315-|49\" defer></script></body>\n</html>\n",
+    "summary": ""
+  }
+]

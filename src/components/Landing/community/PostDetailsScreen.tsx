@@ -114,6 +114,7 @@ export default function PostDetailsScreen({ locale, data, isAuthenticated, authT
   const commentsCount = comments.length
   const postDetailsUrl = `/${locale}/community/posts/${encodeURIComponent(String(data.post.id))}`
   const channelUrl = `/${locale}/community/channels/${encodeURIComponent(data.post.channel.slug)}`
+  const postAuthorProfileUrl = `/${locale}/community/member/${encodeURIComponent(String(data.post.author.id))}`
   const isLoggedIn = isAuthenticated
   const isPostCreator = isLoggedIn && String(currentUser.id) === String(data.post.author.id)
 
@@ -442,12 +443,14 @@ export default function PostDetailsScreen({ locale, data, isAuthenticated, authT
               </div>
 
               <div className="flex items-center gap-3">
-                <UserAvatar src={data.post.author.avatar} name={data.post.author.fullName} size={48} />
+                <Link href={postAuthorProfileUrl} className="inline-flex items-center">
+                  <UserAvatar src={data.post.author.avatar} name={data.post.author.fullName} size={48} />
+                </Link>
 
                 <div>
-                  <p className="font-montserrat text-lg font-medium leading-7 text-[#101828]">
+                  <Link href={postAuthorProfileUrl} className="font-montserrat text-lg font-medium leading-7 text-[#101828] hover:text-[var(--primary)]">
                     {data.post.author.fullName}
-                  </p>
+                  </Link>
                   <p className="text-sm leading-5 text-[var(--gray-700)]">
                     {data.post.author.role} - {data.post.createdAt}
                   </p>
@@ -571,6 +574,7 @@ export default function PostDetailsScreen({ locale, data, isAuthenticated, authT
                   const isCommentCreator =
                     isLoggedIn && String(comment.author.id) === String(currentUser.id)
                   const canMarkAsSolution = isPostCreator && !comment.isVerifiedAnswer
+                  const commentAuthorProfileUrl = `/${locale}/community/member/${encodeURIComponent(String(comment.author.id))}`
 
                   return (
                   <div
@@ -589,9 +593,13 @@ export default function PostDetailsScreen({ locale, data, isAuthenticated, authT
                       ) : null}
 
                       <div className="flex items-center gap-2">
-                        <UserAvatar src={comment.author.avatar} name={comment.author.fullName} size={48} />
+                        <Link href={commentAuthorProfileUrl} className="inline-flex items-center">
+                          <UserAvatar src={comment.author.avatar} name={comment.author.fullName} size={48} />
+                        </Link>
                         <div>
-                          <p className="text-base font-medium leading-6 text-[#101828]">{comment.author.fullName}</p>
+                          <Link href={commentAuthorProfileUrl} className="text-base font-medium leading-6 text-[#101828] hover:text-[var(--primary)]">
+                            {comment.author.fullName}
+                          </Link>
                           <p className="text-xs leading-[18px] text-[#8795A9]">
                             {comment.author.role} - {comment.createdAt}
                           </p>
@@ -658,8 +666,12 @@ export default function PostDetailsScreen({ locale, data, isAuthenticated, authT
               <h2 className="text-center font-montserrat text-base font-semibold text-[#101828]">About the Author</h2>
 
               <div className="flex flex-col items-center gap-2">
-                <UserAvatar src={data.post.author.avatar} name={data.post.author.fullName} size={78} />
-                <p className="text-center text-base font-medium text-[#101828]">{data.post.author.fullName}</p>
+                <Link href={postAuthorProfileUrl} className="inline-flex items-center">
+                  <UserAvatar src={data.post.author.avatar} name={data.post.author.fullName} size={78} />
+                </Link>
+                <Link href={postAuthorProfileUrl} className="text-center text-base font-medium text-[#101828] hover:text-[var(--primary)]">
+                  {data.post.author.fullName}
+                </Link>
                 <p className="text-center text-sm text-[var(--gray-700)]">{data.post.author.role}</p>
               </div>
 

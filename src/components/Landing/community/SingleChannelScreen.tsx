@@ -29,6 +29,7 @@ type ChannelPost = {
   type: string
   status: string
   tags: string[]
+  authorId: number
   authorName: string
   authorAvatar?: string | null
   likes: number
@@ -46,6 +47,7 @@ type ChannelMember = {
 
 type ChannelComment = {
   id: number
+  authorId: number | string
   authorName: string
   authorAvatar?: string | null
   content: string
@@ -165,6 +167,7 @@ export default function SingleChannelScreen({ channelSlug }: { channelSlug: stri
           type: post.type,
           status: post.status,
           tags: post.tags ?? [],
+          authorId: post.author.id,
           authorName: post.author.full_name,
           authorAvatar: post.author.avatar ? resolveCommunityAssetUrl(post.author.avatar) : null,
           likes: post.likes_count,
@@ -252,6 +255,7 @@ export default function SingleChannelScreen({ channelSlug }: { channelSlug: stri
       const details = await getCommunityPostDetails(postId)
       const mappedComments: ChannelComment[] = details.comments.map((comment) => ({
         id: comment.id,
+        authorId: comment.user.id,
         authorName: comment.user.full_name,
         authorAvatar: comment.user.avatar ? resolveCommunityAssetUrl(comment.user.avatar) : null,
         content: comment.description,
@@ -270,6 +274,7 @@ export default function SingleChannelScreen({ channelSlug }: { channelSlug: stri
 
     const newComment: ChannelComment = {
       id: createCommentId(postId),
+      authorId: "self",
       authorName: "Community Member",
       authorAvatar: null,
       content,
@@ -448,6 +453,7 @@ export default function SingleChannelScreen({ channelSlug }: { channelSlug: stri
                   const isLiked = Boolean(likedPosts[post.id])
                   const isExpanded = Boolean(expandedPosts[post.id])
                   const postDetailsHref = `/${locale}/community/posts/${post.id}`
+                  const authorProfileHref = `/${locale}/community/member/${encodeURIComponent(String(post.authorId))}`
 
                   return (
                     <article
@@ -492,16 +498,28 @@ export default function SingleChannelScreen({ channelSlug }: { channelSlug: stri
 
                       <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                         <div className="flex items-center gap-2">
-                          {post.authorAvatar ? (
-                            <div className="relative h-8 w-8 overflow-hidden rounded-full">
-                              <Image src={post.authorAvatar} alt={post.authorName} fill className="object-cover" sizes="32px" />
-                            </div>
-                          ) : (
-                            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#E8EDF4] text-[11px] font-semibold text-[#4A5568]">
-                              {getInitials(post.authorName)}
-                            </div>
-                          )}
-                          <span className="font-medium text-[#101828]">{post.authorName}</span>
+                          <Link
+                            href={authorProfileHref}
+                            onClick={(event) => event.stopPropagation()}
+                            className="inline-flex items-center"
+                          >
+                            {post.authorAvatar ? (
+                              <div className="relative h-8 w-8 overflow-hidden rounded-full">
+                                <Image src={post.authorAvatar} alt={post.authorName} fill className="object-cover" sizes="32px" />
+                              </div>
+                            ) : (
+                              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#E8EDF4] text-[11px] font-semibold text-[#4A5568]">
+                                {getInitials(post.authorName)}
+                              </div>
+                            )}
+                          </Link>
+                          <Link
+                            href={authorProfileHref}
+                            onClick={(event) => event.stopPropagation()}
+                            className="font-medium text-[#101828] hover:text-[var(--primary)]"
+                          >
+                            {post.authorName}
+                          </Link>
                           <span className="text-[#4A5568]">•</span>
                           <span className="text-[#4A5568]">Community Member</span>
                         </div>
@@ -547,17 +565,24 @@ export default function SingleChannelScreen({ channelSlug }: { channelSlug: stri
                           {(postComments[post.id] ?? []).map((comment) => (
                             <div key={comment.id} className="rounded-2xl bg-white p-4 shadow-[0_2px_8px_rgba(0,0,0,0.04)]">
                               <div className="flex items-start gap-3">
-                                {comment.authorAvatar ? (
-                                  <div className="relative h-10 w-10 overflow-hidden rounded-full">
-                                    <Image src={comment.authorAvatar} alt={comment.authorName} fill className="object-cover" sizes="40px" />
-                                  </div>
-                                ) : (
-                                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#E8EDF4] text-xs font-semibold text-[#4A5568]">
-                                    {getInitials(comment.authorName)}
-                                  </div>
-                                )}
+                                <Link href={`/${locale}/community/member/${encodeURIComponent(String(comment.authorId))}`} className="inline-flex items-center">
+                                  {comment.authorAvatar ? (
+                                    <div className="relative h-10 w-10 overflow-hidden rounded-full">
+                                      <Image src={comment.authorAvatar} alt={comment.authorName} fill className="object-cover" sizes="40px" />
+                                    </div>
+                                  ) : (
+                                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#E8EDF4] text-xs font-semibold text-[#4A5568]">
+                                      {getInitials(comment.authorName)}
+                                    </div>
+                                  )}
+                                </Link>
                                 <div>
-                                  <p className="text-sm font-semibold text-[#101828]">{comment.authorName}</p>
+                                  <Link
+                                    href={`/${locale}/community/member/${encodeURIComponent(String(comment.authorId))}`}
+                                    className="text-sm font-semibold text-[#101828] hover:text-[var(--primary)]"
+                                  >
+                                    {comment.authorName}
+                                  </Link>
                                   <p className="mt-1 text-sm text-[#4A5568]">{comment.content}</p>
                                   <p className="mt-1 text-xs text-[#8795A9]">{comment.createdAtLabel}</p>
                                 </div>
@@ -614,11 +639,18 @@ export default function SingleChannelScreen({ channelSlug }: { channelSlug: stri
                 {visibleMembers.map((member) => (
                   <article key={member.id} className="rounded-[10px] border border-[#D6DAE1] bg-white px-4 py-4">
                     <div className="flex items-start gap-3">
-                      <div className="relative h-12 w-12 overflow-hidden rounded-full">
-                        <Image src={member.avatar} alt={member.name} fill className="object-cover" sizes="48px" />
-                      </div>
+                      <Link href={`/${locale}/community/member/${encodeURIComponent(String(member.id))}`} className="inline-flex items-center">
+                        <div className="relative h-12 w-12 overflow-hidden rounded-full">
+                          <Image src={member.avatar} alt={member.name} fill className="object-cover" sizes="48px" />
+                        </div>
+                      </Link>
                       <div>
-                        <h3 className="text-xl font-medium text-[#0D0D0D]">{member.name}</h3>
+                        <Link
+                          href={`/${locale}/community/member/${encodeURIComponent(String(member.id))}`}
+                          className="text-xl font-medium text-[#0D0D0D] hover:text-[var(--primary)]"
+                        >
+                          {member.name}
+                        </Link>
                         <p className="text-sm text-[#4A5568]">{member.role}</p>
                       </div>
                     </div>
@@ -660,12 +692,19 @@ export default function SingleChannelScreen({ channelSlug }: { channelSlug: stri
                   {contributors.map((moderator) => (
                     <div key={moderator.id} className="rounded-[10px] border border-[#D6DAE1] px-4 py-3">
                       <div className="flex items-start gap-3">
-                        <div className="relative h-12 w-12 overflow-hidden rounded-full">
-                          <Image src={moderator.avatar} alt={moderator.name} fill className="object-cover" sizes="48px" />
-                        </div>
+                        <Link href={`/${locale}/community/member/${encodeURIComponent(String(moderator.id))}`} className="inline-flex items-center">
+                          <div className="relative h-12 w-12 overflow-hidden rounded-full">
+                            <Image src={moderator.avatar} alt={moderator.name} fill className="object-cover" sizes="48px" />
+                          </div>
+                        </Link>
                         <div>
                           <div className="flex items-center gap-2">
-                            <p className="text-xl font-medium text-[#0D0D0D]">{moderator.name}</p>
+                            <Link
+                              href={`/${locale}/community/member/${encodeURIComponent(String(moderator.id))}`}
+                              className="text-xl font-medium text-[#0D0D0D] hover:text-[var(--primary)]"
+                            >
+                              {moderator.name}
+                            </Link>
                             <span className="rounded bg-[var(--primary-100)] px-2 py-0.5 text-xs font-medium text-[var(--primary)]">Contributor</span>
                           </div>
                           <p className="text-sm text-[#4A5568]">{moderator.role}</p>

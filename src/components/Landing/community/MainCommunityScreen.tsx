@@ -632,6 +632,7 @@ export default function MainCommunityScreen(data?: Partial<CommunityScreenData>)
                   const isExpanded = Boolean(expandedPosts[post.id])
                   const isLiked = Boolean(likedPosts[post.id])
                   const postDetailsHref = `/${locale}/community/posts/${encodeURIComponent(post.id)}`
+                  const authorProfileHref = `/${locale}/community/member/${encodeURIComponent(post.author.id)}`
 
                   return (
                     <article
@@ -694,6 +695,11 @@ export default function MainCommunityScreen(data?: Partial<CommunityScreenData>)
 
                         <div className="flex flex-col gap-4 border-t border-transparent pt-1 sm:flex-row sm:items-center sm:justify-between">
                           <div className="flex items-center gap-2">
+                            <Link
+                              href={authorProfileHref}
+                              onClick={(event) => event.stopPropagation()}
+                              className="inline-flex items-center"
+                            >
                               {post.author.avatar ? (
                                 <div className="relative h-8 w-8 overflow-hidden rounded-full">
                                   <Image
@@ -709,8 +715,15 @@ export default function MainCommunityScreen(data?: Partial<CommunityScreenData>)
                                   {getInitials(post.author.name)}
                                 </div>
                               )}
+                            </Link>
                             <div className="flex flex-wrap items-center gap-2 text-base leading-6">
-                              <span className="font-medium text-[#101828]">{post.author.name}</span>
+                              <Link
+                                href={authorProfileHref}
+                                onClick={(event) => event.stopPropagation()}
+                                className="font-medium text-[#101828] hover:text-[var(--primary)]"
+                              >
+                                {post.author.name}
+                              </Link>
                               <span className="text-[#4A5568]">•</span>
                               <span className="text-[#4A5568]">{post.author.role}</span>
                             </div>
@@ -753,42 +766,48 @@ export default function MainCommunityScreen(data?: Partial<CommunityScreenData>)
                             <div className="space-y-4">
                               <div className="space-y-3">
                                 {post.comments.length > 0 ? (
-                                  post.comments.map((comment) => (
-                                    <div key={comment.id} className="rounded-2xl bg-white p-4 shadow-[0_2px_8px_rgba(0,0,0,0.04)]">
-                                      <div className="flex items-start gap-3">
-                                          {comment.author.avatar ? (
-                                            <div className="relative h-10 w-10 overflow-hidden rounded-full">
-                                              <Image
-                                                src={comment.author.avatar}
-                                                alt={comment.author.name}
-                                                fill
-                                                className="object-cover"
-                                                sizes="40px"
-                                              />
+                                  post.comments.map((comment) => {
+                                    const commentAuthorHref = `/${locale}/community/member/${encodeURIComponent(comment.author.id)}`
+
+                                    return (
+                                      <div key={comment.id} className="rounded-2xl bg-white p-4 shadow-[0_2px_8px_rgba(0,0,0,0.04)]">
+                                        <div className="flex items-start gap-3">
+                                          <Link href={commentAuthorHref} className="inline-flex items-center">
+                                            {comment.author.avatar ? (
+                                              <div className="relative h-10 w-10 overflow-hidden rounded-full">
+                                                <Image
+                                                  src={comment.author.avatar}
+                                                  alt={comment.author.name}
+                                                  fill
+                                                  className="object-cover"
+                                                  sizes="40px"
+                                                />
+                                              </div>
+                                            ) : (
+                                              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#E8EDF4] text-xs font-semibold text-[#4A5568]">
+                                                {getInitials(comment.author.name)}
+                                              </div>
+                                            )}
+                                          </Link>
+                                          <div className="min-w-0 flex-1">
+                                            <div className="flex flex-wrap items-center gap-2">
+                                              <Link href={commentAuthorHref} className="font-montserrat text-sm font-semibold text-[#101828] hover:text-[var(--primary)]">
+                                                {comment.author.name}
+                                              </Link>
+                                              {comment.isAnswer ? (
+                                                <span className="rounded-full bg-[#E8FFF1] px-2 py-0.5 text-xs font-semibold text-[#00B84C]">
+                                                  Top answer
+                                                </span>
+                                              ) : null}
+                                              <span className="text-xs text-[#8795A9]">{comment.createdAtLabel}</span>
                                             </div>
-                                          ) : (
-                                            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#E8EDF4] text-xs font-semibold text-[#4A5568]">
-                                              {getInitials(comment.author.name)}
-                                            </div>
-                                          )}
-                                        <div className="min-w-0 flex-1">
-                                          <div className="flex flex-wrap items-center gap-2">
-                                            <span className="font-montserrat text-sm font-semibold text-[#101828]">
-                                              {comment.author.name}
-                                            </span>
-                                            {comment.isAnswer ? (
-                                              <span className="rounded-full bg-[#E8FFF1] px-2 py-0.5 text-xs font-semibold text-[#00B84C]">
-                                                Top answer
-                                              </span>
-                                            ) : null}
-                                            <span className="text-xs text-[#8795A9]">{comment.createdAtLabel}</span>
+                                            <p className="mt-2 text-sm leading-6 text-[#4A5568]">{comment.content}</p>
+                                            <p className="mt-2 text-xs font-medium text-[#8795A9]">{comment.likes} likes</p>
                                           </div>
-                                          <p className="mt-2 text-sm leading-6 text-[#4A5568]">{comment.content}</p>
-                                          <p className="mt-2 text-xs font-medium text-[#8795A9]">{comment.likes} likes</p>
                                         </div>
                                       </div>
-                                    </div>
-                                  ))
+                                    )
+                                  })
                                 ) : (
                                   <div className="rounded-2xl bg-white p-4 text-sm text-[#8795A9] shadow-[0_2px_8px_rgba(0,0,0,0.04)]">
                                     No replies yet. Start the discussion.
